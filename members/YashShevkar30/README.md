@@ -44,5 +44,5 @@ _Left: normal vs hidden-true MRR for the baseline and both models. Middle: Model
 
 ## Kaggle evidence
 Screenshots in `results/leaderboard_evidence/`:
-- Model 1 (submission ref 59039219, "E711 analog enumeration gate 0.7"): submitted 28 Nov 2026. Public score **0.130**, below the baseline's 0.135. The screenshot still needs to be added to `results/leaderboard_evidence/`.
-- Model 2 (submission ref 59047225, "E702 spectrum-to-SELFIES transformer"): submitted 28 Nov 2026 from kernel `casmi-yash-model2-submit` v1. Public score **0.153**, above the baseline's 0.135 and above Model 1's 0.130. The screenshot still needs to be added to `results/leaderboard_evidence/`.
+- Model 1 (submission ref 59039219, "E711 analog enumeration gate 0.7"): submitted 28 Nov 2026. Public score **0.130**, below the baseline's 0.135. Screenshot: `results/leaderboard_evidence/yashshevkar30_model1.png`.
+- Model 2 (submission ref 59047225, "E702 spectrum-to-SELFIES transformer"): submitted 28 Nov 2026 from kernel `casmi-yash-model2-submit` v1. Public score **0.153**, above the baseline's 0.135 and above Model 1's 0.130. Screenshot: `results/leaderboard_evidence/yashshevkar30_model2.png`.
