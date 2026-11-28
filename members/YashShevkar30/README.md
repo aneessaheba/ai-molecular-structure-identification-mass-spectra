@@ -7,7 +7,7 @@
 |---|---|---|---|---|---|---|---|---|
 | 0 | Baseline (library cosine) | src/models/library_search.py | 0.877 | 0.816 | 0.968 | 0.000 | 0.135 (public) | E002 |
 | 1 | Model 1: analog + modification enumeration, confidence gate τ=0.7 (submitted) | model_analog_enum.py | 0.861 | 0.804 | 0.944 | 0.207 | 0.130 (public, below baseline) | E711 (plain: E701) |
-| 2 | Model 2: spectrum to SELFIES transformer | model_smiles_transformer.py | not run | not run | not run | 0.034 | pending (ref 59047225) | E702 |
+| 2 | Model 2: spectrum to SELFIES transformer | model_smiles_transformer.py | not run | not run | not run | 0.034 | 0.153 (public, above baseline) | E702 |
 | 3 | Model 3 | not done (optional, skipped) | | | | | | |
 
 Local numbers are on the 250 held-out validation molecules. hide_true removes the true structure from the library, so the baseline scores 0.000 by design and only generated candidates can score.
@@ -24,7 +24,7 @@ Local numbers are on the 250 held-out validation molecules. hide_true removes th
 - **What it is:** A sequence-to-sequence model that reads the MS/MS peaks and writes the molecule directly as SELFIES tokens. SELFIES always decodes to a valid molecule, so every output can be parsed.
 - **What changed vs Model 1, and why:** Model 1 can only produce molecules that are close to the library. Model 2 is meant to propose molecules that are not in any database at all, which is what the hidden Class 3 molecules need.
 - **Architecture / training:** Peak encoder with Fourier features of m/z and neutral loss, plus intensity and a metadata token (adduct one-hot, collision energy, precursor mass). 4-layer transformer encoder, 4-layer decoder, d=256, 8 heads, feed-forward 1024, dropout 0.1, 7.5 M parameters, SELFIES vocabulary of 57 tokens. Stereochemistry is removed. Training data: 479,523 spectra from 264,133 structures (at most 2 spectra per structure), with 25,248 validation spectra split by structure (5%). AdamW, lr 5e-4, 1000-step warm-up then cosine decay, batch 256, grad clip 1.0, early stopping patience 3 (not triggered). 15 epochs on a Kaggle T4 GPU, about 368 s per epoch, 99 min total. Decoding: beam search, beam 25, up to 8 spectra per molecule. The weights are uploaded as the private dataset `casmi-yash-weights`.
-- **Result and interpretation:** hide_true MRR 0.034, top-1 0.024, top-10 0.052, top-25 0.056. Every beam is a valid molecule (100%), but only 6.9% of valid beams fall within 15 ppm of the true mass, and the true structure is recovered for 5.6% of molecules. The mean best Tanimoto similarity to the truth is 0.38, so the model gets close but rarely exact. Model 2 is weaker than Model 1 on the same test. Full failure analysis is below.
+- **Result and interpretation:** hide_true MRR 0.034, top-1 0.024, top-10 0.052, top-25 0.056. Every beam is a valid molecule (100%), but only 6.9% of valid beams fall within 15 ppm of the true mass, and the true structure is recovered for 5.6% of molecules. The mean best Tanimoto similarity to the truth is 0.38, so the model gets close but rarely exact. Model 2 is weaker than Model 1 on the local hide_true test. On the public Kaggle set it scored 0.153, above the baseline (0.135) and above Model 1 (0.130). Full failure analysis is below.
 
 ## What didn't work, and why (required)
 - **E702, Model 2 (hide_true MRR 0.034):**
@@ -45,4 +45,4 @@ _Left: normal vs hidden-true MRR for the baseline and both models. Middle: Model
 ## Kaggle evidence
 Screenshots in `results/leaderboard_evidence/`:
 - Model 1 (submission ref 59039219, "E711 analog enumeration gate 0.7"): submitted 28 Nov 2026. Public score **0.130**, below the baseline's 0.135. The screenshot still needs to be added to `results/leaderboard_evidence/`.
-- Model 2 (submission ref 59047225, "E702 spectrum-to-SELFIES transformer"): submitted 28 Nov 2026 from kernel `casmi-yash-model2-submit` v1. The public score is pending at the time of writing. The screenshot still needs to be added to `results/leaderboard_evidence/`.
+- Model 2 (submission ref 59047225, "E702 spectrum-to-SELFIES transformer"): submitted 28 Nov 2026 from kernel `casmi-yash-model2-submit` v1. Public score **0.153**, above the baseline's 0.135 and above Model 1's 0.130. The screenshot still needs to be added to `results/leaderboard_evidence/`.
