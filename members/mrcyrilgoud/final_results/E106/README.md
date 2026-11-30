@@ -1,6 +1,6 @@
 # E106: autoresearch pair fp-0153 + rank-0128 (COCONUT candidates)
 
-Kaggle team _b, public leaderboard **0.291** (ref 59072423, submitted 2026-11-28 22:44 UTC). Row 6 of `submissions/submission_log.md`; screenshot in `results/leaderboard_evidence/cyril_team_b_submissions_e106.png`.
+Kaggle team _b, public leaderboard **0.291** (ref 59072423, submitted 2026-11-28 22:44 UTC). Row 8 of `submissions/submission_log.md`; screenshot in `results/leaderboard_evidence/cyril_team_b_submissions_e106.png`.
 
 ## What is in this folder
 
