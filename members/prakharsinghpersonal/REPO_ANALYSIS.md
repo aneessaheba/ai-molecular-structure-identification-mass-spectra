@@ -10,7 +10,7 @@ The original `members/prakhar/TASK.md` specifies a CLIP-style dual encoder, a sa
 and an optional blend. At inspection, this member folder contained only TASK.md and an empty README template.
 The shared experiment log contained E001/E002 and no Prakhar runs. No raw competition data, weights,
 Prakhar leaderboard evidence, or Prakhar results were present in this checkout.
-The connected GitHub profile identifies Prakhar as `prakharsinghpersonal`. The implementation uses `members/prakharsinghpersonal/`, matching the already-open username-rename PR #7. The shared main-branch guide still uses the old placeholder until #7 merges.
+The connected GitHub profile identifies Prakhar as `prakharsinghpersonal`. The implementation uses `members/prakharsinghpersonal/`, matching the username-rename PR #7, which has now merged.
 
 The repository separates training from scoring: shared code retrieves candidates within 15 ppm neutral mass,
 the member scorer returns one score per candidate, and shared code ranks/writes submissions. The candidate
@@ -110,4 +110,16 @@ hashes passed. The idle GPU session was stopped. See results/2026-11-28_kaggle/ 
 
 The main modeling lesson is that improved internal contrastive loss did not improve mass-matched ranking.
 This run supplies the required failed-approach evidence. It does not establish any public leaderboard score.
-Candidate expansion remains absent. Competition submissions/screenshots, remote PR and leader review remain pending.
+Candidate expansion remains absent. The following November 29 update supersedes the earlier preparation-stage pending status.
+
+## November 29 submission and repository update
+
+The contribution was rebased onto the merged team work and pushed to `prakhar/contrastive-retrieval`
+([PR #16](https://github.com/aneessaheba/ai-molecular-structure-identification-mass-spectra/pull/16)).
+Current shared defaults use top-32/all-reference scoring. Portable notebooks retain revision
+4ecc5ffb5f5ad0ed9c93cd7375ffed9dde933938 to reproduce the measured run without changing shared `src/`.
+Both private CPU/Internet-OFF tests passed with 400 validated rows. Team B membership was verified,
+and the user confirmed two allocated slots. Both competition submissions succeeded: E301 **0.130 public**, E302 **0.125 public**. Official scores and
+screenshots are under results/2026-11-29_submission/ and the shared leaderboard evidence folder.
+Both are below the 0.135 public baseline; leader review/merge remains pending. These updates supersede
+the preparation-stage pending notes above.

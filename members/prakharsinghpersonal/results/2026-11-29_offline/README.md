@@ -21,8 +21,10 @@ Kaggle's Output tab contains submission.csv (approximately 382 kB) for each comp
 Browser download attempts did not produce local CSV or executed-notebook copies. The local upload
 notebooks remain one directory above this report; these are source notebooks, not downloaded executed copies.
 
-No competition prediction was submitted. Team B slots have not been allocated for these models;
-the user's instruction remains **prepare and test only**. Successful offline inference does not establish
-a public leaderboard score. Shared validation remains E301 0.648278 / E302 0.610927 versus library 0.891360.
+At the initial offline-test checkpoint, no competition prediction had been submitted. The user later
+confirmed two allocated Team B slots on November 29, and both versions were submitted. Hidden-test
+reruns succeeded: E301 **0.130 public**, E302 **0.125 public**. See [official results](../2026-11-29_submission/README.md).
+The original verification JSON records the earlier test-only phase.
+Shared validation remains E301 0.648278 / E302 0.610927 versus library 0.891360.
 
 Evidence: E301_logs.txt, E302_logs.txt, E301_success.jpg, E302_success.jpg, verification.json.

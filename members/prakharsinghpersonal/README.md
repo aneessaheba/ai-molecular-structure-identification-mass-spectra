@@ -1,7 +1,7 @@
 # Prakhar: contrastive spectrum–molecule retrieval
 
 GitHub: **prakharsinghpersonal** · Kaggle team: **GROUP_PROGRAMMING_01_b** · experiments **E301–E303**.
-This folder follows the username rename already proposed in [team PR #7](https://github.com/aneessaheba/ai-molecular-structure-identification-mass-spectra/pull/7). The public main branch guide still points to the old placeholder until that PR merges.
+The member folder matches the merged username rename in [team PR #7](https://github.com/aneessaheba/ai-molecular-structure-identification-mass-spectra/pull/7). [Contribution PR #16](https://github.com/aneessaheba/ai-molecular-structure-identification-mass-spectra/pull/16) contains the implementation and handoff.
 
 ## Run on Colab
 
@@ -79,8 +79,8 @@ across every training library. Seed 42; AdamW lr 0.001, batch 512, patience 4.
 | Experiment | Model | Shared MRR@25 | Top-1 | Top-10 | Kaggle public |
 |---|---|---|---|---|---|
 | E300 (baseline rerun) | Library cosine | **0.891360** | 0.836 | 0.976 | Not submitted in this run |
-| E301 | Dual MLP / symmetric InfoNCE | **0.648278** | 0.476 | 0.960 | Pending submission |
-| E302 | Same-formula hard negatives | **0.610927** | 0.432 | 0.936 | Pending submission |
+| E301 | Dual MLP / symmetric InfoNCE | **0.648278** | 0.476 | 0.960 | **0.130 public**, Nov 29 |
+| E302 | Same-formula hard negatives | **0.610927** | 0.432 | 0.936 | **0.125 public**, Nov 29 |
 | E303 | Frozen blend, alpha=0 | **0.891360** | 0.836 | 0.976 | Duplicates library baseline |
 
 E301 ran 12 epochs (106.3 s), selecting **epoch 8**, internal validation loss **1.687898**.
@@ -124,9 +124,9 @@ E303's alpha=0 is a measured ineffective blend, not a third improved architectur
 - `casmi-prakhar-handoff.zip`: measured README, figure, per-molecule results, tuning/confirmation split,
   checkpoint metadata, training histories, source, and proposed experiment-log rows.
 
-The user reports joining the competition/team. Coordinate the daily submission slot with Cyril before submitting.
+Team membership was verified as **GROUP_PROGRAMMING_01_b**, and the user confirmed two allocated slots.
 Record actual Kaggle scores and screenshots in the shared submission log/evidence folder.
-Accepting invitations, sending messages, posting scores, and opening a PR were not performed by this preparation.
+No team messages were sent. Both hidden-test submissions succeeded, and their official public scores and screenshots are recorded below.
 The internal Nov 25 hand-off date in the task has passed; confirm the team can still incorporate the results.
 
 ## Local commands
@@ -151,4 +151,18 @@ See [REPO_ANALYSIS.md](REPO_ANALYSIS.md) for the repository audit and remaining 
 
 Both private CPU/Internet-OFF Save & Run All tests succeeded and generated 400 validated rows each.
 See [completed versions and evidence](results/2026-11-29_offline/README.md).
-Competition submissions remain on hold until Cyril allocates slots; public scores are pending.
+Both versions were submitted for Team B after the user confirmed two allocated slots.
+Both hidden-test submissions succeeded: E301 **0.130 public**, E302 **0.125 public**.
+See [official result details](results/2026-11-29_submission/README.md). The contribution is in [PR #16](https://github.com/aneessaheba/ai-molecular-structure-identification-mass-spectra/pull/16).
+
+## Official Kaggle submission results
+
+Both models were submitted using the two confirmed Team B slots and succeeded on the hidden-test reruns.
+E301 scored **0.130**, and E302 scored **0.125**, against the team's library baseline **0.135**.
+Thus neither improved the public baseline; E302 also remained below E301. These are reportable failed
+approaches, with implementation, measured histories and full evidence. Team best stays Cyril E106 at **0.291**.
+No private score was shown. E303 was evaluated locally and not submitted because alpha=0 duplicates the library.
+
+[Per-model versions, official scores and provenance](results/2026-11-29_submission/README.md).
+
+![Official E301 and E302 public scores](../../results/leaderboard_evidence/prakharsinghpersonal_E301_E302.jpg)

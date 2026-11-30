@@ -57,10 +57,12 @@ The full run has now completed in the linked private Kaggle notebook. Saved Vers
 and both checkpoints were downloaded and verified. Training need not be repeated to use these weights.
 
 Measured shared MRR@25: E301 **0.648278**, E302 **0.610927**, rerun library **0.891360**. The blend
-selected alpha=0, so E303 duplicates the library. Public leaderboard scores remain pending.
+selected alpha=0, so E303 duplicates the library. Official public scores are **E301 0.130** and **E302 0.125** (Nov 29); both submissions succeeded.
 See results/2026-11-28_kaggle/ for metrics and the executed notebook.
 
 For an already-finished interactive run, the verified way to preserve its output files without retraining is:
 **Save Version → Quick Save → Advanced Settings → Save Output → Save output for this version when creating a Quick Save**.
 This saves files from `/kaggle/working`; download the executed draft notebook separately to retain its rendered
 cell outputs, because the Quick Save source viewer can show cleared cell outputs. Both were done for this run.
+
+Official versions and screenshots: [submission evidence](results/2026-11-29_submission/README.md).

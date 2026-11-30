@@ -31,22 +31,19 @@ weights/source/wheels ZIP from the saved output. A separate private extracted-we
 No GPU or retraining is needed for these inference tests. The notebook computes predictions from the
 currently mounted test parquet rather than reusing a precomputed example CSV.
 
-## Pending
+## Kaggle submissions — November 29, 2026
 
-The user explicitly requested **prepare and test only** until Cyril allocates Team B slots.
-**No competition prediction was submitted**, and no public leaderboard score is available for these models.
-After allocation, select the correct completed notebook version and submission.csv on Kaggle, then record the
-actual score/screenshot. Five daily slots are shared by the team; old WhatsApp approvals for Vrishin do not
-allocate Prakhar's slots. A 400-row example CSV does not establish hidden-test performance.
+The user confirmed that Cyril allocated two slots and explicitly requested both submissions.
+Both succeeded for **GROUP_PROGRAMMING_01_b**: **E301 0.130 public**, **E302 0.125 public**.
+Both are below the public library baseline 0.135. This supersedes the earlier prepare-and-test-only instruction.
+See [official score evidence](results/2026-11-29_submission/README.md).
 
-The contribution PR and final handoff remain pending. Do not rerun training merely to submit these weights.
-Browser download attempts did not produce local inference CSV or executed-notebook copies; they remain saved
-on Kaggle. Local inference notebooks are the upload source files.
+The contribution is pushed on `prakhar/contrastive-retrieval`; [PR #16](https://github.com/aneessaheba/ai-molecular-structure-identification-mass-spectra/pull/16)
+is open for review. Anees reviews and merges; no team messages have been sent.
 
 ## Message draft (not sent)
 
-> Hi Cyril, my E301 and E302 contrastive models are trained and both private CPU/Internet-OFF saved inference
-> runs succeeded, each generating 400 validated rows. Shared local MRR@25 is 0.648278 / 0.610927 versus the
-> rerun library 0.891360; the blend selected alpha=0. The weights, report, figure and completed notebook
-> versions are ready. Please allocate slots for the two required model submissions. I have not submitted
-> predictions or used a team slot. My Kaggle username is prakharsinghsjsu.
+> Hi Cyril, I submitted E301 and E302 using the two allocated Team B slots. Both succeeded, with public
+> scores 0.130 and 0.125, below the team library baseline 0.135. Shared local MRR@25 was 0.648278 / 0.610927
+> versus the same-run library 0.891360. The models, failure analysis, training evidence, official scores and
+> screenshots are in PR #16 for Anees to review. E303 was not submitted because its blend selected alpha=0.

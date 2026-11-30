@@ -64,3 +64,10 @@ The complete private training outputs were saved as Version 2, the archives were
 passed CRC checks, both checkpoints loaded with weights_only=True, and their implementation hashes
 match the local source. The idle GPU session was stopped. Competition submission and a GitHub PR
 remain pending; no WhatsApp/email messages were sent.
+
+## Later completion — November 29, 2026
+
+The earlier pending notes describe the training handoff checkpoint. Both offline tests and hidden-test
+submissions subsequently succeeded. Public scores are E301 **0.130**, E302 **0.125**; Team B membership
+was verified, and [PR #16](https://github.com/aneessaheba/ai-molecular-structure-identification-mass-spectra/pull/16) is open.
+See [official results and screenshots](../2026-11-29_submission/README.md). No team messages were sent.
