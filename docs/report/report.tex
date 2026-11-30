@@ -202,11 +202,11 @@ E103 & E102 blended with cosine & 0.896 & 0.84 & -- \\
 E301 & Contrastive, InfoNCE & 0.648 & 0.48 & -- \\
 E302 & E301 + hard negatives & 0.611 & 0.43 & -- \\
 E601 & Analog search & 0.934 & 0.90 & -- \\
-E602 & Analog + COCONUT & 0.911 & 0.88 & 0.891$^{*}$ \\
+E602 & Analog + COCONUT & 0.911 & 0.88 & 0.508 \\
 E711 & Analog enumeration, gated & 0.861 & 0.80 & 0.207 \\
 E702 & SELFIES transformer & -- & -- & 0.034 \\
 \bottomrule
-\multicolumn{5}{@{}p{0.95\columnwidth}@{}}{\footnotesize $^{*}$Overstated: see Section~\ref{sec:lessons}. E103 is compared with a baseline of 0.891 measured in the same environment.}
+\multicolumn{5}{@{}p{0.95\columnwidth}@{}}{\footnotesize E103 is compared with a baseline of 0.891 measured in the same environment. The E602 hidden score also removes the molecule's reference spectra from the library (Section~\ref{sec:lessons}).}
 \end{tabular}
 \end{table}
 
@@ -214,7 +214,7 @@ E702 & SELFIES transformer & -- & -- & 0.034 \\
 Table~\ref{tab:kaggle} lists every scored submission.
 The leaderboard order is close to the reverse of the validation order.
 The tuned library search gained 0.050 locally and nothing on the leaderboard, and entropy similarity and the learned re-ranker, both better than the baseline locally, scored 0.134 and 0.133.
-The two models that scored above the baseline are the two that put structures from outside the training library into the candidate list.
+Every submission above 0.15 puts structures from outside the training library into the candidate list. Among models limited to library candidates, only the analog search (0.144) is clearly above the baseline.
 
 \begin{table}[t]
 \caption{Kaggle public leaderboard submissions (MRR@25), in order of submission.}
@@ -231,11 +231,15 @@ Nov 27 & \_b & E101 MLP & 0.089 \\
 Nov 27 & \_b & E002 baseline & 0.135 \\
 Nov 28 & \_a & E711 analog enumeration & 0.130 \\
 Nov 28 & \_a & E702 SELFIES transformer & 0.153 \\
+Nov 28 & \_b & E601 analog search & 0.144 \\
+Nov 28 & \_b & E602 analog + COCONUT & 0.235 \\
 Nov 28 & \_b & E106 database candidates + re-ranker & \textbf{0.291} \\
 Nov 29 & \_b & E301 contrastive retrieval & 0.130 \\
 Nov 29 & \_b & E302 hard negatives & 0.125 \\
 Nov 29 & \_a & E006 tuned library search & 0.135 \\
 Nov 29 & \_a & E501 entropy similarity & 0.134 \\
+Nov 29 & \_b & E107 MLP + tuned cosine, COCONUT & 0.178 \\
+Nov 29 & \_b & E112 fusion with PubChem prior & 0.282 \\
 Nov 29 & \_a & E502 LambdaRank re-ranker & 0.133 \\
 \bottomrule
 \end{tabular}
@@ -247,7 +251,7 @@ The baseline's leaderboard score of 0.135 against 0.879 locally implies that mos
 Three results support this reading.
 First, E006 and E002 have the same public score although E006 ranks library candidates better.
 Second, E103 and the baseline differ by 0.002.
-Third, E106, which keeps a similar ranking approach but adds database candidates, more than doubles the score.
+Third, the models that add database candidates score far higher: the analog search rises from 0.144 to 0.235 when COCONUT candidates are added (E601 to E602), and E106 more than doubles the baseline.
 The SELFIES transformer gives the same message from the other side: it recovers the exact structure for only 5.6\% of validation molecules when the truth is hidden, yet it beats the baseline on the leaderboard, because a few correct novel structures are worth more there than a better ordering of library hits.
 
 \subsection{Kaggle evidence}
@@ -327,8 +331,9 @@ The first leaderboard submission on November~15 already showed the gap; we shoul
 \textbf{Hiding the true structure is not enough.}
 Our hidden-structure mode removes the answer from the candidate list but leaves its reference spectra in the library.
 A model that searches the library for similar spectra can still find the molecule's own spectra and be led straight to the answer.
-This affects E602, whose hidden score of 0.891 is therefore much higher than what a real Class~2 molecule would get.
-A correct test removes the molecule's spectra from the library as well.
+This inflated the first hidden score of E602 to 0.891.
+After the molecule's own spectra were also removed from the library, the score fell to 0.508 (top-1 0.38, top-25 0.86), which is the figure we report.
+The corrected number is still far above zero: COCONUT contains 249 of the 250 validation molecules, and analogs alone rank the right structure in the top 25 for 86\% of them.
 
 \textbf{Class~1 versus Class~2 trade-off.}
 Adding database candidates helps molecules outside the library and hurts those inside it: E602 loses 0.02 on normal validation and E711 loses 0.016.
@@ -374,7 +379,7 @@ Member & Responsibilities & Work completed \\
 Anees Saheba Guddi & Team leader; shared pipeline; EDA; baseline; report and presentation & Repository, preprocessing and validation harness; data exploration notebook; baselines E001 and E002; tuning sweeps E003--E006; team guide and task files; Kaggle submissions for team \_a; integration of all members' work; report \\
 Cyril Goud Bhooma Goud & Leader of Kaggle team \_b; fingerprint models & Fingerprint MLPs E101 and E102; cosine blend E103; database-candidate pipeline E106 (best score, 0.291); baseline reproducibility audit; six logged submissions \\
 Srinidhi Gowda Jayaramegowda & Similarity measures and learning to rank & Entropy similarity E501 with variants E510 and E511; LightGBM LambdaRank re-ranker E502; baseline error study; 66 unit tests; two submissions \\
-Vrishin D. Kunnatham Parambath & Analog search and candidate expansion & Analog search E601; COCONUT preprocessing and candidate expansion E602 \todo{Kaggle submissions} \\
+Vrishin D. Kunnatham Parambath & Analog search and candidate expansion & Analog search E601; COCONUT preprocessing and candidate expansion E602 (0.235, second-best score); two submissions \\
 Yash Shevkar & Structure generation & Analog modification enumeration E701, E710, E711; spectrum-to-SELFIES transformer E702 (best score for team \_a, 0.153); two submissions \\
 Nikhil Kanaparthi & Peak-set transformer & \todo{fill in} \\
 Prakhar Kumar Singh & Contrastive retrieval & Dual-encoder InfoNCE model E301; same-formula hard-negative variant E302; blend study E303; nine unit tests; two submissions \\
