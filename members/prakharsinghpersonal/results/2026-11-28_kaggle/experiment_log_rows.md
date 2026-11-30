@@ -1,0 +1,3 @@
+| E301 | 2026-11-28 | prakhar | Dual MLP + symmetric InfoNCE | Learn spectrum/structure alignment directly | 0.648278 | | Below/equal library; see hand-off analysis | `members/prakharsinghpersonal/01_colab_contrastive.ipynb` |
+| E302 | 2026-11-28 | prakhar | E301 + 3 same-formula hard negatives | Learn spectrum/structure alignment directly | 0.610927 | | Below/equal library; see hand-off analysis | `members/prakharsinghpersonal/01_colab_contrastive.ipynb` |
+| E303 | 2026-11-28 | prakhar | Blend E301, alpha=0 | Learn spectrum/structure alignment directly | 0.891360 | | Full score includes tuning; separate confirmation MRR 0.856987 (n=125) | `members/prakharsinghpersonal/01_colab_contrastive.ipynb` |
