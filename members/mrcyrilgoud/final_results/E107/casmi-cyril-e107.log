@@ -1,0 +1,55 @@
+[{"stream_name":"stderr","time":9.354289665,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.354338319,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.354346049,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.354349652,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":10.143242681,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.143274372,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.143280703,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.143285749,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":15.274117829,"data":"Looking in links: /kaggle/input/datasets/tngmai20042005/casmi26-offline-rdkit-2026033\n"}
+,{"stream_name":"stdout","time":15.294461278,"data":"Processing /kaggle/input/datasets/tngmai20042005/casmi26-offline-rdkit-2026033/rdkit-2026.3.3-cp313-cp313-manylinux_2_28_x86_64.whl\n"}
+,{"stream_name":"stdout","time":15.477373888,"data":"Looking in links: /kaggle/input/datasets/tngmai20042005/casmi26-offline-rdkit-2026033\n"}
+,{"stream_name":"stdout","time":15.477406296,"data":"Processing /kaggle/input/datasets/tngmai20042005/casmi26-offline-rdkit-2026033/rdkit-2026.3.3-cp313-cp313-manylinux_2_28_x86_64.whl\n"}
+,{"stream_name":"stdout","time":15.63263338,"data":"Requirement already satisfied: numpy in /usr/local/lib/python3.13/dist-packages (from rdkit) (2.1.3)\n"}
+,{"stream_name":"stdout","time":15.633269453,"data":"Requirement already satisfied: Pillow in /usr/local/lib/python3.13/dist-packages (from rdkit) (13.0.0)\n"}
+,{"stream_name":"stdout","time":15.834863082,"data":"Requirement already satisfied: numpy in /usr/local/lib/python3.13/dist-packages (from rdkit) (2.1.3)\n"}
+,{"stream_name":"stdout","time":15.834897883,"data":"Requirement already satisfied: Pillow in /usr/local/lib/python3.13/dist-packages (from rdkit) (13.0.0)\n"}
+,{"stream_name":"stdout","time":17.693259684,"data":"Installing collected packages: rdkit\n"}
+,{"stream_name":"stdout","time":17.89629081,"data":"Installing collected packages: rdkit\n"}
+,{"stream_name":"stdout","time":19.390372445,"data":"Successfully installed rdkit-2026.3.3\n"}
+,{"stream_name":"stdout","time":19.605985609,"data":"Successfully installed rdkit-2026.3.3\n"}
+,{"stream_name":"stdout","time":24.656987734,"data":"RDKit 2026.03.3 | torch 2.11.0+cpu | pandas 2.3.3 | numpy 2.1.3 | CPUs 4\n"}
+,{"stream_name":"stdout","time":73.032817264,"data":"row group 1/21  47s\n"}
+,{"stream_name":"stdout","time":121.320609813,"data":"row group 2/21  96s\n"}
+,{"stream_name":"stdout","time":168.085657083,"data":"row group 3/21  143s\n"}
+,{"stream_name":"stdout","time":217.759088185,"data":"row group 4/21  192s\n"}
+,{"stream_name":"stdout","time":265.527275337,"data":"row group 5/21  240s\n"}
+,{"stream_name":"stdout","time":312.692372093,"data":"row group 6/21  288s\n"}
+,{"stream_name":"stdout","time":361.621658047,"data":"row group 7/21  336s\n"}
+,{"stream_name":"stdout","time":410.67762929,"data":"row group 8/21  385s\n"}
+,{"stream_name":"stdout","time":457.659734065,"data":"row group 9/21  432s\n"}
+,{"stream_name":"stdout","time":502.713333131,"data":"row group 10/21  478s\n"}
+,{"stream_name":"stdout","time":529.889042391,"data":"row group 11/21  505s\n"}
+,{"stream_name":"stdout","time":573.801961368,"data":"row group 12/21  548s\n"}
+,{"stream_name":"stdout","time":584.871359985,"data":"row group 13/21  560s\n"}
+,{"stream_name":"stdout","time":595.676766774,"data":"row group 14/21  571s\n"}
+,{"stream_name":"stdout","time":606.204759073,"data":"row group 15/21  581s\n"}
+,{"stream_name":"stdout","time":616.957773238,"data":"row group 16/21  592s\n"}
+,{"stream_name":"stdout","time":627.742403465,"data":"row group 17/21  603s\n"}
+,{"stream_name":"stdout","time":638.830053885,"data":"row group 18/21  614s\n"}
+,{"stream_name":"stdout","time":649.371491556,"data":"row group 19/21  624s\n"}
+,{"stream_name":"stdout","time":658.599839576,"data":"row group 20/21  634s\n"}
+,{"stream_name":"stdout","time":659.468503158,"data":"row group 21/21  634s\n"}
+,{"stream_name":"stdout","time":668.706504499,"data":"done: 2,370,323 spectra, 274,506 structures, 48,294,265 peaks, 642s\n"}
+,{"stream_name":"stdout","time":683.993258792,"data":"E107-linear-0.91+db: reference and scorer built in 659s\n"}
+,{"stream_name":"stdout","time":759.323095797,"data":"scoring 75s\n"}
+,{"stream_name":"stdout","time":760.710028247,"data":"Validated submission: (400, 2)\n"}
+,{"stream_name":"stderr","time":765.748996066,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":765.749061067,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":765.977562127,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":765.977603387,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":766.962368762,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":767.082243328,"data":"[NbConvertApp] Writing 18626 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":770.399663156,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":771.164697802,"data":"[NbConvertApp] Writing 323693 bytes to __results__.html\n"}
+]
