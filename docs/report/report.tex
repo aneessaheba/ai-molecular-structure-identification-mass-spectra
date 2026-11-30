@@ -202,11 +202,11 @@ E103 & E102 blended with cosine & 0.896 & 0.84 & -- \\
 E301 & Contrastive, InfoNCE & 0.648 & 0.48 & -- \\
 E302 & E301 + hard negatives & 0.611 & 0.43 & -- \\
 E601 & Analog search & 0.934 & 0.90 & -- \\
-E602 & Analog + COCONUT & 0.911 & 0.88 & 0.891$^{*}$ \\
+E602 & Analog + COCONUT & 0.911 & 0.88 & 0.508 \\
 E711 & Analog enumeration, gated & 0.861 & 0.80 & 0.207 \\
 E702 & SELFIES transformer & -- & -- & 0.034 \\
 \bottomrule
-\multicolumn{5}{@{}p{0.95\columnwidth}@{}}{\footnotesize $^{*}$Overstated: see Section~\ref{sec:lessons}. E103 is compared with a baseline of 0.891 measured in the same environment.}
+\multicolumn{5}{@{}p{0.95\columnwidth}@{}}{\footnotesize E103 is compared with a baseline of 0.891 measured in the same environment. The E602 hidden score also removes the molecule's reference spectra from the library (Section~\ref{sec:lessons}).}
 \end{tabular}
 \end{table}
 
@@ -331,8 +331,9 @@ The first leaderboard submission on November~15 already showed the gap; we shoul
 \textbf{Hiding the true structure is not enough.}
 Our hidden-structure mode removes the answer from the candidate list but leaves its reference spectra in the library.
 A model that searches the library for similar spectra can still find the molecule's own spectra and be led straight to the answer.
-This affects E602, whose hidden score of 0.891 is therefore much higher than what a real Class~2 molecule would get.
-A correct test removes the molecule's spectra from the library as well.
+This inflated the first hidden score of E602 to 0.891.
+After the molecule's own spectra were also removed from the library, the score fell to 0.508 (top-1 0.38, top-25 0.86), which is the figure we report.
+The corrected number is still far above zero: COCONUT contains 249 of the 250 validation molecules, and analogs alone rank the right structure in the top 25 for 86\% of them.
 
 \textbf{Class~1 versus Class~2 trade-off.}
 Adding database candidates helps molecules outside the library and hurts those inside it: E602 loses 0.02 on normal validation and E711 loses 0.016.
