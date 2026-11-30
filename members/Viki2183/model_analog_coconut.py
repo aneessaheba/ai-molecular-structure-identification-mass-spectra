@@ -145,6 +145,18 @@ def _top_analog_rows(matrix, query_vector: np.ndarray, top_k: int):
     return local.astype(np.int64), scores[local].astype(np.float32)
 
 
+def _hide_true_reference_mask(structure_keys, excluded_inchikey14: str | None):
+    """Return the reference-row mask used by leak-safe hide_true scoring."""
+
+    keys = np.asarray(structure_keys, dtype=object)
+    if excluded_inchikey14 is None:
+        return np.ones(len(keys), dtype=bool)
+    keep = keys != str(excluded_inchikey14)
+    # Regression guard: no reference row for the query structure may survive.
+    assert not np.any(keys[keep] == str(excluded_inchikey14))
+    return keep
+
+
 class AnalogSearchScorer(Scorer):
     """Rank candidates by fingerprint similarity to spectral analogs.
 
@@ -190,7 +202,7 @@ class AnalogSearchScorer(Scorer):
         table = table.dropna(subset=["smiles", "mass"]).sort_values("mass").reset_index(drop=True)
         return table
 
-    def score(self, spectra, candidates):
+    def score(self, spectra, candidates, exclude_inchikey14: str | None = None):
         """Return one similarity-weighted Morgan-Tanimoto score per candidate."""
 
         n_candidates = len(candidates)
@@ -207,11 +219,22 @@ class AnalogSearchScorer(Scorer):
             if matrix_and_rows is None:
                 continue
             matrix, row_ids = matrix_and_rows
+            if exclude_inchikey14 is not None:
+                reference_structs = self.lib.meta.iloc[row_ids].struct_idx.to_numpy(dtype=np.int64)
+                reference_keys = self.lib.structs.iloc[reference_structs].inchikey14.astype(str).to_numpy()
+                keep = _hide_true_reference_mask(reference_keys, exclude_inchikey14)
+                matrix = matrix[keep]
+                row_ids = row_ids[keep]
             query = _normalised_sparse_row(spectrum["mz"], spectrum["intensity"])
             local_rows, similarities = _top_analog_rows(query, matrix, self.top_k)
             if not len(local_rows):
                 continue
             analog_structs = self.lib.meta.iloc[row_ids[local_rows]].struct_idx.to_numpy(dtype=np.int64)
+            if exclude_inchikey14 is not None:
+                selected_keys = self.lib.structs.iloc[analog_structs].inchikey14.astype(str).to_numpy()
+                assert not np.any(selected_keys == str(exclude_inchikey14)), (
+                    "hide_true analog leakage: query structure selected as an analog"
+                )
             analog_smiles = self.lib.structs.iloc[analog_structs].smiles.tolist()
             for similarity, analog_smiles_one in zip(similarities, analog_smiles):
                 numerator += float(similarity) * tanimoto(morgan_fp(analog_smiles_one), candidate_fps)
@@ -291,13 +314,66 @@ def coconut_coverage(table_path: str | Path, train_path: str | Path = "data/raw/
     return {"validation_molecules": len(keys), "covered": len(covered), "fraction": len(covered) / len(keys) if keys else 0.0}
 
 
+def evaluate_hide_true(scorer, ref_dir="data/processed", ppm=15, verbose=True, limit=None):
+    """Evaluate with query structures removed from analog retrieval and candidates."""
+
+    import time
+
+    from src.evaluation.validate import K, _add_extra, load_validation
+
+    t0 = time.time()
+    queries, cands = load_validation(ref_dir, ppm=ppm)
+    rows = []
+    for i, (mol, spectra) in enumerate(queries.items()):
+        if limit and i >= limit:
+            break
+        c = cands[mol]
+        c = c[c.inchikey14 != mol]
+        c = _add_extra(c, scorer.extra_candidates(spectra))
+        if len(c):
+            scores = np.asarray(
+                scorer.score(spectra, c, exclude_inchikey14=mol), dtype=float
+            )
+            assert len(scores) == len(c), (
+                f"{scorer.name}: got {len(scores)} scores for {len(c)} candidates"
+            )
+            ranked = c.assign(score=scores).sort_values(
+                ["score", "n_spectra"], ascending=False, kind="stable"
+            )
+        else:
+            ranked = c
+        keys = list(ranked.inchikey14[:K])
+        pos = keys.index(mol) + 1 if mol in keys else None
+        rows.append({"molecule": mol, "rank": pos, "n_candidates": len(ranked),
+                     "rr": 1.0 / pos if pos else 0.0})
+    per = pd.DataFrame(rows)
+    result = {
+        "model": scorer.name,
+        "mrr": per.rr.mean(),
+        "top1": (per["rank"] == 1).mean(),
+        "top10": (per["rank"] <= 10).mean(),
+        "top25": per["rank"].notna().mean(),
+        "per_molecule": per,
+    }
+    if verbose:
+        print(f"[{scorer.name} (true structure hidden)] MRR@25 = {result['mrr']:.4f} | "
+              f"top-1 {result['top1']:.3f} | top-10 {result['top10']:.3f} | "
+              f"top-25 {result['top25']:.3f} | {len(per)} molecules | "
+              f"{time.time() - t0:.0f}s")
+    return result
+
+
 def _run_smoke():
     """Dependency-light smoke checks for pure helper behavior."""
 
     assert _safe_mode_name("positive mode") == "positive_mode"
     assert _safe_mode_name(None) == "unknown"
     assert len(bin_spectrum([1.2, 2.2], [1.0, 2.0])) == 1000
-    print("[smoke] helper checks passed")
+    keys = np.array(["QUERY-KEY", "OTHER-KEY", "QUERY-KEY"], dtype=object)
+    keep = _hide_true_reference_mask(keys, "QUERY-KEY")
+    assert not np.any(keys[keep] == "QUERY-KEY")
+    assert list(keys[keep]) == ["OTHER-KEY"]
+    print("[smoke] helper checks passed; hide_true analog exclusion passed")
 
 
 def main(argv: Optional[Sequence[str]] = None):
@@ -344,7 +420,10 @@ def main(argv: Optional[Sequence[str]] = None):
         baseline_weight=args.baseline_weight,
         coconut_path=coconut_path,
     )
-    result = evaluate(scorer, ref_dir=args.ref_dir, hide_true=args.hide_true, limit=args.limit)
+    if args.hide_true:
+        result = evaluate_hide_true(scorer, ref_dir=args.ref_dir, limit=args.limit)
+    else:
+        result = evaluate(scorer, ref_dir=args.ref_dir, limit=args.limit)
     print({key: result[key] for key in ("model", "mrr", "top1", "top10", "top25")})
 
 

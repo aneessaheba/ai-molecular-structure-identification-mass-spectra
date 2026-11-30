@@ -13,13 +13,18 @@ data. The copied notebook is
 |---|---|---:|---:|---:|---:|---:|---:|
 | E601 | Analog search | 0.933871 | 0.904 | 0.992 | 0.996 | 250 | 406 |
 | E602 | Analog + COCONUT, normal | 0.911390 | 0.884 | 0.964 | 0.972 | 250 | 451 |
-| E602 | Analog + COCONUT, hide_true | 0.890668 | 0.856 | 0.952 | 0.960 | 250 | 444 |
+| E602 | Analog + COCONUT, hide_true (leak-safe) | 0.507562 | 0.380 | 0.764 | 0.864 | 250 | 1087 |
 
 The repository's logged E002 baseline is MRR@25 `0.8789`.
 
 ![Final MRR@25 comparison](figure.png)
 
 COCONUT validation coverage: 249/250 validation molecules (99.60%).
+
+The previous E602 hide_true result (MRR@25 `0.890668`) is superseded and
+invalid because query-structure leakage allowed matching reference spectra to
+be selected as analogs. The corrected result above excludes every reference
+spectrum with the query InChIKey14 before analog selection.
 
 ## Model 1: sparse analog search
 
