@@ -1,0 +1,38 @@
+{
+  "checked_on": "2026-11-29",
+  "account": "prakharsinghsjsu",
+  "accelerator": "None (CPU)",
+  "internet_enabled": false,
+  "visibility": "private",
+  "training_output_source_version_id": 375587103,
+  "runs": {
+    "E301": {
+      "version": 1,
+      "script_version_id": 376035989,
+      "seconds": 648.2,
+      "slug": "casmi-prakhar-e301-offline-inference-verified",
+      "url": "https://www.kaggle.com/code/prakharsinghsjsu/casmi-prakhar-e301-offline-inference-verified?scriptVersionId=376035989",
+      "status": "successful",
+      "rows": 400
+    },
+    "E302": {
+      "version": 2,
+      "script_version_id": 376035921,
+      "seconds": 669.5,
+      "slug": "casmi-prakhar-e302-offline-inference-verified",
+      "url": "https://www.kaggle.com/code/prakharsinghsjsu/casmi-prakhar-e302-offline-inference-verified?scriptVersionId=376035921",
+      "status": "successful",
+      "rows": 400
+    }
+  },
+  "competition_submission_performed": false,
+  "slot_allocation": "pending; user requested preparation and tests only",
+  "download_status": "CSV files and executed notebooks remain on Kaggle; browser download attempts did not produce local copies",
+  "checks_passed": [
+    "CSV columns molecule_id and smiles",
+    "400 rows matching mounted test IDs",
+    "unique molecule IDs",
+    "no missing values",
+    "1 to 25 nonempty semicolon-delimited guesses per molecule"
+  ]
+}

@@ -1,0 +1,117 @@
+Time
+
+#
+
+Log Message
+
+8.5s	1	0.00s - Debugger warning: It seems that frozen modules are being used, which may
+
+8.5s	2	0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+
+8.5s	3	0.00s - to python to disable frozen modules.
+
+8.5s	4	0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+
+9.2s	5	0.00s - Debugger warning: It seems that frozen modules are being used, which may
+
+9.2s	6	0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+
+9.2s	7	0.00s - to python to disable frozen modules.
+
+9.2s	8	0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+
+14.2s	9	Restored weights/source from saved training output: /kaggle/input/notebooks/prakharsinghsjsu/casmi-prakhar-contrastive-training-e301-e302/exports/casmi-prakhar-kaggle-dataset.zip
+
+14.2s	10	Python: 3.13.18 Required RDKit: 2026.3.3
+
+15.0s	11	Looking in links: /kaggle/working/prakhar_model_input/offline_wheels
+
+15.0s	12	Processing ./prakhar_model_input/offline_wheels/rdkit-2026.3.3-cp313-cp313-manylinux_2_28_x86_64.whl
+
+15.1s	13	Requirement already satisfied: numpy in /usr/local/lib/python3.13/dist-packages (from rdkit==2026.3.3) (2.1.3)
+
+15.1s	14	Requirement already satisfied: Pillow in /usr/local/lib/python3.13/dist-packages (from rdkit==2026.3.3) (13.0.0)
+
+15.2s	15	Looking in links: /kaggle/working/prakhar_model_input/offline_wheels
+
+15.2s	16	Processing ./prakhar_model_input/offline_wheels/rdkit-2026.3.3-cp313-cp313-manylinux_2_28_x86_64.whl
+
+15.2s	17	Requirement already satisfied: numpy in /usr/local/lib/python3.13/dist-packages (from rdkit==2026.3.3) (2.1.3)
+
+15.2s	18	Requirement already satisfied: Pillow in /usr/local/lib/python3.13/dist-packages (from rdkit==2026.3.3) (13.0.0)
+
+17.1s	19	Installing collected packages: rdkit
+
+17.3s	20	Installing collected packages: rdkit
+
+18.7s	21	Successfully installed rdkit-2026.3.3
+
+18.9s	22	Successfully installed rdkit-2026.3.3
+
+22.6s	23	Offline preflight passed. PyTorch: 2.11.0+cpu RDKit: 2026.03.3
+
+22.6s	24	Using packaged inference source: /kaggle/working/prakhar_model_input/casmi_src
+
+69.7s	25	reference row group 1/21; 45s
+
+113.3s	26	reference row group 2/21; 89s
+
+158.5s	27	reference row group 3/21; 133s
+
+202.7s	28	reference row group 4/21; 177s
+
+246.3s	29	reference row group 5/21; 222s
+
+291.7s	30	reference row group 6/21; 266s
+
+335.8s	31	reference row group 7/21; 311s
+
+379.3s	32	reference row group 8/21; 355s
+
+424.4s	33	reference row group 9/21; 399s
+
+466.8s	34	reference row group 10/21; 442s
+
+491.1s	35	reference row group 11/21; 466s
+
+530.9s	36	reference row group 12/21; 506s
+
+541.3s	37	reference row group 13/21; 517s
+
+551.3s	38	reference row group 14/21; 527s
+
+561.2s	39	reference row group 15/21; 537s
+
+571.2s	40	reference row group 16/21; 547s
+
+581.4s	41	reference row group 17/21; 557s
+
+591.7s	42	reference row group 18/21; 567s
+
+601.9s	43	reference row group 19/21; 577s
+
+610.8s	44	reference row group 20/21; 586s
+
+611.2s	45	reference row group 21/21; 587s
+
+619.5s	46	Reference written: 48,294,265 peaks; 595s
+
+619.6s	47	Model: E302; alpha=1.0; device=cpu
+
+658.0s	48	Wrote 400 molecules in 10.8 minutes
+
+662.8s	49	/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+
+662.8s	50	  cells[i][c] = re.sub('\\\\\|', '|', cell)
+
+663.0s	51	/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+
+663.0s	52	  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+
+664.1s	53	[NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+
+664.2s	54	[NbConvertApp] Writing 14477 bytes to __notebook__.ipynb
+
+667.6s	55	[NbConvertApp] Converting notebook __notebook__.ipynb to html
+
+668.4s	56	[NbConvertApp] Writing 302474 bytes to __results__.html

@@ -59,7 +59,26 @@ Upload both encoders' weights as `casmi-prakhar-weights`. Needs RDKit for finger
 
 ## Checklist
 - [ ] Send Anees your GitHub username; accept invites; setup done, baseline 0.929 (Nov 15)
-- [ ] Model 1 trained, validated, logged (E301), **submitted to Kaggle** (Nov 19)
-- [ ] Model 2 trained, validated, logged (E302), submitted (Nov 22)
-- [ ] (Optional) Model 3 (E303)
-- [ ] Hand-off README + figure + screenshots, PR opened (Nov 25, 9 PM)
+- [x] Model 1 trained, validated, logged (E301), submitted to Kaggle: **0.130 public**, completed Nov 29 (original target Nov 19).
+- [x] Model 2 trained, validated, logged (E302), submitted to Kaggle: **0.125 public**, completed Nov 29 (original target Nov 22).
+- [x] (Optional) E303 blend evaluated: alpha=0; no improvement, not submitted.
+- [x] Hand-off README, figure, training/offline/leaderboard screenshots and [PR #16](https://github.com/aneessaheba/ai-molecular-structure-identification-mass-spectra/pull/16) ready (completed Nov 29; original target Nov 25).
+
+## Recorded completion — November 29, 2026
+
+- [x] GitHub username confirmed and member folder aligned with merged team PR #7.
+- [x] Kaggle account prakharsinghsjsu verified on GROUP_PROGRAMMING_01_b.
+- [x] Full-data GPU training with structure-disjoint validation and saved checkpoints completed.
+- [x] Shared local validation measured: library 0.891360; E301 0.648278; E302 0.610927.
+- [x] E303 evaluated on tuning/confirmation split: alpha=0, no improvement.
+- [x] Both CPU/Internet-OFF saved inference tests passed, 400 validated example rows each.
+- [x] Two allocated competition slots confirmed by the user; E301/E302 submitted and succeeded.
+- [x] Official public scores, screenshots, experiment rows and submission rows recorded.
+- [x] Contribution pushed and PR #16 opened.
+- [ ] Anees reviews and merges the contribution.
+
+The original setup checkbox includes sending a group message, which was not performed automatically.
+The measured 0.891360 baseline uses the historical shared-source snapshot; main's tuned 0.929 configuration
+is different. [Measured training](results/2026-11-28_kaggle/README.md),
+[offline verification](results/2026-11-29_offline/README.md),
+[official submission evidence](results/2026-11-29_submission/README.md).

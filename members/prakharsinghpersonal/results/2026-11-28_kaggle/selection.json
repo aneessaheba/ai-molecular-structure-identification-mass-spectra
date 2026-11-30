@@ -1,0 +1,9 @@
+{
+  "experiment": "E301",
+  "alpha": 0.0,
+  "tuning_mrr": 0.9257333333333333,
+  "tuning_n": 125,
+  "confirmation_n": 125,
+  "rule": "Max tuning MRR@25; ties prefer smaller alpha, then E301",
+  "note": "Full-set blended score includes tuning molecules; confirmation is separate."
+}
