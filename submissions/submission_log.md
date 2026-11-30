@@ -13,3 +13,4 @@ Submit regularly throughout the project. Save a screenshot of each notable resul
 | Best score (by course cutoff) | | |
 | Improvement over baseline | | |
 | Leaderboard rank / percentile | | |
+| 2 | 2026-12-01 | GROUP_PROGRAMMING_01_b | Praveen-sud | Library cosine selected after E401-E403 DreaMS experiments | 0.135 | | Notebook submission ref 59171814. Local library-cosine validation MRR@25 was 0.8970; hidden-test performance was substantially lower. | |
