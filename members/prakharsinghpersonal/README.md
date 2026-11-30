@@ -65,6 +65,13 @@ Both models completed real-data training on **Tesla T4** in the private
 [Kaggle notebook](https://www.kaggle.com/code/prakharsinghsjsu/casmi-prakhar-contrastive-training-e301-e302).
 The completed outputs were preserved as **Version 2**, downloaded and checked. The GPU session was stopped.
 
+The measured run and portable training notebooks freeze shared source revision
+`4ecc5ffb5f5ad0ed9c93cd7375ffed9dde933938` (top-64 peaks, original reference cap).
+Current main uses tuned top-32/all-reference defaults. Its approximately 0.929 baseline is a different
+configuration from this run's 0.891360 rerun. The existing saved inference versions use their packaged
+source and weights; rebasing this contribution does not alter them. The notebook generator keeps the
+historical shared snapshot while leaving current team `src/` unchanged.
+
 Training data: **736,369 spectra / 267,030 structures**, at most three spectra per structure;
 253,679 training and 13,351 early-stopping structures. All 250 shared-validation identities were excluded
 across every training library. Seed 42; AdamW lr 0.001, batch 512, patience 4.
@@ -113,6 +120,7 @@ E303's alpha=0 is a measured ineffective blend, not a third improved architectur
   output directly; an extracted private weights dataset is an alternative.
 - **[02_kaggle_submission.ipynb](02_kaggle_submission.ipynb)**: attach the competition and saved training output;
   keep internet **OFF**. Set `MODEL_CHOICE` to E301, E302, or E303. CPU inference is supported.
+- Separate upload sources: [E301](E301_Offline_Inference.ipynb) and [E302](E302_Offline_Inference.ipynb).
 - `casmi-prakhar-handoff.zip`: measured README, figure, per-molecule results, tuning/confirmation split,
   checkpoint metadata, training histories, source, and proposed experiment-log rows.
 

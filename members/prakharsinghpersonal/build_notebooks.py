@@ -6,6 +6,9 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 MEMBER = ROOT / 'members/prakharsinghpersonal'
+# Preserve the preprocessing/reference defaults used by the measured checkpoints.
+# Current main uses top-32 peaks and all references; the executed run predates it.
+SHARED_SOURCE_REVISION = '4ecc5ffb5f5ad0ed9c93cd7375ffed9dde933938'
 
 
 def md(text):
@@ -35,7 +38,7 @@ def write(path, nb):
 
 
 def main():
-    revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    revision = SHARED_SOURCE_REVISION
     inference = notebook([
         md('''# Prakhar · offline Kaggle submission
 
@@ -145,13 +148,25 @@ display(submission.head())
 '''),
     ])
     write(MEMBER / '02_kaggle_submission.ipynb', inference)
+    for experiment in ('E301', 'E302'):
+        cells = json.loads(json.dumps(inference['cells']))
+        cells[0]['source'] = cells[0]['source'].replace(
+            '# Prakhar · offline Kaggle submission', f'# Prakhar {experiment} · offline Kaggle inference')
+        for cell in cells:
+            if cell['cell_type'] == 'code':
+                cell['source'] = cell['source'].replace(
+                    'MODEL_CHOICE = "E301"', f'MODEL_CHOICE = "{experiment}"')
+        write(MEMBER / f'{experiment}_Offline_Inference.ipynb', notebook(cells))
 
-    paths = sorted((ROOT / 'src').rglob('*.py'))
-    paths += [MEMBER / name for name in ('__init__.py', 'model_contrastive.py', 'train_contrastive.py',
+    shared_paths = subprocess.check_output(
+        ['git', 'ls-tree', '-r', '--name-only', revision, '--', 'src'], cwd=ROOT, text=True).splitlines()
+    snapshot = {name: subprocess.check_output(['git', 'show', f'{revision}:{name}'], cwd=ROOT, text=True)
+                for name in shared_paths if name.endswith('.py')}
+    paths = [MEMBER / name for name in ('__init__.py', 'model_contrastive.py', 'train_contrastive.py',
                                          'evaluate_contrastive.py', 'build_reference_streaming.py',
                                          'test_contrastive.py', '02_kaggle_submission.ipynb', 'README.md',
                                          'TEAM_B_NEXT_STEPS.md', 'REPO_ANALYSIS.md', 'KAGGLE_RUN_GUIDE.md')]
-    snapshot = {str(p.relative_to(ROOT)): p.read_text() for p in paths}
+    snapshot.update({str(p.relative_to(ROOT)): p.read_text() for p in paths})
     snapshot['members/__init__.py'] = ''
     snapshot_hash = hashlib.sha256(json.dumps(snapshot, sort_keys=True).encode()).hexdigest()
     colab = notebook([

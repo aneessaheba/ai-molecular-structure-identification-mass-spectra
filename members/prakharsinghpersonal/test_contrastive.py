@@ -229,7 +229,8 @@ def test_streaming_reference_is_identical_to_team_builder(small_data, tmp_path):
     from members.prakharsinghpersonal.build_reference_streaming import build as streaming_build
     path, _, _ = small_data
     original, streamed = tmp_path / 'original_ref', tmp_path / 'streamed_ref'
-    build(str(path), str(original))
+    # The historical checkpoint reference retains top-64, while current main defaults to 32.
+    build(str(path), str(original), top_n=64)
     streaming_build(str(path), str(streamed))
     for name in ('ref_meta.parquet', 'structures.parquet'):
         pd.testing.assert_frame_equal(pd.read_parquet(original / name), pd.read_parquet(streamed / name))
@@ -243,10 +244,10 @@ def test_portable_notebooks_compile_and_payload_matches_source():
     import hashlib
     root = Path(__file__).resolve().parents[2]
     files, expected = None, None
-    for name in ('01_colab_contrastive.ipynb', '02_kaggle_submission.ipynb'):
+    for name in ('01_colab_contrastive.ipynb', '02_kaggle_submission.ipynb', '03_kaggle_training.ipynb'):
         notebook_path = root / 'members/prakharsinghpersonal' / name
         # Colab restores the payload, not a recursive copy of its enclosing notebook.
-        if not notebook_path.is_file() and name == '01_colab_contrastive.ipynb':
+        if not notebook_path.is_file() and name != '02_kaggle_submission.ipynb':
             continue
         n = json.loads(notebook_path.read_text())
         assert n['nbformat'] == 4
@@ -262,10 +263,17 @@ def test_portable_notebooks_compile_and_payload_matches_source():
                         if node.targets[0].id == 'EXPECTED_PAYLOAD_SHA256':
                             expected = ast.literal_eval(node.value)
     if files is not None:
+        from members.prakharsinghpersonal.build_notebooks import SHARED_SOURCE_REVISION
         assert hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest() == expected
         for name, contents in files.items():
-            if name != 'members/__init__.py':
-                assert (root / name).read_text() == contents, f'Stale notebook payload: {name}'
+            if name == 'members/__init__.py':
+                continue
+            if name.startswith('src/') and (root / '.git').exists():
+                expected_source = subprocess.check_output(
+                    ['git', 'show', f'{SHARED_SOURCE_REVISION}:{name}'], cwd=root, text=True)
+            else:
+                expected_source = (root / name).read_text()
+            assert expected_source == contents, f'Stale notebook payload: {name}'
     else:
         for name in ('model_contrastive.py', 'train_contrastive.py', 'evaluate_contrastive.py'):
             ast.parse((root / 'members/prakharsinghpersonal' / name).read_text())
