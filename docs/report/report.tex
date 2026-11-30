@@ -1,0 +1,388 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{newtxtext}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{cite}
+\graphicspath{{../../results/figures/}{../../results/leaderboard_evidence/}{../../members/}}
+
+% Open items are marked in red so they are easy to find before submission.
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+\title{Molecule Identification from Tandem Mass Spectra:\\
+Library Search, Candidate Expansion and Structure Generation\\
+for the Enveda CASMI 2026 Competition}
+
+\author{
+\IEEEauthorblockN{Anees Saheba Guddi, Cyril Goud Bhooma Goud, Nikhil Kanaparthi, Prakhar Kumar Singh,\\
+Praveen Seera, Srinidhi Gowda Jayaramegowda, Vrishin Dharmesh Kunnatham Parambath, Yash Shevkar}
+\IEEEauthorblockA{DATA 266, Fall 2026, Project Group 1\\
+San Jos\'e State University\\
+Kaggle teams: GROUP\_PROGRAMMING\_01\_a and GROUP\_PROGRAMMING\_01\_b}
+}
+
+\maketitle
+
+\begin{abstract}
+We describe our group's work on the Enveda CASMI 2026 Kaggle competition, where the task is to rank up to 25 candidate structures for an unknown small molecule given its tandem mass spectra, scored by mean reciprocal rank (MRR@25).
+We built a shared pipeline and a library-search baseline, then eight members developed models in three families: better ranking of library candidates, expansion of the candidate set from a natural-product database, and generation of new structures.
+The central finding is a large gap between local validation and the leaderboard.
+Our baseline scores 0.879 on a held-out validation set but 0.135 on the public leaderboard, and a tuned version that reaches 0.929 locally still scores 0.135.
+Only models that add candidates from outside the training library moved the leaderboard: a spectrum-to-SELFIES transformer reached 0.153 and a pipeline that ranks COCONUT candidates with a fingerprint network and a learned re-ranker reached 0.291.
+We report every experiment, including the ones that failed, and explain why local validation misled us.
+\end{abstract}
+
+\section{Introduction}
+Liquid chromatography with tandem mass spectrometry (LC-MS/MS) is the main tool for finding small molecules in biological samples.
+A molecule is ionised, isolated by its precursor mass, and broken into fragments; the list of fragment masses and intensities is its MS/MS spectrum.
+Turning a spectrum back into a chemical structure is hard, and most spectra measured in natural-product research are never identified.
+
+The Enveda CASMI 2026 competition \cite{casmi26} poses this as a ranking problem.
+For each unknown molecule, described by one to sixteen spectra, a submission lists up to 25 candidate structures as SMILES strings, best guess first.
+A guess is correct if the first block of its InChIKey matches the answer, so only atom connectivity counts.
+The score is MRR@25: a correct structure at rank $r$ earns $1/r$, and nothing if it is missing from the list.
+
+The test molecules fall into three hidden classes.
+Class~1 molecules have public reference spectra and can be found by library search.
+Class~2 molecules are known structures with no public spectra, so they must be retrieved from a structure database and ranked without a reference spectrum.
+Class~3 molecules are new and can only be reached by generating structures.
+The mix of classes is not disclosed.
+
+Our group of eight competed as two Kaggle teams because Kaggle limits teams to five members.
+All eight worked from one repository with a shared data pipeline, validation harness and experiment log.
+This report covers the work of both teams.
+
+\section{Related Work}
+\textbf{Spectral library search.}
+The standard method compares a query spectrum with reference spectra of candidate structures using a cosine score on intensity-weighted peaks \cite{stein1994}.
+Li et al.\ showed that spectral entropy similarity is more accurate than cosine across a large benchmark \cite{li2021entropy}.
+Community libraries such as GNPS \cite{gnps} supply the reference spectra, and tools such as matchms \cite{matchms} standardise the cleaning steps.
+
+\textbf{Fingerprint prediction.}
+Library search cannot identify a molecule that has no reference spectrum.
+CSI:FingerID \cite{csifingerid}, part of SIRIUS \cite{sirius4}, predicts a molecular fingerprint from the spectrum and ranks database candidates by how well their fingerprints agree.
+MIST replaces the kernel method with a transformer over chemical formulae of the peaks \cite{mist}.
+Fingerprints are usually extended-connectivity (Morgan) bit vectors \cite{ecfp}.
+
+\textbf{Learned spectrum representations.}
+DreaMS learns spectrum embeddings by self-supervision on millions of unlabelled spectra \cite{dreams}, and MassSpecGym provides a benchmark for retrieval and generation \cite{massspecgym}.
+
+\textbf{Structure generation.}
+MSNovelist generates structures from a predicted fingerprint and formula \cite{msnovelist}.
+Sequence models can also decode a molecule directly; SELFIES is a string format in which every token sequence is a valid molecule \cite{selfies}.
+
+\textbf{Candidate databases and ranking.}
+COCONUT collects open natural-product structures \cite{coconut}.
+Earlier CASMI contests found that the choice of candidate database matters as much as the scoring method \cite{casmi2016}.
+For combining several scores we use gradient-boosted trees \cite{lightgbm} trained with the LambdaRank objective \cite{lambdarank}.
+
+\section{Data Exploration and Processing}
+\subsection{Data}
+The training file has 2.54 million labelled spectra of 275,810 unique structures from eleven source libraries.
+The largest source, enveda-180, has 1.15 million spectra from the same Bruker timsTOF instrument as the test set, but it contains drug-like synthetic compounds and not natural products.
+The smallest, enveda-np-examples, has 1,151 spectra of 250 natural products acquired with the test instrument and pipeline.
+The hidden test set has about 400 molecules and 1,500 spectra.
+
+\subsection{Findings that shaped the design}
+Each finding below led to one design decision; Fig.~\ref{fig:eda} shows two of them.
+\begin{itemize}
+\item \textbf{Validation set.} We hold out enveda-np-examples because it is the closest data to the test set. All 250 of its molecules also occur in another library, so this split measures Class~1 performance only. We knew from the start that local scores would overstate the leaderboard, but not by how much.
+\item \textbf{Leakage.} About 10\% of structures appear in more than one library. Every learned model is therefore validated with a split by structure (InChIKey first block), never by spectrum.
+\item \textbf{Adducts and modes.} The test set is 79\% $[\mathrm{M{+}H}]^+$ and 19\% negative mode. Spectra are compared only with reference spectra of the same ionisation mode.
+\item \textbf{Isomers.} Precursor mass narrows 275,810 structures to a short candidate list, but many candidates share a formula and cannot be separated by mass. Fragment peaks have to do that work.
+\item \textbf{Mass error.} On the timsTOF data all spectra fall within 15~ppm of the formula mass, so we use a 15~ppm candidate window.
+\item \textbf{Noise.} Most test peaks are below 1\% of the base peak. We keep peaks at or above 1\%, limit the number of peaks, and take the square root of intensities so a few large peaks do not dominate.
+\item \textbf{Several spectra per molecule.} The median molecule has three spectra and 24\% have both modes, so scores are aggregated per molecule.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{eda_04_isomer_ambiguity.png}\\[2pt]
+\includegraphics[width=\columnwidth]{eda_01_libraries.png}
+\caption{Top: number of structures that share a mass with each query, the reason mass alone cannot identify a molecule. Bottom: training spectra by source library.}
+\label{fig:eda}
+\end{figure}
+
+\subsection{Shared pipeline}
+A preprocessing script reads the training file once and writes a reference library: cleaned peaks for every spectrum, and one row per structure with its formula, mass and SMILES.
+A common interface lets each member's model either score a given candidate table or add new candidates.
+One function evaluates any model on the 250 validation molecules and returns MRR@25 and top-1, top-10 and top-25 accuracy.
+It has a second mode that removes the true structure from the library candidates, so only a model that proposes the structure itself can score.
+We use this mode as a stand-in for Class~2 and Class~3 molecules; its limits are discussed in Section~\ref{sec:lessons}.
+
+\section{Problem Formulation and Model Selection}
+We treat the task as retrieval in two stages: build a candidate set for each molecule, then rank it.
+A model can improve either stage.
+Table~\ref{tab:models} lists the models by which stage they address.
+
+\begin{table}[t]
+\caption{Models by member. ``Rank'' models reorder library candidates; ``Expand'' models add candidates from a database; ``Generate'' models propose new structures.}
+\label{tab:models}
+\centering
+\begin{tabular}{@{}llp{4.3cm}@{}}
+\toprule
+Member & Stage & Models \\
+\midrule
+Anees & Rank & Mass-only search; cosine library search; tuned library search \\
+Srinidhi & Rank & Entropy similarity; LightGBM LambdaRank re-ranker \\
+Cyril & Rank, Expand & Fingerprint MLPs; blend with cosine; database candidates with learned re-ranker \\
+Vrishin & Rank, Expand & Analog search; COCONUT candidate expansion \\
+Yash & Generate & Analog modification enumeration; spectrum-to-SELFIES transformer \\
+Nikhil & Rank & Peak-set transformer to fingerprint \todo{confirm once pushed} \\
+Prakhar & Rank & Contrastive spectrum--molecule retrieval \todo{confirm once pushed} \\
+Praveen & Rank & Pretrained DreaMS embeddings \todo{confirm once pushed} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Baseline: library search (Anees)}
+The first baseline (E001) takes every training structure whose formula mass is within 15~ppm of the query's neutral mass and ranks them by how often they occur in the library.
+The second (E002) re-ranks the same candidates by a greedy cosine score between each query spectrum and the candidate's reference spectra, averaged over the molecule's spectra.
+A sweep over the settings (E003--E005) led to the tuned version (E006), which compares against all of a candidate's reference spectra in place of the first 50 and keeps the 32 largest peaks.
+
+\subsection{Entropy similarity and learned re-ranking (Srinidhi)}
+Model~1 replaces cosine with weighted spectral entropy similarity \cite{li2021entropy}, written in NumPy and checked against the reference implementation on 1,200 random spectrum pairs.
+Model~2 is a LightGBM LambdaRank model with 300 trees over 15 features per candidate: cosine, entropy similarity, matched peaks, the number of reference spectra, the size of the candidate list, the candidate's rank by cosine, element counts from the formula, and the number of isomers.
+It is trained with a leave-one-library-out scheme on 7,134 molecules from three public libraries, with all validation molecules excluded.
+
+\subsection{Fingerprint prediction (Cyril)}
+Model~1 (E101) is a multilayer perceptron that maps a spectrum binned at 1~Da (1,000 inputs) to a 2,048-bit Morgan fingerprint, trained with binary cross-entropy on 699,550 spectra.
+Candidates are ranked by Tanimoto similarity between their true fingerprint and the predicted probabilities, averaged over the molecule's spectra.
+Model~2 (E102) adds 500 neutral-loss bins and 12 metadata features.
+Model~3 (E103) blends the E102 score with the library cosine.
+A later model (E106) ranks candidates drawn from both the training library and 471,132 COCONUT structures, using a fingerprint network with analog search followed by a LambdaRank re-ranker.
+The two components of E106 were selected by an automated search harness that Cyril built; the search was scored on a proxy that separates Class~1 from Class~2 molecules.
+
+\subsection{Analog search and candidate expansion (Vrishin)}
+Model~1 (E601) finds, for each query spectrum, the 20 most similar library spectra in the same ionisation mode at any precursor mass, and scores each candidate by its fingerprint similarity to the structures of those analogs, weighted by spectral similarity.
+Model~2 (E602) adds every COCONUT structure within 15~ppm of the query mass to the candidate set (479,694 unique structures after preprocessing) and ranks the enlarged set with the analog score.
+
+\subsection{Structure generation (Yash)}
+Model~1 (E701, E711) assumes the unknown is a library molecule with one small change.
+It finds analogs whose mass differs by the mass of one of seven modifications (for example hydroxylation, methylation or glycosylation), applies the edit at every possible site with RDKit, and keeps products within 15~ppm of the query mass.
+Model~2 (E702) is a transformer with a four-layer peak encoder and a four-layer decoder (7.5 million parameters) that writes the structure as SELFIES tokens, decoded with beam search of width 25 and filtered by mass.
+
+\subsection{Other members}
+\todo{Nikhil, Prakhar and Praveen: two paragraphs each on what was built, once their hand-off READMEs are in the repository.}
+
+\section{Evaluation and Results}
+\subsection{Local validation}
+Table~\ref{tab:local} gives the validation results.
+Among models that rank library candidates, the tuned cosine search, entropy similarity and analog search all land between 0.929 and 0.934, which is within noise of each other for 250 molecules.
+The fingerprint networks alone are far below library search.
+
+\begin{table}[t]
+\caption{Local validation on 250 held-out molecules. ``Hidden'' is MRR@25 with the true structure removed from the library candidates.}
+\label{tab:local}
+\centering
+\begin{tabular}{@{}llccc@{}}
+\toprule
+ID & Model & MRR@25 & Top-1 & Hidden \\
+\midrule
+E001 & Mass match only & 0.824 & 0.73 & 0.000 \\
+E002 & Cosine library search & 0.879 & 0.82 & 0.000 \\
+E006 & Tuned library search & 0.929 & 0.89 & 0.000 \\
+E501 & Entropy similarity & 0.929 & 0.89 & -- \\
+E502 & LambdaRank re-ranker & 0.911 & 0.86 & -- \\
+E101 & Fingerprint MLP & 0.419 & 0.26 & -- \\
+E102 & MLP + losses + metadata & 0.471 & 0.30 & -- \\
+E103 & E102 blended with cosine & 0.896 & 0.84 & -- \\
+E601 & Analog search & 0.934 & 0.90 & -- \\
+E602 & Analog + COCONUT & 0.911 & 0.88 & 0.891$^{*}$ \\
+E711 & Analog enumeration, gated & 0.861 & 0.80 & 0.207 \\
+E702 & SELFIES transformer & -- & -- & 0.034 \\
+\bottomrule
+\multicolumn{5}{@{}p{0.95\columnwidth}@{}}{\footnotesize $^{*}$Overstated: see Section~\ref{sec:lessons}. E103 is compared with a baseline of 0.891 measured in the same environment.}
+\end{tabular}
+\end{table}
+
+\subsection{Kaggle leaderboard}
+Table~\ref{tab:kaggle} lists every scored submission.
+The leaderboard order is close to the reverse of the validation order.
+The tuned library search gained 0.050 locally and nothing on the leaderboard.
+The two models that scored above the baseline are the two that put structures from outside the training library into the candidate list.
+
+\begin{table}[t]
+\caption{Kaggle public leaderboard submissions (MRR@25), in order of submission.}
+\label{tab:kaggle}
+\centering
+\begin{tabular}{@{}llp{3.5cm}c@{}}
+\toprule
+Date & Team & Model & Public \\
+\midrule
+Nov 15 & \_a & E002 baseline & 0.135 \\
+Nov 27 & \_b & E103 MLP + cosine blend & 0.137 \\
+Nov 27 & \_b & E102 MLP + losses & 0.098 \\
+Nov 27 & \_b & E101 MLP & 0.089 \\
+Nov 27 & \_b & E002 baseline & 0.135 \\
+Nov 28 & \_a & E711 analog enumeration & 0.130 \\
+Nov 28 & \_a & E702 SELFIES transformer & 0.153 \\
+Nov 28 & \_b & E106 database candidates + re-ranker & \textbf{0.291} \\
+Nov 29 & \_a & E006 tuned library search & 0.135 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why validation and leaderboard disagree}
+Every validation molecule has reference spectra in the training library.
+The baseline's leaderboard score of 0.135 against 0.879 locally implies that most test molecules do not: for those, a method that only proposes training structures cannot place the answer in its list at all, whatever its ranking quality.
+Three results support this reading.
+First, E006 and E002 have the same public score although E006 ranks library candidates better.
+Second, E103 and the baseline differ by 0.002.
+Third, E106, which keeps a similar ranking approach but adds database candidates, more than doubles the score.
+The SELFIES transformer gives the same message from the other side: it recovers the exact structure for only 5.6\% of validation molecules when the truth is hidden, yet it beats the baseline on the leaderboard, because a few correct novel structures are worth more there than a better ordering of library hits.
+
+\subsection{Kaggle evidence}
+Table~\ref{tab:teams} summarises both teams, and Fig.~\ref{fig:evidence} shows the submission pages.
+
+\begin{table}[t]
+\caption{Summary for both Kaggle teams as of November 29, 2026 (6,330 teams on the public leaderboard).}
+\label{tab:teams}
+\centering
+\begin{tabular}{@{}lp{2.9cm}p{2.9cm}@{}}
+\toprule
+ & Team \_a & Team \_b \\
+\midrule
+Members & Anees, Yash, Srinidhi, Nikhil & Cyril, Praveen, Vrishin, Prakhar \\
+Baseline & 0.135 & 0.135 \\
+Best score & 0.153 (E702) & 0.291 (E106) \\
+Improvement & +0.018 & +0.156 \\
+Rank & 5,383 & 4,642 \\
+Submissions & 4 & 9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{cyril_team_b_submissions_e106.png}\\[2pt]
+\includegraphics[width=\columnwidth]{yashshevkar30_model2.png}
+\caption{Kaggle submission pages. Top: team \_b with E106 at 0.291. Bottom: team \_a with E702 at 0.153.}
+\label{fig:evidence}
+\end{figure}
+
+\todo{Update Tables~\ref{tab:kaggle} and \ref{tab:teams} with final scores and add screenshots for the remaining members before submission.}
+
+\section{Failed and Ineffective Approaches}
+\textbf{Tuning library search (E003--E006).}
+Using only the single best-matching spectrum of a molecule lowered validation MRR from 0.879 to 0.850, and a very tight mass tolerance of 0.002~Da lowered it to 0.867.
+The tuned configuration improved validation to 0.929 but left the leaderboard at 0.135.
+What we learned: the effort was spent on a stage that was not the bottleneck.
+
+\textbf{Same-adduct bonus (E511).}
+Raising the similarity of reference spectra that share the query's adduct lowered MRR from 0.929 to 0.925.
+The best match is already chosen among all same-mode spectra, so the bonus only promotes weaker matches.
+
+\textbf{Learned re-ranker below one of its own features (E502).}
+The LightGBM ranker scored 0.911 against 0.929 for entropy similarity alone, which is one of its inputs.
+One feature, the candidate's rank by the older cosine score, accounts for 85\% of the gain, so the model largely reproduces the weaker ordering.
+What we learned: a tree model scores each candidate from its own row, so list-level features such as rank and gap to the best candidate need to be supplied for the strongest signal too.
+
+\textbf{Fingerprint networks alone (E101, E102).}
+Both networks are far below library search locally (0.419 and 0.471) and on the leaderboard (0.089 and 0.098).
+Neutral losses and metadata helped by 0.05, and the local order of the two models carried over to the leaderboard, but a predicted fingerprint discards detail that a direct spectrum comparison keeps.
+
+\textbf{Blend weight chosen on the validation set (E103).}
+A blend weight of 0.2 gave a local gain of 0.004, which did not appear on the leaderboard; the blend and the baseline pick the same first guess for every test molecule.
+
+\textbf{Analog enumeration on the leaderboard (E711).}
+The model generates the true structure for 50.8\% of validation molecules when the truth is hidden, but scored 0.130, below the baseline.
+Generated products push some correct library hits down, and the gate that limits this was tuned on the same validation molecules.
+
+\textbf{SELFIES transformer (E702).}
+Every decoded string is a valid molecule, but only 6.9\% of beams fall within 15~ppm of the query mass, because the decoder is not conditioned on the precursor mass.
+Validation loss was still falling at the last epoch.
+What we learned: validity is not the difficulty in generation; mass control and exact recovery are.
+
+\section{Challenges, Trade-offs and Lessons Learned}
+\label{sec:lessons}
+\textbf{The validation set measured the wrong thing.}
+We chose the validation set for its match to the test instrument and accepted that it covered Class~1 only.
+That choice made every ranking improvement look valuable and hid the real limit for two weeks.
+The first leaderboard submission on November~15 already showed the gap; we should have changed direction then.
+
+\textbf{Hiding the true structure is not enough.}
+Our hidden-structure mode removes the answer from the candidate list but leaves its reference spectra in the library.
+A model that searches the library for similar spectra can still find the molecule's own spectra and be led straight to the answer.
+This affects E602, whose hidden score of 0.891 is therefore much higher than what a real Class~2 molecule would get.
+A correct test removes the molecule's spectra from the library as well.
+
+\textbf{Class~1 versus Class~2 trade-off.}
+Adding database candidates helps molecules outside the library and hurts those inside it: E602 loses 0.02 on normal validation and E711 loses 0.016.
+E106's proxy scores show the same exchange, with Class~1 falling from 0.872 to 0.749 while Class~2 rises from 0 to 0.585.
+Given the class mix implied by the leaderboard, the exchange is clearly worth making.
+
+\textbf{Reproducibility.}
+The same baseline code gave 0.879 on one machine and 0.891 on another.
+The cause was an unstable sort combined with a cap of 50 reference spectra per candidate, so which spectra were kept depended on the library versions installed.
+Removing the cap in E006 removed the dependence.
+
+\textbf{Compute and logistics.}
+Submissions must run in a Kaggle notebook with internet access off and finish within nine hours, so models, weights and RDKit wheels have to be uploaded as datasets.
+Training used free Kaggle and Colab T4 GPUs; the SELFIES transformer was limited to 15 epochs and two spectra per structure to fit.
+Each Kaggle team has five submissions a day, shared by four people.
+Most submissions came in the last week, which left little time to act on what the leaderboard showed.
+
+\section{Conclusion and Future Work}
+On this task, where the candidate list comes from matters more than how it is ranked.
+Our library-search models are accurate when the answer is in the library and useless when it is not, and the test set is mostly the second case.
+The best result, 0.291, came from ranking natural-product database candidates with learned models.
+
+Concrete next steps, in order of expected gain:
+\begin{enumerate}
+\item Enlarge the candidate pool beyond COCONUT, for example with PubChem subsets and external spectral libraries, which the rules allow.
+\item Build a validation set that removes both the structure and its spectra, so Class~2 performance can be measured before submitting.
+\item Combine the models with a gate: keep the library hit first when its similarity is high, and otherwise rank database and generated candidates together.
+\item Condition the SELFIES decoder on precursor mass and formula.
+\item Retrain the LambdaRank model on the tuned similarity scores with list-level features.
+\end{enumerate}
+
+\section{Contributions}
+Table~\ref{tab:contrib} lists each member's responsibilities and completed work.
+
+\begin{table*}[t]
+\caption{Contribution table.}
+\label{tab:contrib}
+\centering
+\begin{tabular}{@{}p{3.6cm}p{4.2cm}p{8.9cm}@{}}
+\toprule
+Member & Responsibilities & Work completed \\
+\midrule
+Anees Saheba Guddi & Team leader; shared pipeline; EDA; baseline; report and presentation & Repository, preprocessing and validation harness; data exploration notebook; baselines E001 and E002; tuning sweeps E003--E006; team guide and task files; Kaggle submissions for team \_a; integration of all members' work; report \\
+Cyril Goud Bhooma Goud & Leader of Kaggle team \_b; fingerprint models & Fingerprint MLPs E101 and E102; cosine blend E103; database-candidate pipeline E106 (best score, 0.291); baseline reproducibility audit; six logged submissions \\
+Srinidhi Gowda Jayaramegowda & Similarity measures and learning to rank & Entropy similarity E501 with variants E510 and E511; LightGBM LambdaRank re-ranker E502; baseline error study; 66 unit tests \todo{Kaggle submissions} \\
+Vrishin D. Kunnatham Parambath & Analog search and candidate expansion & Analog search E601; COCONUT preprocessing and candidate expansion E602 \todo{Kaggle submissions} \\
+Yash Shevkar & Structure generation & Analog modification enumeration E701, E710, E711; spectrum-to-SELFIES transformer E702 (best score for team \_a, 0.153); two submissions \\
+Nikhil Kanaparthi & Peak-set transformer & \todo{fill in} \\
+Prakhar Kumar Singh & Contrastive retrieval & \todo{fill in} \\
+Praveen Seera & Pretrained spectrum embeddings & \todo{fill in} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{thebibliography}{00}
+\bibitem{casmi26} Enveda, ``Enveda CASMI 2026: Molecule ID from mass spectra,'' Kaggle competition, 2026. [Online]. Available: \url{https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra}
+\bibitem{stein1994} S. E. Stein and D. R. Scott, ``Optimization and testing of mass spectral library search algorithms for compound identification,'' \emph{J. Am. Soc. Mass Spectrom.}, vol. 5, no. 9, pp. 859--866, 1994.
+\bibitem{li2021entropy} Y. Li \emph{et al.}, ``Spectral entropy outperforms MS/MS dot product similarity for small-molecule compound identification,'' \emph{Nat. Methods}, vol. 18, pp. 1524--1531, 2021.
+\bibitem{gnps} M. Wang \emph{et al.}, ``Sharing and community curation of mass spectrometry data with Global Natural Products Social Molecular Networking,'' \emph{Nat. Biotechnol.}, vol. 34, pp. 828--837, 2016.
+\bibitem{matchms} F. Huber \emph{et al.}, ``matchms -- processing and similarity evaluation of mass spectrometry data,'' \emph{J. Open Source Softw.}, vol. 5, no. 52, p. 2411, 2020.
+\bibitem{csifingerid} K. D\"uhrkop, H. Shen, M. Meusel, J. Rousu, and S. B\"ocker, ``Searching molecular structure databases with tandem mass spectra using CSI:FingerID,'' \emph{Proc. Natl. Acad. Sci. U.S.A.}, vol. 112, no. 41, pp. 12580--12585, 2015.
+\bibitem{sirius4} K. D\"uhrkop \emph{et al.}, ``SIRIUS 4: a rapid tool for turning tandem mass spectra into metabolite structure information,'' \emph{Nat. Methods}, vol. 16, pp. 299--302, 2019.
+\bibitem{mist} S. Goldman \emph{et al.}, ``Annotating metabolite mass spectra with domain-inspired chemical formula transformers,'' \emph{Nat. Mach. Intell.}, vol. 5, pp. 965--979, 2023.
+\bibitem{ecfp} D. Rogers and M. Hahn, ``Extended-connectivity fingerprints,'' \emph{J. Chem. Inf. Model.}, vol. 50, no. 5, pp. 742--754, 2010.
+\bibitem{dreams} R. Bushuiev \emph{et al.}, ``Self-supervised learning of molecular representations from millions of tandem mass spectra using DreaMS,'' \emph{Nat. Biotechnol.}, 2025.
+\bibitem{massspecgym} R. Bushuiev \emph{et al.}, ``MassSpecGym: A benchmark for the discovery and identification of molecules,'' in \emph{Adv. Neural Inf. Process. Syst.}, 2024.
+\bibitem{msnovelist} M. A. Stravs, K. D\"uhrkop, S. B\"ocker, and N. Zamboni, ``MSNovelist: de novo structure generation from mass spectra,'' \emph{Nat. Methods}, vol. 19, pp. 865--870, 2022.
+\bibitem{selfies} M. Krenn, F. H\"ase, A. Nigam, P. Friederich, and A. Aspuru-Guzik, ``Self-referencing embedded strings (SELFIES): A 100\% robust molecular string representation,'' \emph{Mach. Learn.: Sci. Technol.}, vol. 1, no. 4, p. 045024, 2020.
+\bibitem{coconut} M. Sorokina, P. Merseburger, K. Rajan, M. A. Yirik, and C. Steinbeck, ``COCONUT online: Collection of Open Natural Products database,'' \emph{J. Cheminform.}, vol. 13, no. 2, 2021.
+\bibitem{casmi2016} E. L. Schymanski \emph{et al.}, ``Critical Assessment of Small Molecule Identification 2016: automated methods,'' \emph{J. Cheminform.}, vol. 9, no. 22, 2017.
+\bibitem{lightgbm} G. Ke \emph{et al.}, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \emph{Adv. Neural Inf. Process. Syst.}, 2017.
+\bibitem{lambdarank} C. J. C. Burges, ``From RankNet to LambdaRank to LambdaMART: An overview,'' Microsoft Research, Tech. Rep. MSR-TR-2010-82, 2010.
+\end{thebibliography}
+
+\end{document}
