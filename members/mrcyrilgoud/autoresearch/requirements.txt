@@ -1,0 +1,21 @@
+# Core
+pyarrow
+scipy
+six
+numpy
+pandas
+scikit-learn
+matplotlib
+seaborn
+tqdm
+pyyaml
+jupyter
+kaggle>=1.8
+lightgbm
+
+# Chemistry / mass spectrometry
+rdkit
+matchms
+
+# Deep learning
+torch
