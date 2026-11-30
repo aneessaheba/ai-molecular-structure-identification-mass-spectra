@@ -1,0 +1,85 @@
+{
+  "notebook": "https://www.kaggle.com/code/prakharsinghsjsu/casmi-prakhar-contrastive-training-e301-e302",
+  "saved_version": 2,
+  "training": "completed on Tesla T4",
+  "shared_validation_molecules": 250,
+  "metrics": {
+    "baseline": {
+      "mrr": 0.8913602175602175,
+      "top1": 0.836,
+      "top10": 0.976,
+      "top25": 0.992,
+      "n": 250
+    },
+    "E301": {
+      "mrr": 0.6482778221778223,
+      "top1": 0.476,
+      "top10": 0.96,
+      "top25": 0.984,
+      "n": 250
+    },
+    "E302": {
+      "mrr": 0.6109269171145332,
+      "top1": 0.432,
+      "top10": 0.936,
+      "top25": 0.988,
+      "n": 250
+    },
+    "E303_full_exploratory": {
+      "mrr": 0.8913602175602175,
+      "top1": 0.836,
+      "top10": 0.976,
+      "top25": 0.992,
+      "n": 250
+    },
+    "E303_confirmation": {
+      "mrr": 0.8569871017871017,
+      "top1": 0.792,
+      "top10": 0.96,
+      "top25": 0.992,
+      "n": 125
+    },
+    "baseline_confirmation": {
+      "mrr": 0.8569871017871017,
+      "top1": 0.792,
+      "top10": 0.96,
+      "top25": 0.992,
+      "n": 125
+    }
+  },
+  "selection": {
+    "experiment": "E301",
+    "alpha": 0.0,
+    "tuning_mrr": 0.9257333333333333,
+    "tuning_n": 125,
+    "confirmation_n": 125,
+    "rule": "Max tuning MRR@25; ties prefer smaller alpha, then E301",
+    "note": "Full-set blended score includes tuning molecules; confirmation is separate."
+  },
+  "checkpoints": {
+    "E301": {
+      "selected_epoch": 8,
+      "sha256": "167a0b699d6faa2daa31a187d7ad7d4a0eaa8188e9095ed68cf52d8364dfe61f",
+      "source_implementation_matches": true
+    },
+    "E302": {
+      "selected_epoch": 7,
+      "sha256": "6f21b9ad555e80ad915dc53439d7ab14477d2bba2d6fe9b6957d3fae60efe0e4",
+      "source_implementation_matches": true
+    }
+  },
+  "paired_query_comparison": {
+    "E301": {
+      "better_queries": 18,
+      "worse_queries": 115,
+      "tied_queries": 117
+    },
+    "E302": {
+      "better_queries": 19,
+      "worse_queries": 129,
+      "tied_queries": 102
+    }
+  },
+  "gpu_session": "stopped after outputs saved and downloaded",
+  "leaderboard_submission": "not performed; public scores pending"
+}
