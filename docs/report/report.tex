@@ -214,7 +214,7 @@ E702 & SELFIES transformer & -- & -- & 0.034 \\
 Table~\ref{tab:kaggle} lists every scored submission.
 The leaderboard order is close to the reverse of the validation order.
 The tuned library search gained 0.050 locally and nothing on the leaderboard, and entropy similarity and the learned re-ranker, both better than the baseline locally, scored 0.134 and 0.133.
-The two models that scored above the baseline are the two that put structures from outside the training library into the candidate list.
+Every submission above 0.15 puts structures from outside the training library into the candidate list. Among models limited to library candidates, only the analog search (0.144) is clearly above the baseline.
 
 \begin{table}[t]
 \caption{Kaggle public leaderboard submissions (MRR@25), in order of submission.}
@@ -231,11 +231,15 @@ Nov 27 & \_b & E101 MLP & 0.089 \\
 Nov 27 & \_b & E002 baseline & 0.135 \\
 Nov 28 & \_a & E711 analog enumeration & 0.130 \\
 Nov 28 & \_a & E702 SELFIES transformer & 0.153 \\
+Nov 28 & \_b & E601 analog search & 0.144 \\
+Nov 28 & \_b & E602 analog + COCONUT & 0.235 \\
 Nov 28 & \_b & E106 database candidates + re-ranker & \textbf{0.291} \\
 Nov 29 & \_b & E301 contrastive retrieval & 0.130 \\
 Nov 29 & \_b & E302 hard negatives & 0.125 \\
 Nov 29 & \_a & E006 tuned library search & 0.135 \\
 Nov 29 & \_a & E501 entropy similarity & 0.134 \\
+Nov 29 & \_b & E107 MLP + tuned cosine, COCONUT & 0.178 \\
+Nov 29 & \_b & E112 fusion with PubChem prior & 0.282 \\
 Nov 29 & \_a & E502 LambdaRank re-ranker & 0.133 \\
 \bottomrule
 \end{tabular}
@@ -247,7 +251,7 @@ The baseline's leaderboard score of 0.135 against 0.879 locally implies that mos
 Three results support this reading.
 First, E006 and E002 have the same public score although E006 ranks library candidates better.
 Second, E103 and the baseline differ by 0.002.
-Third, E106, which keeps a similar ranking approach but adds database candidates, more than doubles the score.
+Third, the models that add database candidates score far higher: the analog search rises from 0.144 to 0.235 when COCONUT candidates are added (E601 to E602), and E106 more than doubles the baseline.
 The SELFIES transformer gives the same message from the other side: it recovers the exact structure for only 5.6\% of validation molecules when the truth is hidden, yet it beats the baseline on the leaderboard, because a few correct novel structures are worth more there than a better ordering of library hits.
 
 \subsection{Kaggle evidence}
@@ -374,7 +378,7 @@ Member & Responsibilities & Work completed \\
 Anees Saheba Guddi & Team leader; shared pipeline; EDA; baseline; report and presentation & Repository, preprocessing and validation harness; data exploration notebook; baselines E001 and E002; tuning sweeps E003--E006; team guide and task files; Kaggle submissions for team \_a; integration of all members' work; report \\
 Cyril Goud Bhooma Goud & Leader of Kaggle team \_b; fingerprint models & Fingerprint MLPs E101 and E102; cosine blend E103; database-candidate pipeline E106 (best score, 0.291); baseline reproducibility audit; six logged submissions \\
 Srinidhi Gowda Jayaramegowda & Similarity measures and learning to rank & Entropy similarity E501 with variants E510 and E511; LightGBM LambdaRank re-ranker E502; baseline error study; 66 unit tests; two submissions \\
-Vrishin D. Kunnatham Parambath & Analog search and candidate expansion & Analog search E601; COCONUT preprocessing and candidate expansion E602 \todo{Kaggle submissions} \\
+Vrishin D. Kunnatham Parambath & Analog search and candidate expansion & Analog search E601; COCONUT preprocessing and candidate expansion E602 (0.235, second-best score); two submissions \\
 Yash Shevkar & Structure generation & Analog modification enumeration E701, E710, E711; spectrum-to-SELFIES transformer E702 (best score for team \_a, 0.153); two submissions \\
 Nikhil Kanaparthi & Peak-set transformer & \todo{fill in} \\
 Prakhar Kumar Singh & Contrastive retrieval & Dual-encoder InfoNCE model E301; same-formula hard-negative variant E302; blend study E303; nine unit tests; two submissions \\
