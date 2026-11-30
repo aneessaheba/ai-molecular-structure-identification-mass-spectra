@@ -1,0 +1,4 @@
+E112 end-to-end, Class 1, 250 holdout molecules, Kaggle rule (854s)
+  off   Class 1 test-matched 0.9001  unweighted 0.9114
+  e112  Class 1 test-matched 0.9296  unweighted 0.9398
+  molecules whose rank changed: 27

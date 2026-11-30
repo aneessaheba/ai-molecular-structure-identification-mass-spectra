@@ -1,0 +1,12 @@
+{
+ "ppm": 3.0,
+ "n_pop": 2,
+ "n_rand": 2,
+ "structures": 265048,
+ "unique_decoys": 590613,
+ "structures_with_decoys": 263676,
+ "mean_decoys": 3.824077148290121,
+ "unparsed": 37,
+ "mb": 292.4,
+ "seconds": 68
+}

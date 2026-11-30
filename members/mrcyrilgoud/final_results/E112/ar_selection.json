@@ -1,0 +1,62 @@
+{
+ "created": "2026-11-29 15:08",
+ "experiment": "E112",
+ "fp_run": "fp-e114-decoys",
+ "fp_commit": "fp-0158 network (db7db1c01d), fine-tuned by personal_work/e114_finetune.py",
+ "fp_description": "E114: fp-0158 fine-tuned 6 epochs on a Colab T4, {'init': True, 'decoys': True, 'lr': 0.0003, 'iso_w': 0.05}",
+ "fp_dev": {
+  "dev1": 0.8872,
+  "dev1_top1": 0.83,
+  "dev1_top10": 0.9789,
+  "dev2": 0.8598,
+  "dev2_top1": 0.7928,
+  "dev2_top10": 0.9748,
+  "dev3": 0.7506,
+  "dev3_in_db": 0.6243,
+  "dev3_top1": 0.666,
+  "dev3_top10": 0.909,
+  "dev4": 0.813,
+  "dev4_in_db": 0.6418,
+  "dev4_top1": 0.7485,
+  "dev4_top10": 0.9366,
+  "dev_mix": 0.6309
+ },
+ "default_rank_run": "rank-0136",
+ "rank_runs": {
+  "rank-0136": {
+   "commit": "055baa3160",
+   "description": "re-scored on new inputs ({'dev': 'ae16b5de80903b49', 'metric': '0.25*dev4_in_db+0.75*dev3_in_db', 'fp_run': 'fp-0158', 'class2': 'unseen in fitted lists'})",
+   "dev": {
+    "dev1": 0.9442,
+    "dev1_top1": 0.9145,
+    "dev1_top10": 0.9879,
+    "dev2": 0.8509,
+    "dev2_top1": 0.7817,
+    "dev2_top10": 0.9668,
+    "dev3": 0.7771,
+    "dev3_in_db": 0.6338,
+    "dev3_top1": 0.7043,
+    "dev3_top10": 0.9161,
+    "dev4": 0.9109,
+    "dev4_in_db": 0.8511,
+    "dev4_top1": 0.8732,
+    "dev4_top10": 0.9748,
+    "dev_mix": 0.6881
+   },
+   "portable_max_diff": 0.0
+  }
+ },
+ "candidate_table": {
+  "source": "coconut_csv_lite-11-2026.csv",
+  "sha256": "ae677efbbb51b3137accb1cc679d25cc9a3840d6d926f57ff46d33057c9fef28",
+  "rows_in": 738793,
+  "structures": 471132,
+  "built": "2026-11-27 15:00"
+ },
+ "candidate_ppm": 15,
+ "analog": "origin/Viki2183/analog-coconut:members/Viki2183/model_analog_coconut.py",
+ "public_data": [
+  "dmitriigluzdov/casmi26-pubchem-popularity-prior",
+  "ahmedberatozer/casmi26-pubchem-tier"
+ ]
+}

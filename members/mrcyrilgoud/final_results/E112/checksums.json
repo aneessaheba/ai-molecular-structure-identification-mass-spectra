@@ -1,0 +1,18 @@
+{
+ "ar_selection.json": "f2cc13fa9c5ea175a2c0d2259719142c4d0e5b618cd5b70e26a58afdd963ee24",
+ "candidates.py": "938a3b354ce7c69ca7b84a991b759d42bb86d901cdb7130fe85285bdbaaa7f4b",
+ "candidates_manifest.json": "639cece4a6a98052a155d8dc965952f2ba9186828cabfc9f35a6611f899f316a",
+ "combine.py": "a6c23b3fa94dc39cb01e44e0184b47613860c7e4271755c3c29ad30892b463ae",
+ "config.py": "f1385f12ba9b30335799d34fc32b526ea8947773da3b7669a993b4b84e4914b6",
+ "e112_scorer.py": "69d586f92499eabe9d0384c72be198f1863753e3b702e3e65ead88eaf3e08d5a",
+ "evaluate.py": "6275e729325f89f2b31683d68da42edb297bd71ef9d2fd539e4bd3c0e39c40b4",
+ "experiment_fp.py": "7448f5a50d4d5468bf644aaeca87acb2a8d6af88056f488b5409f4593b2f9aba",
+ "experiment_rank_rank-0136.py": "a3d6297b60c15df414b3180776dae941aefc340325debfcb2ba2fe0226d087bf",
+ "frag.json": "44fd2c717025d5be4c626a9c2c3b2ba52aca2c648a62a670a1c35622899fa318",
+ "kaggle_scorer.py": "28a35bbed5527145c6f627856ccd9374a22af407324a00fb0bbd36d2dce4e409",
+ "model.pt": "2aad3086bcbb8adaf5cd354d7c608fd9fdf5e1139d3432f4da04c86f1c37e2fd",
+ "model_analog_coconut.py": "09fbfd4fb04cf217493a8d3c13f5694cf8adc98b2fea6e8fea1061cbd5311535",
+ "prepare.py": "3cf7820527f95908dbe5bde5d0b2513d8395cf6ab4eeb6f1863b4af2e7517164",
+ "rank_state_rank-0136.pkl": "153bc2477c4544c6f04c43e36c9256c28f63511a3b237a50cc99238960d0ee71",
+ "structures.parquet": "a34cdb93491c95c3f1dcff5f4bb3c2165cb89b522345e00237f1da86d063327b"
+}

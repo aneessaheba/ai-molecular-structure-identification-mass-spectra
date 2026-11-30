@@ -1,0 +1,38 @@
+E112 offline, 250 holdout molecules; Kaggle rule, test-matched weights, w1 0.157 / w2 0.256
+pop known for 91.9% of candidate rows; truth rows 93.6%
+base rebuilt: 382 of 500 ranks equal E108's saved fused_kaggle
+
+                           variant  class1  class2  proxy   delta      lo      hi  moved_up  moved_down
+                         E108 base  0.9000  0.6612 0.3107  0.0000  0.0000  0.0000         0           0
+                    tautomer dedup  0.9000  0.6613 0.3107  0.0000  0.0000  0.0000         3           0
+                   PubChem channel  0.8913  0.6289 0.3011 -0.0096 -0.0129 -0.0068         1          82
+                        prior 0.05  0.9203  0.7292 0.3313  0.0206  0.0152  0.0266        86           2
+            prior 0.05 pessimistic  0.8872  0.6472 0.3051 -0.0056 -0.0087 -0.0028        10          43
+                        prior 0.10  0.9349  0.7719 0.3445  0.0338  0.0264  0.0419       104           4
+            prior 0.10 pessimistic  0.8686  0.6254 0.2966 -0.0141 -0.0197 -0.0087        12          71
+                        prior 0.15  0.9364  0.7961 0.3510  0.0403  0.0318  0.0491       105           6
+            prior 0.15 pessimistic  0.8419  0.5943 0.2844 -0.0263 -0.0340 -0.0187        13          98
+                        prior 0.25  0.9360  0.8359 0.3611  0.0504  0.0402  0.0608       109          11
+            prior 0.25 pessimistic  0.7903  0.5292 0.2597 -0.0510 -0.0617 -0.0404         9         131
+                prior 0.15 + dedup  0.9364  0.7961 0.3510  0.0403  0.0318  0.0491       105           6
+      prior 0.15 + dedup + channel  0.9297  0.7763 0.3449  0.0341  0.0252  0.0434       103          16
+prior 0.15 pess. + dedup + channel  0.8302  0.5593 0.2736 -0.0371 -0.0459 -0.0284         6         131
+                   dedup + channel  0.8913  0.6299 0.3013 -0.0094 -0.0125 -0.0066         1          81
+E112: prior 0.10 + dedup + channel  0.9293  0.7505 0.3382  0.0275  0.0195  0.0360        93          23
+    E112, truth pop at list median  0.8592  0.5933 0.2869 -0.0238 -0.0303 -0.0175         7         116
+
+Extended proxy (+ share x 0.308, the channel's gain per test molecule outside our pool, E110 DEV):
+  PubChem channel                      10%: 0.332  20%: 0.363  30%: 0.393
+  prior 0.15 + dedup + channel         10%: 0.376  20%: 0.406  30%: 0.437
+  prior 0.15 pess. + dedup + channel   10%: 0.304  20%: 0.335  30%: 0.366
+  dedup + channel                      10%: 0.332  20%: 0.363  30%: 0.394
+  E112: prior 0.10 + dedup + channel   10%: 0.369  20%: 0.400  30%: 0.431
+
+Prior with each truth's pop drawn from another population (mean of 10 draws; proxy change vs base):
+  public libraries pooled    n   764  median pop  8.01   w 0.10: +0.0153   w 0.15: +0.0144
+  gnps                       n    60  median pop  5.50   w 0.10: +0.0102   w 0.15: +0.0090
+  pluskal_ms2                n    37  median pop  7.56   w 0.10: +0.0110   w 0.15: +0.0120
+  spectraverse               n    46  median pop  4.17   w 0.10: +0.0027   w 0.15: -0.0010
+  massbank                   n    92  median pop  8.55   w 0.10: +0.0163   w 0.15: +0.0172
+  random COCONUT NP          n  5000  median pop  2.40   w 0.10: -0.0133   w 0.15: -0.0249
+  holdout truths (as is)     n   250  median pop   nan   w 0.10: +0.0338   w 0.15: +0.0403

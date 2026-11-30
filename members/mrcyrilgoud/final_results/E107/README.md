@@ -1,6 +1,6 @@
 # E107: E102 + tuned library cosine, α 0.91, COCONUT candidates
 
-Kaggle team _b, public leaderboard **0.178** (ref 59128102, submitted 2026-11-29 23:59 UTC, 15:59 Pacific). Row 10 of `submissions/submission_log.md`; screenshot in `results/leaderboard_evidence/cyril_team_b_submissions_e107.png`.
+Kaggle team _b, public leaderboard **0.178** (ref 59128102, submitted 2026-11-29 23:59 UTC, 15:59 Pacific). Row 16 of `submissions/submission_log.md`; screenshot in `results/leaderboard_evidence/cyril_team_b_submissions_e107.png`.
 
 ## What it is
 
