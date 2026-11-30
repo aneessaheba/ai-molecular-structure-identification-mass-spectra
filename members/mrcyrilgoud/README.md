@@ -60,6 +60,7 @@ The first reference build uses the full training parquet, even for smoke mode. C
 | E101 | 1,000 spectrum bins | 1000 → 1024 → 1024 → 2048 | Final trained and validated |
 | E102 | Spectrum + 500 neutral-loss bins + 12 metadata values | 1512 → 1024 → 1024 → 2048 | Final trained and validated |
 | E103 | Better standalone MLP + library cosine | Weighted score blend | Final sweep and baseline recheck complete |
+| E106 | Query spectra; candidates from the training library plus COCONUT (471,132 structures) | Track A fp-0153: fingerprint MLP with analogue search over all cached spectra; Track B rank-0128: LambdaRank re-ranker | Submitted to Kaggle (public 0.291); see [E106](#e106-autoresearch-pair-with-database-candidates) |
 
 Both networks use ReLU and dropout 0.3 after each hidden layer. Training uses Adam, learning rate 0.001, batch size 256, BCEWithLogitsLoss, and seed 0. The 5% early-stopping split is by InChIKey14, with patience 3. Every structure in the shared `enveda-np-examples` validation set is excluded from both training splits, including its appearances in other libraries. Model 2 changes only the input features.
 
@@ -123,6 +124,19 @@ All four runs were submitted by team GROUP_PROGRAMMING_01_b on November 27, 2026
 The leaderboard ranks the four in the same order as local validation, but the scores are far lower: about 6.5 times below their local values for the library methods and 4.8 times below for the MLPs. Local validation contains only Class 1 molecules, while on Kaggle the candidates come only from training structures, so a test molecule whose structure is not in the training set scores 0 under every one of these pipelines. Team _a's identical baseline also scored 0.135. E103's +0.002 over the baseline is inside the leaderboard noise (about ±0.02 with roughly 124 public molecules): E103 and the baseline choose the same top-1 structure for all 400 test molecules and differ only lower in the list. E102 beats E101 by 0.009, the same direction as locally, but also within noise. On November 27 the team's best score, 0.137, ranked 5,544 of 6,173 teams.
 
 ![Team _b's four Kaggle submissions and their public scores](../../results/leaderboard_evidence/cyril_team_b_submissions.png)
+
+### E106: autoresearch pair with database candidates
+
+The four runs above only rank training-library structures. On November 28 the team submitted the autoresearch pair fp-0153 (fingerprint MLP with analogue search over all cached spectra) and rank-0128 (LambdaRank re-ranker) as E106. It also ranks candidates from COCONUT (471,132 structures), so test molecules whose structure is outside the training library can score. Public MRR@25 is **0.291** (Kaggle ref 59072423, notebook `mrcyrilgoud/casmi-cyril-e106` v2, dataset `mrcyrilgoud/casmi-cyril-ar-model` v2): +0.154 over E103 and +0.156 over the baseline, well outside the ±0.02 noise.
+
+| Pipeline | Class 1 | Class 2 | Public MRR@25 |
+|---|---|---|---|
+| E103 | 0.872 | 0 | 0.137 |
+| E106 | 0.749 | 0.585 | **0.291** |
+
+Class 1 and Class 2 are the leaderboard proxy's scores on the 250 holdout molecules, with Kaggle's matching rule and test-matched weights, so they are not comparable with the validation MRR in the table above. Class 2 hides the true structure's library entry, so only the database can supply it. The proxy fits public ≈ 0.162 × Class 1 + 0.290 × Class 2 to the five known public scores and reproduces them within 0.010, but the Class 2 weight rests on this one database submission. The model code at both commits, the selection, the weight checksums and the Kaggle notebook are in [final_results/E106/](final_results/E106/).
+
+![Team _b's five Kaggle submissions, with E106 at the top](../../results/leaderboard_evidence/cyril_team_b_submissions_e106.png)
 
 ## Offline Kaggle submission
 

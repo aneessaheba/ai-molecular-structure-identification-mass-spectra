@@ -1,0 +1,57 @@
+{
+ "created": "2026-11-28 13:54",
+ "fp_run": "fp-0153",
+ "fp_commit": "859a154d16",
+ "fp_description": "Analogue search over all cache spectra (no 200k cap; val rows in saved bank), sparse search | network reused | 2 seeds: 0.5775, 0.5790",
+ "fp_dev": {
+  "dev1": 0.8815,
+  "dev1_top1": 0.8199,
+  "dev1_top10": 0.9819,
+  "dev2": 0.851,
+  "dev2_top1": 0.7746,
+  "dev2_top10": 0.9748,
+  "dev3": 0.7232,
+  "dev3_in_db": 0.5775,
+  "dev3_top1": 0.6318,
+  "dev3_top10": 0.8898,
+  "dev4": 0.7881,
+  "dev4_in_db": 0.582,
+  "dev4_top1": 0.7183,
+  "dev4_top10": 0.9195,
+  "dev_mix": 0.5786
+ },
+ "default_rank_run": "rank-0128",
+ "rank_runs": {
+  "rank-0128": {
+   "commit": "646ed6ade2",
+   "description": "re-scored on new inputs ({'dev': 'ae16b5de80903b49', 'metric': '0.25*dev4_in_db+0.75*dev3_in_db', 'fp_run': 'fp-0148', 'class2': 'unseen in fitted lists'})",
+   "dev": {
+    "dev1": 0.9439,
+    "dev1_top1": 0.9125,
+    "dev1_top10": 0.9869,
+    "dev2": 0.8141,
+    "dev2_top1": 0.7193,
+    "dev2_top10": 0.9608,
+    "dev3": 0.7668,
+    "dev3_in_db": 0.6127,
+    "dev3_top1": 0.6887,
+    "dev3_top10": 0.9126,
+    "dev4": 0.9076,
+    "dev4_in_db": 0.8422,
+    "dev4_top1": 0.8672,
+    "dev4_top10": 0.9748,
+    "dev_mix": 0.6701
+   },
+   "holdout": {},
+   "portable_max_diff": 0.0
+  }
+ },
+ "candidate_table": {
+  "source": "coconut_csv_lite-11-2026.csv",
+  "sha256": "ae677efbbb51b3137accb1cc679d25cc9a3840d6d926f57ff46d33057c9fef28",
+  "rows_in": 738793,
+  "structures": 471132,
+  "built": "2026-11-27 15:00"
+ },
+ "candidate_ppm": 15
+}

@@ -12,6 +12,7 @@ Submit regularly throughout the project. Save a screenshot of each notable resul
 | 3 | 2026-11-27 | _b | mrcyrilgoud | E102: fingerprint MLP + neutral losses + metadata (no library cosine) | 0.098 | | Kaggle ref 59037487, submitted 06:01 UTC Nov 28 (Nov 27 Pacific); notebook `mrcyrilgoud/casmi-cyril-e102` v1 (CPU, internet off, 12 min), same as the E103 notebook with only `EXPERIMENT` changed. Local validation 0.4710. Below E103 as expected for the fingerprint model alone; team best stays 0.137 | [Submissions page](../results/leaderboard_evidence/cyril_team_b_submissions.png) |
 | 4 | 2026-11-27 | _b | mrcyrilgoud | E101: binned-spectrum fingerprint MLP (no library cosine) | 0.089 | | Kaggle ref 59038326, submitted 06:26 UTC Nov 28 (Nov 27 Pacific); notebook `mrcyrilgoud/casmi-cyril-e101` v1 (CPU, internet off, 12 min), same as the E103 notebook with only `EXPERIMENT` changed. Local validation 0.4188. Below E102 (0.098), matching the local order: neutral losses and metadata helped; team best stays 0.137 | [Submissions page](../results/leaderboard_evidence/cyril_team_b_submissions.png) |
 | 5 | 2026-11-27 | _b | mrcyrilgoud | Baseline (E002): library search, greedy cosine | 0.135 | | Kaggle ref 59040129, submitted 07:05 UTC Nov 28 (Nov 27 Pacific); notebook `mrcyrilgoud/casmi-cyril-baseline` v1 (CPU, internet off, 10 min), the repo's `kaggle/library_search_baseline` notebook unchanged. Same score as team _a's baseline. E103 is +0.002 over it, inside leaderboard noise; both pick the same top-1 for all 400 test molecules | [Submissions page](../results/leaderboard_evidence/cyril_team_b_submissions.png) |
+| 6 | 2026-11-28 | _b | mrcyrilgoud | E106: autoresearch pair fp-0153 + rank-0128 (fingerprint MLP with analogue search + LambdaRank re-ranker), COCONUT candidates | 0.291 | | Kaggle ref 59072423, submitted 22:44 UTC Nov 28; notebook `mrcyrilgoud/casmi-cyril-e106` v2 (CPU, internet off, 16 min; run as `casmi-cyril-ar`, renamed on Kaggle afterwards) with dataset `mrcyrilgoud/casmi-cyril-ar-model` v2. First submission that also ranks database candidates (COCONUT, 471,132 structures), so test molecules outside the training library can score. Public rank 4,559 of 6,233 on Nov 28. Local holdout (Kaggle matching rule, test-matched weights): Class 1 0.749 (E103: 0.872), Class 2 0.585 (E103: 0). +0.154 over E103; new team best | [Submissions page, E106 at top](../results/leaderboard_evidence/cyril_team_b_submissions_e106.png) |
 
 ## Summary (fill in for each Kaggle team; the report needs both)
 | | GROUP_PROGRAMMING_01_a | GROUP_PROGRAMMING_01_b |
@@ -21,6 +22,6 @@ Submit regularly throughout the project. Save a screenshot of each notable resul
 | Improvement over baseline | | |
 | Leaderboard rank / percentile | | |
 | Baseline score | | 0.135 (E002 notebook, row 5) |
-| Best score (by course cutoff) | | 0.137 (E103, row 2; as of 2026-11-27) |
-| Improvement over baseline | | +0.002, inside the ±0.02 public-LB noise; E103 and the baseline pick the same top-1 for all 400 test molecules |
-| Leaderboard rank / percentile | | 5,544 of 6,173 teams on 2026-11-27, ahead of 10.2% |
+| Best score (by course cutoff) | | 0.291 (E106, row 6; as of 2026-11-28) |
+| Improvement over baseline | | +0.156, well outside the ±0.02 public-LB noise; it comes from ranking database candidates for molecules outside the training library (E103, the best train-only entry, was +0.002) |
+| Leaderboard rank / percentile | | 4,559 of 6,233 teams on 2026-11-28, ahead of 26.9% (was 5,544 of 6,173 with E103 on 2026-11-27) |
