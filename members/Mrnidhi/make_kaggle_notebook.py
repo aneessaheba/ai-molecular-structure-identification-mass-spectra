@@ -1,19 +1,22 @@
 """Build the Kaggle submission notebooks for Model 1 and Model 2 from the model files.
 
-The notebooks follow kaggle/TEMPLATE_submission.ipynb. The model cells are copied from
-model_entropy.py and model_ranker.py by this script, so a notebook can never drift from
-the tested code.
+The notebooks follow kaggle/TEMPLATE_submission.ipynb, with one difference: the team's
+shared code (src/) is written out by the first code cell, so no team dataset is needed.
+The model cells are copied from model_entropy.py and model_ranker.py. Everything in a
+notebook comes from the tested files, so a notebook can never drift from them.
 
 Run from the repo root:
     python -m members.Mrnidhi.make_kaggle_notebook
 """
 import re
+import subprocess
 from pathlib import Path
 
 import nbformat
 from nbformat.v4 import new_code_cell, new_markdown_cell, new_notebook
 
 HERE = Path(__file__).parent
+ROOT = HERE.parent.parent
 OUT = HERE / "kaggle_model1_entropy.ipynb"
 OUT_RANKER = HERE / "kaggle_model2_ranker.ipynb"
 
@@ -22,12 +25,13 @@ INTRO = """# CASMI 2026: Model 1, entropy similarity (E501)
 Srinidhi, team GROUP_PROGRAMMING_01_a. Scores each candidate by spectral entropy similarity
 against all of its reference spectra in the same ionization mode.
 
-**Inputs to add:** the competition data and the team dataset `casmi-team-src`.
-No weights and no extra packages are needed. **Settings:** Internet OFF, no GPU.
+**Inputs to add:** the competition data only. The team's shared code is written out by the
+first code cell. No weights and no extra packages are needed. **Settings:** Internet OFF, no GPU.
 """
 
-SETUP = '''import glob
+TEAM_CODE_HEAD = '''import glob
 import os
+import shutil
 import sys
 import time
 
@@ -37,11 +41,20 @@ t0 = time.time()
 INPUT = os.environ.get("CASMI_INPUT", "/kaggle/input")
 WORK = os.environ.get("CASMI_WORK", "/kaggle/working")
 
-# Team code (src/) from the casmi-team-src dataset
-BASE = glob.glob(f"{INPUT}/**/src/models/base.py", recursive=True)[0]
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(BASE))))
+# The team's shared code, unchanged: src/ at commit COMMIT. It is written out here so that
+# the notebook needs no team dataset.
+REPO = os.path.join(WORK, "casmi_repo")
+'''
 
-from src.data.build_reference import build
+TEAM_CODE_TAIL = '''for path, text in FILES.items():
+    os.makedirs(os.path.dirname(os.path.join(REPO, path)), exist_ok=True)
+    with open(os.path.join(REPO, path), "w", encoding="utf-8") as f:
+        f.write(text)
+sys.path.insert(0, REPO)
+print(f"team code: {len(FILES)} files written, src/ at commit COMMIT")
+'''
+
+SETUP = '''from src.data.build_reference import build
 from src.evaluation.validate import make_submission
 
 TEST = glob.glob(f"{INPUT}/**/test.parquet", recursive=True)[0]
@@ -57,9 +70,8 @@ On Kaggle the full library is used (`exclude_libs=()`); locally the validation l
 """
 
 SUBMIT = '''sub = make_submission(model, TEST, REF, os.path.join(WORK, "submission.csv"))
-for f in os.listdir(REF):          # keep only submission.csv in the output
-    os.remove(os.path.join(REF, f))
-os.rmdir(REF)
+shutil.rmtree(REF)                 # keep only submission.csv in the output
+shutil.rmtree(REPO)
 
 guesses = sub.smiles.str.split(";").map(len)
 assert sub.molecule_id.is_unique and not sub.isna().any().any() and guesses.max() <= 25
@@ -72,8 +84,9 @@ INTRO_RANKER = """# CASMI 2026: Model 2, LightGBM ranker (E502)
 Srinidhi, team GROUP_PROGRAMMING_01_a. Describes each candidate with 15 features and ranks
 the candidates with a trained LightGBM LambdaRank model.
 
-**Inputs to add:** the competition data, the team dataset `casmi-team-src` and my dataset
-`casmi-srinidhi-weights`, which holds `ranker.txt`. **Settings:** Internet OFF, no GPU.
+**Inputs to add:** the competition data and my dataset `casmi-srinidhi-weights`, which holds
+`ranker.txt`. The team's shared code is written out by the first code cell.
+**Settings:** Internet OFF, no GPU.
 """
 
 WEIGHTS_CELL = '''# The trained ranker from the casmi-srinidhi-weights dataset
@@ -97,6 +110,26 @@ On Kaggle the full library is used (`exclude_libs=()`); locally the validation l
 
 ENTROPY_IMPORT = re.compile(r"from members\.Mrnidhi\.model_entropy import \([^)]*\)\n\n")   # and its blank line
 LOCAL_WEIGHTS = 'MODEL_PATH = Path(__file__).parent / "weights" / "ranker.txt"'
+
+
+def team_files() -> dict:
+    """{path: source} for every Python file of the shared code, e.g. 'src/models/base.py'."""
+    paths = sorted((ROOT / "src").rglob("*.py"))
+    return {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8") for p in paths}
+
+
+def src_commit() -> str:
+    """Short hash of the last commit that changed src/."""
+    result = subprocess.run(["git", "log", "-1", "--format=%h", "--", "src"], cwd=ROOT,
+                            capture_output=True, text=True, check=True)
+    return result.stdout.strip()
+
+
+def team_code_cell() -> str:
+    """The first code cell: it writes the shared code to disk and puts it on the import path."""
+    files = "".join(f"    {path!r}: {source!r},\n" for path, source in team_files().items())
+    cell = TEAM_CODE_HEAD + "FILES = {\n" + files + "}\n" + TEAM_CODE_TAIL
+    return cell.replace("COMMIT", src_commit())
 
 
 def module_body(filename: str) -> str:
@@ -137,13 +170,13 @@ def write_notebook(cells: list, out: Path) -> None:
 
 def main() -> None:
     write_notebook([
-        new_markdown_cell(INTRO), new_code_cell(SETUP), new_markdown_cell(MODEL_NOTE),
-        new_code_cell(model_source()), new_code_cell(SUBMIT),
+        new_markdown_cell(INTRO), new_code_cell(team_code_cell()), new_code_cell(SETUP),
+        new_markdown_cell(MODEL_NOTE), new_code_cell(model_source()), new_code_cell(SUBMIT),
     ], OUT)
     write_notebook([
-        new_markdown_cell(INTRO_RANKER), new_code_cell(SETUP), new_code_cell(WEIGHTS_CELL),
-        new_markdown_cell(MODEL_NOTE_RANKER), new_code_cell(module_body("model_entropy.py")),
-        new_code_cell(ranker_source()), new_code_cell(SUBMIT),
+        new_markdown_cell(INTRO_RANKER), new_code_cell(team_code_cell()), new_code_cell(SETUP),
+        new_code_cell(WEIGHTS_CELL), new_markdown_cell(MODEL_NOTE_RANKER),
+        new_code_cell(module_body("model_entropy.py")), new_code_cell(ranker_source()), new_code_cell(SUBMIT),
     ], OUT_RANKER)
 
 

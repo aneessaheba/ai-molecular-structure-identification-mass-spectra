@@ -134,7 +134,7 @@ Cyril & Rank, Expand & Fingerprint MLPs; blend with cosine; database candidates 
 Vrishin & Rank, Expand & Analog search; COCONUT candidate expansion \\
 Yash & Generate & Analog modification enumeration; spectrum-to-SELFIES transformer \\
 Nikhil & Rank & Peak-set transformer to fingerprint \todo{confirm once pushed} \\
-Prakhar & Rank & Contrastive spectrum--molecule retrieval \todo{confirm once pushed} \\
+Prakhar & Rank & Contrastive spectrum--molecule retrieval; same-formula hard negatives \\
 Praveen & Rank & Pretrained DreaMS embeddings \todo{confirm once pushed} \\
 \bottomrule
 \end{tabular}
@@ -167,8 +167,15 @@ Model~1 (E701, E711) assumes the unknown is a library molecule with one small ch
 It finds analogs whose mass differs by the mass of one of seven modifications (for example hydroxylation, methylation or glycosylation), applies the edit at every possible site with RDKit, and keeps products within 15~ppm of the query mass.
 Model~2 (E702) is a transformer with a four-layer peak encoder and a four-layer decoder (7.5 million parameters) that writes the structure as SELFIES tokens, decoded with beam search of width 25 and filtered by mass.
 
+\subsection{Contrastive retrieval (Prakhar)}
+Model~1 (E301) trains two encoders so that a spectrum and its molecule land close together in a shared 256-dimensional space.
+The spectrum encoder takes 1,000 spectrum bins and 12 metadata values; the molecule encoder takes a 2,048-bit Morgan fingerprint.
+Training uses a symmetric InfoNCE loss with a learnable temperature on 736,369 spectra, with one spectrum per structure in each epoch so that repeated molecules do not act as false negatives.
+Model~2 (E302) adds up to three structures with the same molecular formula as extra negatives for each spectrum, on the hypothesis that this teaches the model to separate isomers.
+Candidates are ranked by cosine similarity between the averaged spectrum embedding and each candidate's embedding.
+
 \subsection{Other members}
-\todo{Nikhil, Prakhar and Praveen: two paragraphs each on what was built, once their hand-off READMEs are in the repository.}
+\todo{Nikhil and Praveen: two paragraphs each on what was built, once their hand-off READMEs are in the repository.}
 
 \section{Evaluation and Results}
 \subsection{Local validation}
@@ -192,6 +199,8 @@ E502 & LambdaRank re-ranker & 0.911 & 0.86 & -- \\
 E101 & Fingerprint MLP & 0.419 & 0.26 & -- \\
 E102 & MLP + losses + metadata & 0.471 & 0.30 & -- \\
 E103 & E102 blended with cosine & 0.896 & 0.84 & -- \\
+E301 & Contrastive, InfoNCE & 0.648 & 0.48 & -- \\
+E302 & E301 + hard negatives & 0.611 & 0.43 & -- \\
 E601 & Analog search & 0.934 & 0.90 & -- \\
 E602 & Analog + COCONUT & 0.911 & 0.88 & 0.891$^{*}$ \\
 E711 & Analog enumeration, gated & 0.861 & 0.80 & 0.207 \\
@@ -204,7 +213,7 @@ E702 & SELFIES transformer & -- & -- & 0.034 \\
 \subsection{Kaggle leaderboard}
 Table~\ref{tab:kaggle} lists every scored submission.
 The leaderboard order is close to the reverse of the validation order.
-The tuned library search gained 0.050 locally and nothing on the leaderboard.
+The tuned library search gained 0.050 locally and nothing on the leaderboard, and entropy similarity and the learned re-ranker, both better than the baseline locally, scored 0.134 and 0.133.
 The two models that scored above the baseline are the two that put structures from outside the training library into the candidate list.
 
 \begin{table}[t]
@@ -223,7 +232,11 @@ Nov 27 & \_b & E002 baseline & 0.135 \\
 Nov 28 & \_a & E711 analog enumeration & 0.130 \\
 Nov 28 & \_a & E702 SELFIES transformer & 0.153 \\
 Nov 28 & \_b & E106 database candidates + re-ranker & \textbf{0.291} \\
+Nov 29 & \_b & E301 contrastive retrieval & 0.130 \\
+Nov 29 & \_b & E302 hard negatives & 0.125 \\
 Nov 29 & \_a & E006 tuned library search & 0.135 \\
+Nov 29 & \_a & E501 entropy similarity & 0.134 \\
+Nov 29 & \_a & E502 LambdaRank re-ranker & 0.133 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -253,7 +266,7 @@ Baseline & 0.135 & 0.135 \\
 Best score & 0.153 (E702) & 0.291 (E106) \\
 Improvement & +0.018 & +0.156 \\
 Rank & 5,383 & 4,642 \\
-Submissions & 4 & 9 \\
+Submissions & 6 & 9 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -286,6 +299,11 @@ What we learned: a tree model scores each candidate from its own row, so list-le
 \textbf{Fingerprint networks alone (E101, E102).}
 Both networks are far below library search locally (0.419 and 0.471) and on the leaderboard (0.089 and 0.098).
 Neutral losses and metadata helped by 0.05, and the local order of the two models carried over to the leaderboard, but a predicted fingerprint discards detail that a direct spectrum comparison keeps.
+
+\textbf{Contrastive retrieval and hard negatives (E301, E302).}
+Both encoders are well below library search locally (0.648 and 0.611) and scored 0.130 and 0.125 on the leaderboard.
+Adding same-formula negatives lowered the contrastive validation loss from 1.688 to 1.599 but lowered ranking MRR by 0.037.
+What we learned: a lower loss on random batches did not predict better ranking among candidates of the same mass, so the model should be selected on a mass-matched ranking metric.
 
 \textbf{Blend weight chosen on the validation set (E103).}
 A blend weight of 0.2 gave a local gain of 0.004, which did not appear on the leaderboard; the blend and the baseline pick the same first guess for every test molecule.
@@ -355,11 +373,11 @@ Member & Responsibilities & Work completed \\
 \midrule
 Anees Saheba Guddi & Team leader; shared pipeline; EDA; baseline; report and presentation & Repository, preprocessing and validation harness; data exploration notebook; baselines E001 and E002; tuning sweeps E003--E006; team guide and task files; Kaggle submissions for team \_a; integration of all members' work; report \\
 Cyril Goud Bhooma Goud & Leader of Kaggle team \_b; fingerprint models & Fingerprint MLPs E101 and E102; cosine blend E103; database-candidate pipeline E106 (best score, 0.291); baseline reproducibility audit; six logged submissions \\
-Srinidhi Gowda Jayaramegowda & Similarity measures and learning to rank & Entropy similarity E501 with variants E510 and E511; LightGBM LambdaRank re-ranker E502; baseline error study; 66 unit tests \todo{Kaggle submissions} \\
+Srinidhi Gowda Jayaramegowda & Similarity measures and learning to rank & Entropy similarity E501 with variants E510 and E511; LightGBM LambdaRank re-ranker E502; baseline error study; 66 unit tests; two submissions \\
 Vrishin D. Kunnatham Parambath & Analog search and candidate expansion & Analog search E601; COCONUT preprocessing and candidate expansion E602 \todo{Kaggle submissions} \\
 Yash Shevkar & Structure generation & Analog modification enumeration E701, E710, E711; spectrum-to-SELFIES transformer E702 (best score for team \_a, 0.153); two submissions \\
 Nikhil Kanaparthi & Peak-set transformer & \todo{fill in} \\
-Prakhar Kumar Singh & Contrastive retrieval & \todo{fill in} \\
+Prakhar Kumar Singh & Contrastive retrieval & Dual-encoder InfoNCE model E301; same-formula hard-negative variant E302; blend study E303; nine unit tests; two submissions \\
 Praveen Seera & Pretrained spectrum embeddings & \todo{fill in} \\
 \bottomrule
 \end{tabular}

@@ -1,0 +1,126 @@
+{
+  "E301": {
+    "model_config": {
+      "spectrum_dim": 1012,
+      "fingerprint_dim": 2048,
+      "hidden_dim": 1024,
+      "embedding_dim": 256,
+      "dropout": 0.2,
+      "temperature": 0.07
+    },
+    "experiment": "E301",
+    "epoch": 7,
+    "signature": {
+      "train_config": {
+        "epochs": 20,
+        "batch_size": 512,
+        "learning_rate": 0.001,
+        "weight_decay": 0.01,
+        "patience": 4,
+        "hard_negatives": 0,
+        "seed": 42,
+        "amp": true
+      },
+      "model_config": {
+        "spectrum_dim": 1012,
+        "fingerprint_dim": 2048,
+        "hidden_dim": 1024,
+        "embedding_dim": 256,
+        "dropout": 0.2,
+        "temperature": 0.07
+      },
+      "implementation_sha256": "acd5cb6e8e21891f13906f9fbf2a5cd59b2e4f8e5a4d71f0585aaafa782be06c",
+      "features_manifest": {
+        "request": {
+          "version": 1,
+          "sha256": "9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98",
+          "size": 3033286496,
+          "sample": null,
+          "max_per_structure": 3,
+          "val_frac": 0.05,
+          "seed": 42
+        },
+        "spectra": 736369,
+        "structures": 267030,
+        "train_structures": 253679,
+        "val_structures": 13351,
+        "external_validation_structures_excluded": 250,
+        "split_sha256": "a4f3d7c17ba8cc46c7cc3c2e019018a49334c69073d7224720678328a71c19cb"
+      },
+      "experiment": "E301"
+    },
+    "environment": {
+      "packages": {
+        "torch": "2.11.0+cu130",
+        "numpy": "2.1.3",
+        "pandas": "2.3.3",
+        "pyarrow": "23.0.1",
+        "rdkit": "2026.3.3"
+      },
+      "cuda": "13.0",
+      "device": "Tesla T4"
+    }
+  },
+  "E302": {
+    "model_config": {
+      "spectrum_dim": 1012,
+      "fingerprint_dim": 2048,
+      "hidden_dim": 1024,
+      "embedding_dim": 256,
+      "dropout": 0.2,
+      "temperature": 0.07
+    },
+    "experiment": "E302",
+    "epoch": 6,
+    "signature": {
+      "train_config": {
+        "epochs": 20,
+        "batch_size": 512,
+        "learning_rate": 0.001,
+        "weight_decay": 0.01,
+        "patience": 4,
+        "hard_negatives": 3,
+        "seed": 42,
+        "amp": true
+      },
+      "model_config": {
+        "spectrum_dim": 1012,
+        "fingerprint_dim": 2048,
+        "hidden_dim": 1024,
+        "embedding_dim": 256,
+        "dropout": 0.2,
+        "temperature": 0.07
+      },
+      "implementation_sha256": "acd5cb6e8e21891f13906f9fbf2a5cd59b2e4f8e5a4d71f0585aaafa782be06c",
+      "features_manifest": {
+        "request": {
+          "version": 1,
+          "sha256": "9423f90ec08b941a9646b535bf0606183e86ff0c5a297978f5a70693d41bcd98",
+          "size": 3033286496,
+          "sample": null,
+          "max_per_structure": 3,
+          "val_frac": 0.05,
+          "seed": 42
+        },
+        "spectra": 736369,
+        "structures": 267030,
+        "train_structures": 253679,
+        "val_structures": 13351,
+        "external_validation_structures_excluded": 250,
+        "split_sha256": "a4f3d7c17ba8cc46c7cc3c2e019018a49334c69073d7224720678328a71c19cb"
+      },
+      "experiment": "E302"
+    },
+    "environment": {
+      "packages": {
+        "torch": "2.11.0+cu130",
+        "numpy": "2.1.3",
+        "pandas": "2.3.3",
+        "pyarrow": "23.0.1",
+        "rdkit": "2026.3.3"
+      },
+      "cuda": "13.0",
+      "device": "Tesla T4"
+    }
+  }
+}
