@@ -6,8 +6,8 @@
 | # | Model | File | Local MRR@25 | Top-1 | Top-10 | hide_true MRR (if used) | Kaggle score | Exp. ID |
 |---|---|---|---|---|---|---|---|---|
 | 0 | Baseline (library cosine) | src/models/base.py | 0.877 | 0.816 | 0.968 | 0.000 | | E002 |
-| 1 | Entropy similarity (weighted), all same-mode reference spectra | members/Mrnidhi/model_entropy.py | 0.929 | 0.892 | 0.984 | not used | not submitted yet | E501 |
-| 2 | LightGBM LambdaRank re-ranker, 15 features | members/Mrnidhi/model_ranker.py | 0.911 | 0.856 | 0.996 | not used | not submitted yet | E502 |
+| 1 | Entropy similarity (weighted), all same-mode reference spectra | members/Mrnidhi/model_entropy.py | 0.929 | 0.892 | 0.984 | not used | 0.134 | E501 |
+| 2 | LightGBM LambdaRank re-ranker, 15 features | members/Mrnidhi/model_ranker.py | 0.911 | 0.856 | 0.996 | not used | 0.133 | E502 |
 | 3 | | | | | | | | |
 
 ## Model 1: Spectral entropy similarity
@@ -40,14 +40,14 @@ _Model 2: share of the ranker's total gain per feature. One feature, the rank by
 _Model 1 against cosine on the same reference spectra, on the pipeline on main and on the tuned pipeline of PR #8. Local validation MRR@25, 250 molecules. Drawn by `make_figure.py`._
 
 ## Kaggle evidence
-Screenshots in `results/leaderboard_evidence/`: none yet. Neither model has been submitted. The notebooks are `kaggle_model1_entropy.ipynb` and `kaggle_model2_ranker.ipynb`, both built from the model files by `make_kaggle_notebook.py`. A dry run of each outside Kaggle, with only the shared `src/` available, wrote a valid 400-row `submission.csv`. Model 2 also needs `weights/ranker.txt` as an input, uploaded as the private dataset `casmi-srinidhi-weights`, and the ranker has to be trained with the same `src/` that is in `casmi-team-src`.
+Screenshot: `results/leaderboard_evidence/srinidhi_entropy_ranker.png` (the team's submissions page, both rows). Both models were submitted on Nov 29 (Pacific). Model 1 scored 0.134 (ref 59146279) and Model 2 scored 0.133 (ref 59146311); the baseline scored 0.135. Both models only rank candidates that are in the library, so they score 0 on test molecules that are not in it, and ranking the library candidates better gains almost nothing on the hidden test. The notebooks are `kaggle_model1_entropy.ipynb` and `kaggle_model2_ranker.ipynb`, both built by `make_kaggle_notebook.py`. The first code cell of each writes out the team's `src/` (at commit 10f36a4), so no team dataset is needed, and the model cells are copied from the tested model files. Model 2 reads `ranker.txt` from my private dataset `casmi-srinidhi-weights`. On Kaggle each notebook ran in about 12 minutes with no errors. Compared with the same notebook run on my laptop, the first guess is the same for all 400 local test molecules. Lower places differ on 22 molecules for Model 1 and 74 for Model 2. For Model 1 these are candidates with equal or nearly equal scores, which the two machines put in a different order (the library built on Kaggle has the same size as mine); I did not trace Model 2's in the same detail. If `src/` changes, both notebooks have to be rebuilt and the ranker retrained.
 
 ## How to run
 ```bash
 python -m members.Mrnidhi.model_entropy            # validate Model 1
 python -m members.Mrnidhi.train_ranker             # Model 2: build the training table, train, save weights/ranker.txt
 python -m members.Mrnidhi.model_ranker             # validate Model 2
-python -m pytest members/Mrnidhi/tests -q          # 66 tests (needs pytest; Model 2 tests need the trained ranker)
+python -m pytest members/Mrnidhi/tests -q          # 68 tests (needs pytest; Model 2 tests need the trained ranker)
 python -m members.Mrnidhi.make_kaggle_notebook     # rebuild both Kaggle notebooks
 python -m members.Mrnidhi.make_figure              # redraw figure.png
 python -m members.Mrnidhi.make_importance_figure   # redraw figure_importance.png
