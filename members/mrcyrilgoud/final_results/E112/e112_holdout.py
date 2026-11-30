@@ -1,7 +1,7 @@
 """E112 end-to-end check: the packaged scorer, as the Kaggle notebook builds it, on the 250 holdout molecules (Class 1).
 
 Two settings of one loaded scorer:
-  off    prior 0, no channel, no dedup: must equal E108's fusion on this machine (Mac: Class 1 0.887)
+  off    prior 0, no channel, no dedup: must equal the base fusion on this machine (Mac: Class 1 0.887)
   e112   prior 0.10, channel, dedup: the submission
 
 Class 2 is not scored: it needs the pair refitted without the hidden structures (lb_proxy's `unseen`), which the

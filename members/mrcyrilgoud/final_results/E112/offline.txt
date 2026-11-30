@@ -1,9 +1,9 @@
 E112 offline, 250 holdout molecules; Kaggle rule, test-matched weights, w1 0.157 / w2 0.256
 pop known for 91.9% of candidate rows; truth rows 93.6%
-base rebuilt: 382 of 500 ranks equal E108's saved fused_kaggle
+base rebuilt: 382 of 500 ranks equal the saved base-fusion run's fused_kaggle
 
                            variant  class1  class2  proxy   delta      lo      hi  moved_up  moved_down
-                         E108 base  0.9000  0.6612 0.3107  0.0000  0.0000  0.0000         0           0
+                       base fusion  0.9000  0.6612 0.3107  0.0000  0.0000  0.0000         0           0
                     tautomer dedup  0.9000  0.6613 0.3107  0.0000  0.0000  0.0000         3           0
                    PubChem channel  0.8913  0.6289 0.3011 -0.0096 -0.0129 -0.0068         1          82
                         prior 0.05  0.9203  0.7292 0.3313  0.0206  0.0152  0.0266        86           2

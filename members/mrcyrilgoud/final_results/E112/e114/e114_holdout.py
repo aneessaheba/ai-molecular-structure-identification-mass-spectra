@@ -2,11 +2,11 @@
 
     .venv/bin/python -m members.mrcyrilgoud.personal_work.e114_holdout fp-e114-decoys
 
-Rebuilds E108's candidate lists exactly as its notebook did (lb_proxy.load_holdout, the pair's COCONUT window,
+Rebuilds the base fusion's candidate lists exactly as its notebook did (lb_proxy.load_holdout, the pair's COCONUT window,
 Class 2 without the truth's library entries and with the pair's unseen twin), scores them with <run> + rank-0136
 (Track B refitted on <run>'s DEV scores, as combine.py does) and takes the analog-search scores from
 E108/candidate_scores.csv, which do not depend on Track A. Writes E114/holdout/<run>_candidate_scores.csv in
-E108's format; e112_offline reads it with E112_SCORES=<that file> (and E110_FP=<run> for the channel rows).
+the same format; e112_offline reads it with E112_SCORES=<that file> (and E110_FP=<run> for the channel rows).
 Run every compared network through this script on the same machine: Track B's scores depend on the environment.
 """
 import sys
@@ -59,12 +59,12 @@ def main(run):
         if (i + 1) % 50 == 0:
             print(f'{run}: {i + 1}/{len(queries)} molecules ({time.time() - t0:.0f}s)', flush=True)
     new = pd.concat(frames, ignore_index=True)
-    e108 = pd.read_csv(HERE / 'E108/candidate_scores.csv')
+    saved = pd.read_csv(HERE / 'E108/candidate_scores.csv')
     key = ['molecule', 'condition', 'smiles']
-    new = new.merge(e108[key + ['analog']].drop_duplicates(key), on=key, how='left')
+    new = new.merge(saved[key + ['analog']].drop_duplicates(key), on=key, how='left')
     missing = int(new.analog.isna().sum())
-    assert missing == 0, f'{missing} candidates have no saved analog score: the lists differ from E108\'s'
-    assert len(new) == len(e108), f'{len(new)} rows against E108\'s {len(e108)}'
+    assert missing == 0, f'{missing} candidates have no saved analog score: the lists differ from the saved run\'s'
+    assert len(new) == len(saved), f'{len(new)} rows against the saved run\'s {len(saved)}'
     new['fused'] = np.concatenate([zscore(g.pair) + zscore(g.analog)
                                    for _, g in new.groupby(['molecule', 'condition'], sort=False)])
     path = OUT / f'{run}_candidate_scores.csv'

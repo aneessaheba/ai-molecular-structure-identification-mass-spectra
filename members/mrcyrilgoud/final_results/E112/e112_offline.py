@@ -1,8 +1,8 @@
-"""E112 offline: which public-stack pieces help the E108 base on the 250 holdout molecules.
+"""E112 offline: which public-stack pieces help the base fusion on the 250 holdout molecules.
 
 Re-ranks saved scores only; no model runs. Inputs:
-  E108/candidate_scores.csv   every holdout candidate with E108's fused score (Colab run), both conditions
-  E108/per_molecule.csv       E108's own ranks, to check the base is rebuilt exactly
+  E108/candidate_scores.csv   every holdout candidate with the base fusion's score (Colab run), both conditions
+  E108/per_molecule.csv       that run's own ranks, to check the base is rebuilt exactly
   E110/rows_holdout_*.parquet PubChem channel rows for fp-0158 (proposals outside our pool)
   pool_popularity.csv         public documentation counts (dmitriigluzdov/casmi26-pubchem-popularity-prior)
 
@@ -99,7 +99,7 @@ def final_rank(g, truth, dedup=False, channel=None):
 
 
 def variants():
-    v = {'E108 base': {}, 'tautomer dedup': dict(dedup=True), 'PubChem channel': dict(channel=True)}
+    v = {'base fusion': {}, 'tautomer dedup': dict(dedup=True), 'PubChem channel': dict(channel=True)}
     for w in WEIGHTS:
         v[f'prior {w:.2f}'] = dict(prior=w)
         v[f'prior {w:.2f} pessimistic'] = dict(prior=w, pessimistic=True)
@@ -161,11 +161,11 @@ def main():
     groups = {k: g for k, g in c.groupby(['molecule', 'condition'])}
     lines = [f'E112 offline, 250 holdout molecules; Kaggle rule, test-matched weights, w1 {w1:.3f} / w2 {w2:.3f}',
              f'pop known for {c["pop"].notna().mean():.1%} of candidate rows; truth rows {c.loc[c.is_true, "pop"].notna().mean():.1%}']
-    # check: the base rebuilds E108's own ranks
+    # check: the base rebuilds the saved run's own ranks
     rebuilt = {(m, cond): final_rank(order(g), truth_key[m]) for (m, cond), g in groups.items()}
     saved = per.set_index(['molecule', 'condition']).fused_kaggle.fillna(0).astype(int)
     agree = sum(rebuilt[k] == saved[k] for k in saved.index)
-    lines.append(f'base rebuilt: {agree} of {len(saved)} ranks equal E108\'s saved fused_kaggle')
+    lines.append(f'base rebuilt: {agree} of {len(saved)} ranks equal the saved base-fusion run\'s fused_kaggle')
     rows, rr = [], {}
     for name, opt in variants().items():
         r = {}
@@ -174,13 +174,13 @@ def main():
             ch = props.get(m, ([], 0.0)) if opt.get('channel') else None
             r[m, cond] = final_rank(gg, truth_key[m], opt.get('dedup', False), ch)
         rr[name] = {cond: np.array([1.0 / r[m, cond] if r[m, cond] else 0.0 for m in mols.index]) for cond in P.CONDITIONS}
-    base = rr['E108 base']
+    base = rr['base fusion']
     wv = weights.values
     for name, x in rr.items():
         c1, c2 = wv @ x['class1'], wv @ x['class2']
         d1, d2 = x['class1'] - base['class1'], x['class2'] - base['class2']
         delta = P.proxy_score(wv @ d1, wv @ d2, w1, w2)
-        lo, hi = P.bootstrap_interval(d1, d2, wv, w1, w2) if name != 'E108 base' else (0.0, 0.0)
+        lo, hi = P.bootstrap_interval(d1, d2, wv, w1, w2) if name != 'base fusion' else (0.0, 0.0)
         rows.append(dict(variant=name, class1=c1, class2=c2, proxy=P.proxy_score(c1, c2, w1, w2), delta=delta, lo=lo, hi=hi,
                          moved_up=int(((d1 > 1e-12) | (d2 > 1e-12)).sum()), moved_down=int(((d1 < -1e-12) | (d2 < -1e-12)).sum())))
     t = pd.DataFrame(rows)

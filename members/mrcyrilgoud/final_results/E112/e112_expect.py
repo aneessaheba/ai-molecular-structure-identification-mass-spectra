@@ -43,7 +43,7 @@ def rr(prior=None, pessimistic=False, truth_pop=None, dedup=True, channel=True):
     return out
 
 
-variants = {'E108 base (no prior/channel/dedup)': rr(dedup=False, channel=False),
+variants = {'base fusion (no prior/channel/dedup)': rr(dedup=False, channel=False),
             'E112 as measured (holdout documentation)': rr(0.10)}
 pops = O.truth_populations()
 for name in ('public libraries pooled', 'random COCONUT NP'):

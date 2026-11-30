@@ -1,6 +1,6 @@
 E114: E112 on each network, 250 holdout molecules, Kaggle rule, test-matched weights, w1 0.157 / w2 0.256; delta vs fp-0158, paired 95% bootstrap
 
-E108 base
+base fusion
   fp-0158          Class 1 0.8869  Class 2 0.6434  proxy 0.3041  delta +0.0000 [+0.0000, +0.0000]
   fp-e114-decoys   Class 1 0.9000  Class 2 0.6612  proxy 0.3107  delta +0.0066 [+0.0004, +0.0135]
   fp-e114-control  Class 1 0.8835  Class 2 0.6425  proxy 0.3033  delta -0.0008 [-0.0069, +0.0056]

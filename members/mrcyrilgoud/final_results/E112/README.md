@@ -8,7 +8,7 @@ E112 is our own pipeline with three ideas from the public 0.5 Kaggle notebooks, 
 
 | Piece | What it does |
 |---|---|
-| Base (E108 fusion) | z(Track A + Track B) + z(Vrishin's E602 analog search), over the training library plus COCONUT (471,132 structures) within 15 ppm. Track A is `fp-e114-decoys`, Track B is `rank-0136` refitted on its DEV scores. The analog search is `members/Viki2183/model_analog_coconut.py`, byte-identical to the dataset's copy |
+| Base fusion | z(Track A + Track B) + z(Vrishin's E602 analog search), over the training library plus COCONUT (471,132 structures) within 15 ppm. Track A is `fp-e114-decoys`, Track B is `rank-0136` refitted on its DEV scores. The analog search is `members/Viki2183/model_analog_coconut.py`, byte-identical to the dataset's copy |
 | Documentation prior | The top 60 re-ordered by z(fused) + 0.10 × pop, where pop = ln(1 + PubChem substances) + ln(1 + PubMed articles) from `dmitriigluzdov/casmi26-pubchem-popularity-prior` |
 | PubChem channel | PubChem structures within 10 ppm that neither the training library nor COCONUT holds, scored by Track A's fingerprint model + 0.15 × pop. The best 5 take ranks 2, 4, 6, 8, 10 (1, 3, 5, 7, 9 when the first leads the second by 1.0). None enter when the best library cosine is at least 0.7 |
 | Tautomer dedup | One slot per tautomer-canonical InChIKey14, the identity Kaggle scores |
@@ -35,7 +35,7 @@ E112 is our own pipeline with three ideas from the public 0.5 Kaggle notebooks, 
 
 `e112_scorer.py`, the two experiment files and `ar_selection.json` are byte-identical to the copies in the Kaggle dataset (see `checksums.json`). So is Vrishin's `model_analog_coconut.py` in his member folder. The six harness modules the dataset also holds (`candidates.py`, `combine.py`, `config.py`, `evaluate.py`, `kaggle_scorer.py`, `prepare.py`) are not copied here. They match the autoresearch repository at commit `77c2fbc`, which is not part of this repository.
 
-The notebook's cell sources are identical to the copy `e112_package.py` builds; Kaggle serialises it differently, so the file bytes differ. The scripts are unchanged copies of the ones that produced these files. `e112_scorer.py` needs only the team's `src/`, the autoresearch harness modules and the dataset. The other scripts import modules from a local working folder that is not in this repository (the leaderboard proxy, E108's and E110's scripts and saved scores), and some hard-code that machine's repository path, so here they record the run rather than re-run it.
+The notebook's cell sources are identical to the copy `e112_package.py` builds; Kaggle serialises it differently, so the file bytes differ. The scripts are copies of the ones that produced these files, with one later relabel in them and in their outputs: the base row is called "base fusion". The paths the scripts read its saved scores from keep the local folder's original name. `e112_scorer.py` needs only the team's `src/`, the autoresearch harness modules and the dataset. The other scripts import modules from a local working folder that is not in this repository (the leaderboard proxy, E110's PubChem channel scripts and the saved holdout scores), and some hard-code that machine's repository path, so here they record the run rather than re-run it.
 
 Three texts inside the uploaded files are out of date, and are left as uploaded:
 
@@ -79,7 +79,7 @@ Only the team dataset is hash-checked; the public datasets are used as attached.
 
 All holdout numbers are on the 250 holdout molecules, with Kaggle's matching rule and test-matched weights. The proxy is 0.157 × Class 1 + 0.256 × Class 2, the seven-point fit at the time. Intervals are 95% paired bootstrap intervals over molecules.
 
-- **Each piece** (`offline.txt`). The E108 base is 0.900 / 0.661, proxy 0.311. The pieces change it as follows:
+- **Each piece** (`offline.txt`). The base fusion (its first row) is 0.900 / 0.661, proxy 0.311. The pieces change it as follows:
   - Prior 0.10 alone: +0.034.
   - Channel alone: −0.010.
   - Dedup: 0.

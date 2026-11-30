@@ -1,7 +1,7 @@
 """E114 step 4: paired comparison of E112 built on each network (fp-0158, decoy fine-tune, control fine-tune).
 
 Reads E114/holdout/<run>_candidate_scores.csv (e114_holdout.py, same machine) and each run's E110 channel rows.
-Per molecule and condition: the base (E108 fusion) rank and E112's rank (prior 0.10, dedup, channel), and E112 with
+Per molecule and condition: the base fusion rank and E112's rank (prior 0.10, dedup, channel), and E112 with
 each truth's documentation set to its list's median (no documentation advantage). Kaggle rule, test-matched weights,
 w1/w2 from lb_proxy; paired bootstrap over molecules against fp-0158. Writes E114/compare.txt.
 
@@ -20,7 +20,7 @@ from members.mrcyrilgoud.personal_work import lb_proxy as P
 
 HERE = Path(__file__).resolve().parent
 RUNS = ('fp-0158', 'fp-e114-decoys', 'fp-e114-control')
-SETTINGS = {'E108 base': {}, 'E112': dict(prior=0.10, dedup=True, channel=True),
+SETTINGS = {'base fusion': {}, 'E112': dict(prior=0.10, dedup=True, channel=True),
             'E112, truth pop at list median': dict(prior=0.10, pessimistic=True, dedup=True, channel=True)}
 
 

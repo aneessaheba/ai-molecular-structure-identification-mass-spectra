@@ -1,7 +1,7 @@
 w1 0.157 / w2 0.256; DEV channel rr (slots 2..10 only): all 0.258, NP-like 0.220 (E110 with rank-1 promotion: 0.308 / 0.233)
 
 proxy (no out-of-pool credit) and public-board 95% range, 124 molecules:
-  E108 base (no prior/channel/dedup)                   C1 0.900 C2 0.661 proxy 0.311  public 0.236-0.389
+  base fusion (no prior/channel/dedup)                 C1 0.900 C2 0.661 proxy 0.311  public 0.236-0.389
   E112 as measured (holdout documentation)             C1 0.929 C2 0.750 proxy 0.338  public 0.259-0.420
   E112, truth documentation like public libraries pooled C1 0.902 C2 0.690 proxy 0.318  public 0.242-0.396
   E112, truth documentation like random COCONUT NP     C1 0.856 C2 0.599 proxy 0.288  public 0.215-0.363
