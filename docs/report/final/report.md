@@ -865,7 +865,7 @@ Screenshots of the Kaggle submissions pages for both teams.
 :::
 
 ::: {custom-style="Figure Caption"}
-**Fig. 24.** Team \_a, all twelve submissions on 2026-11-30: the baseline E002 (0.135), E711, E702, E006 (0.135), the community pipeline unchanged (0.512), E501, E502, E007 (0.512), E202, E201, and E008 and E009, which were still running when the screenshot was taken and later scored 0.506 and 0.500.
+**Fig. 24.** Team \_a, all twelve submissions with their public scores (screenshot of the Kaggle submissions page, 2026-12-01): the baseline E002 (0.135), E711 (0.130), E702 (0.153), E006 (0.135), the community pipeline unchanged (0.512), E501 (0.134), E502 (0.133), E007 (0.512), E202 (0.073), E201 (0.063), E008 (0.506) and E009 (0.500).
 :::
 
 # [References]{.smallcaps}
