@@ -133,9 +133,9 @@ Srinidhi & Rank & Entropy similarity; LightGBM LambdaRank re-ranker \\
 Cyril & Rank, Expand & Fingerprint MLPs; blend with cosine; database candidates with learned re-ranker \\
 Vrishin & Rank, Expand & Analog search; COCONUT candidate expansion \\
 Yash & Generate & Analog modification enumeration; spectrum-to-SELFIES transformer \\
-Nikhil & Rank & Peak-set transformer to fingerprint \todo{confirm once pushed} \\
+Nikhil & Rank & Peak-set transformer to fingerprint; neutral-loss and metadata tokens \\
 Prakhar & Rank & Contrastive spectrum--molecule retrieval; same-formula hard negatives \\
-Praveen & Rank & Pretrained DreaMS embeddings \todo{confirm once pushed} \\
+Praveen & Rank & Pretrained DreaMS embeddings; fingerprint head; blend with cosine \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -156,7 +156,13 @@ Candidates are ranked by Tanimoto similarity between their true fingerprint and 
 Model~2 (E102) adds 500 neutral-loss bins and 12 metadata features.
 Model~3 (E103) blends the E102 score with the library cosine.
 A later model (E106) ranks candidates drawn from both the training library and 471,132 COCONUT structures, using a fingerprint network with analog search followed by a LambdaRank re-ranker.
-The two components of E106 were selected by an automated search harness that Cyril built; the search was scored on a proxy that separates Class~1 from Class~2 molecules.
+The two components of E106 were selected by an automated search harness that Cyril built.
+In each step a coding agent makes one change to an experiment file; the harness trains it for a fixed budget, scores it on held-out development sets that separate Class~1 from Class~2 molecules, and keeps the change only if the gain exceeds the measured noise level.
+The run ledgers in the repository record about 160 steps for the fingerprint track and 140 for the ranking track.
+Two follow-ups build on E106.
+E107 repeats the E103 blend on the tuned library search with COCONUT candidates.
+E112 fuses Cyril's models with Vrishin's E602 analog search and adds three ideas taken from public competition notebooks and re-implemented in our code: a PubChem documentation prior, a PubChem candidate channel and tautomer de-duplication.
+E112 attaches public data only, none of the public trained models.
 
 \subsection{Analog search and candidate expansion (Vrishin)}
 Model~1 (E601) finds, for each query spectrum, the 20 most similar library spectra in the same ionisation mode at any precursor mass, and scores each candidate by its fingerprint similarity to the structures of those analogs, weighted by spectral similarity.
@@ -174,8 +180,16 @@ Training uses a symmetric InfoNCE loss with a learnable temperature on 736,369 s
 Model~2 (E302) adds up to three structures with the same molecular formula as extra negatives for each spectrum, on the hypothesis that this teaches the model to separate isomers.
 Candidates are ranked by cosine similarity between the averaged spectrum embedding and each candidate's embedding.
 
-\subsection{Other members}
-\todo{Nikhil and Praveen: two paragraphs each on what was built, once their hand-off READMEs are in the repository.}
+\subsection{Peak-set transformer (Nikhil)}
+Model~1 (E201) treats a spectrum as a set of up to 63 peaks plus a precursor token.
+Each peak's exact $m/z$ is encoded with 64 log-spaced Fourier wavelengths, an intensity projection is added, and four transformer encoder layers (8 heads, width 256) process the set; the precursor token feeds a 2,048-bit fingerprint head.
+Model~2 (E202) adds a Fourier encoding of each peak's neutral loss and two metadata tokens for adduct and collision energy.
+Both were trained on a reduced budget of 69,780 spectra for five epochs on a Kaggle GPU, about a tenth of the data used for the fingerprint MLPs.
+
+\subsection{Pretrained spectrum embeddings (Praveen)}
+Model~1 (E401) embeds each spectrum with the pretrained DreaMS model \cite{dreams} into 1,024 dimensions and ranks candidates by cosine similarity between the query embedding and the embeddings of their reference spectra.
+Model~2 (E402) trains an MLP from frozen DreaMS embeddings to a Morgan fingerprint on 20,000 spectra, so that candidates without reference spectra can be ranked.
+Model~3 (E403) blends the E401 similarity with the library cosine.
 
 \section{Evaluation and Results}
 \subsection{Local validation}
@@ -199,8 +213,13 @@ E502 & LambdaRank re-ranker & 0.911 & 0.86 & -- \\
 E101 & Fingerprint MLP & 0.419 & 0.26 & -- \\
 E102 & MLP + losses + metadata & 0.471 & 0.30 & -- \\
 E103 & E102 blended with cosine & 0.896 & 0.84 & -- \\
+E201 & Peak-set transformer & 0.301 & 0.14 & -- \\
+E202 & E201 + losses + metadata & 0.315 & 0.16 & -- \\
 E301 & Contrastive, InfoNCE & 0.648 & 0.48 & -- \\
 E302 & E301 + hard negatives & 0.611 & 0.43 & -- \\
+E401 & DreaMS similarity & 0.864 & 0.79 & -- \\
+E402 & DreaMS fingerprint head & 0.498 & 0.33 & -- \\
+E403 & DreaMS + cosine blend & 0.885 & 0.82 & -- \\
 E601 & Analog search & 0.934 & 0.90 & -- \\
 E602 & Analog + COCONUT & 0.911 & 0.88 & 0.508 \\
 E711 & Analog enumeration, gated & 0.861 & 0.80 & 0.207 \\
@@ -240,6 +259,8 @@ Nov 29 & \_a & E006 tuned library search & 0.135 \\
 Nov 29 & \_a & E501 entropy similarity & 0.134 \\
 Nov 29 & \_b & E107 MLP + tuned cosine, COCONUT & 0.178 \\
 Nov 29 & \_b & E112 fusion with PubChem prior & 0.282 \\
+Nov 30 & \_a & E202 transformer + metadata & 0.073 \\
+Nov 30 & \_a & E201 peak-set transformer & 0.063 \\
 Nov 29 & \_a & E502 LambdaRank re-ranker & 0.133 \\
 \bottomrule
 \end{tabular}
@@ -303,6 +324,18 @@ What we learned: a tree model scores each candidate from its own row, so list-le
 \textbf{Fingerprint networks alone (E101, E102).}
 Both networks are far below library search locally (0.419 and 0.471) and on the leaderboard (0.089 and 0.098).
 Neutral losses and metadata helped by 0.05, and the local order of the two models carried over to the leaderboard, but a predicted fingerprint discards detail that a direct spectrum comparison keeps.
+
+\textbf{Transformers on a small training budget (E201, E202).}
+The two transformers reached 0.301 and 0.315 locally and 0.063 and 0.073 on the leaderboard, the lowest scores in the group.
+They saw about 70,000 spectra for five epochs, against 700,000 for the MLPs, so the comparison says more about the budget than the architecture.
+Neutral losses and metadata again helped slightly, the same direction as E101 to E102.
+A preprocessing mismatch was found late: the shared training loader kept 64 peaks per spectrum while validation kept 32.
+Matching the two at inference raised the scores by about 0.005.
+
+\textbf{DreaMS fingerprint head (E402).}
+The fingerprint head trained on 20,000 spectra reached 0.498 and began to overfit after five epochs, while direct DreaMS similarity (E401) reached 0.864 with no training.
+Blending DreaMS with the library cosine (E403, 0.885) improved on DreaMS alone but stayed below the cosine baseline measured in the same run (0.897).
+What we learned: the pretrained embedding is a strong similarity measure as it stands, and a small supervised head on top throws that advantage away.
 
 \textbf{Contrastive retrieval and hard negatives (E301, E302).}
 Both encoders are well below library search locally (0.648 and 0.611) and scored 0.130 and 0.125 on the leaderboard.
@@ -377,13 +410,13 @@ Table~\ref{tab:contrib} lists each member's responsibilities and completed work.
 Member & Responsibilities & Work completed \\
 \midrule
 Anees Saheba Guddi & Team leader; shared pipeline; EDA; baseline; report and presentation & Repository, preprocessing and validation harness; data exploration notebook; baselines E001 and E002; tuning sweeps E003--E006; team guide and task files; Kaggle submissions for team \_a; integration of all members' work; report \\
-Cyril Goud Bhooma Goud & Leader of Kaggle team \_b; fingerprint models & Fingerprint MLPs E101 and E102; cosine blend E103; database-candidate pipeline E106 (best score, 0.291); baseline reproducibility audit; six logged submissions \\
+Cyril Goud Bhooma Goud & Leader of Kaggle team \_b; fingerprint models & Fingerprint MLPs E101 and E102; cosine blend E103; database-candidate pipeline E106 (best score from our own models, 0.291); follow-ups E107 and E112; automated search harness; baseline reproducibility audit; eight submissions \\
 Srinidhi Gowda Jayaramegowda & Similarity measures and learning to rank & Entropy similarity E501 with variants E510 and E511; LightGBM LambdaRank re-ranker E502; baseline error study; 66 unit tests; two submissions \\
 Vrishin D. Kunnatham Parambath & Analog search and candidate expansion & Analog search E601; COCONUT preprocessing and candidate expansion E602 (0.235, second-best score); two submissions \\
 Yash Shevkar & Structure generation & Analog modification enumeration E701, E710, E711; spectrum-to-SELFIES transformer E702 (best score for team \_a, 0.153); two submissions \\
-Nikhil Kanaparthi & Peak-set transformer & \todo{fill in} \\
+Nikhil Kanaparthi & Peak-set transformer & Transformer fingerprint models E201 and E202; found and corrected the peak-cleaning mismatch between training and validation; two submissions \\
 Prakhar Kumar Singh & Contrastive retrieval & Dual-encoder InfoNCE model E301; same-formula hard-negative variant E302; blend study E303; nine unit tests; two submissions \\
-Praveen Seera & Pretrained spectrum embeddings & \todo{fill in} \\
+Praveen Seera & Pretrained spectrum embeddings & DreaMS similarity search E401; DreaMS fingerprint head E402; blend study E403 \todo{Kaggle submissions of E401 and E402} \\
 \bottomrule
 \end{tabular}
 \end{table*}

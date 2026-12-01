@@ -32,11 +32,11 @@ Suggested roles (from brief): team coordinator, data/environment processing, bas
 ## Contribution Table (for final report)
 | Name | Responsibilities | Work Completed |
 |------|------------------|----------------|
-| Anees Saheba Guddi | | |
-| Cyril Goud Bhooma Goud | | |
-| Nikhil Kanaparthi | | |
-| Prakhar Kumar Singh | | |
-| Praveen Seera | | |
-| Srinidhi Gowda Jayaramegowda | | |
-| Vrishin Dharmesh Kunnatham Parambath | | |
-| Yash Shevkar | | |
+| Anees Saheba Guddi | Team leader; shared pipeline; EDA; baseline; report and presentation | Repository, preprocessing and validation harness; data exploration notebook; baselines E001 and E002; tuning sweeps E003–E006; team guide and task files; Kaggle submissions for team _a; integration of all members' work; report |
+| Cyril Goud Bhooma Goud | Leader of Kaggle team _b; fingerprint models | Fingerprint MLPs E101 and E102; cosine blend E103; database-candidate pipeline E106 (best score from our own models, 0.291); follow-ups E107 and E112; automated search harness; baseline reproducibility audit; eight submissions |
+| Nikhil Kanaparthi | Peak-set transformer | Transformer fingerprint models E201 and E202; found and corrected the peak-cleaning mismatch between training and validation; two submissions |
+| Prakhar Kumar Singh | Contrastive retrieval | Dual-encoder InfoNCE model E301; same-formula hard-negative variant E302; blend study E303; nine unit tests; two submissions |
+| Praveen Seera | Pretrained spectrum embeddings | DreaMS similarity search E401; DreaMS fingerprint head E402; blend study E403. Kaggle submissions of E401 and E402 pending |
+| Srinidhi Gowda Jayaramegowda | Similarity measures and learning to rank | Entropy similarity E501 with variants E510 and E511; LightGBM LambdaRank re-ranker E502; baseline error study; unit tests; two submissions |
+| Vrishin Dharmesh Kunnatham Parambath | Analog search and candidate expansion | Analog search E601; COCONUT preprocessing and candidate expansion E602 (0.235); leak-safe hidden-structure evaluation; two submissions |
+| Yash Shevkar | Structure generation | Analog modification enumeration E701, E710, E711; spectrum-to-SELFIES transformer E702 (0.153); two submissions |
