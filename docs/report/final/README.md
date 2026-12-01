@@ -8,4 +8,4 @@ cd docs/report/final
 pandoc report.md -f markdown-implicit_figures -o Final_Report.docx --reference-doc=reference.docx --resource-path=.
 ```
 
-`reference.docx` only supplies the Word styles. Open items are marked `[TODO: ...]` in the text.
+`reference.docx` supplies the Word styles (centered title block, justified body, bordered tables, code font). It is produced by `style_reference.py` from any Word file; rebuild it only to change the look. Open items are marked `[TODO: ...]` in the text.

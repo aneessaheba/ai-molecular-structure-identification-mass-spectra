@@ -2,16 +2,25 @@
 Molecular Structure Identification from Tandem Mass Spectra: Library Search, Fingerprint Prediction and Database Re-ranking for Enveda CASMI 2026
 :::
 
-
+::: {custom-style="Author"}
 **DATA 266, Fall 2026 --- Project Group 1**
+:::
 
+::: {custom-style="Author"}
 Anees Saheba Guddi, Cyril Goud Bhooma Goud, Nikhil Kanaparthi, Prakhar Kumar Singh, Praveen Seera, Srinidhi Gowda Jayaramegowda, Vrishin Dharmesh Kunnatham Parambath, Yash Shevkar
+:::
 
-Kaggle teams: GROUP_PROGRAMMING_01_a (Anees, Yash, Srinidhi, Nikhil) and GROUP_PROGRAMMING_01_b (Cyril, Praveen, Vrishin, Prakhar)
+::: {custom-style="Author"}
+Kaggle teams: `GROUP_PROGRAMMING_01_a` (Anees, Yash, Srinidhi, Nikhil) and `GROUP_PROGRAMMING_01_b` (Cyril, Praveen, Vrishin, Prakhar)
+:::
 
-***Abstract---*The Enveda CASMI 2026 competition asks for up to 25 ranked candidate structures for each unknown natural-product-like molecule, given its tandem mass spectra, and scores them by mean reciprocal rank (MRR@25). We built a shared pipeline in which every model is a scorer over precursor-mass candidates, and eight members compared more than twenty models from three families: spectral library search (greedy cosine, entropy similarity, analog search, a LightGBM re-ranker, pretrained DreaMS embeddings), learned structure prediction (fingerprint MLPs, peak-set transformers, contrastive retrieval, a fingerprint network with a LambdaRank re-ranker over database candidates) and structure generation (analog enumeration, a spectrum-to-SELFIES transformer). The library baseline scored 0.879 on our 250-molecule validation set but only 0.135 on the public leaderboard. The reason is that the validation set contains only molecules with reference spectra, while most test molecules have none, and a pipeline whose candidates come only from the training set scores zero on them. Improvements to library matching that were worth +0.05 locally moved the leaderboard by at most 0.009. The change that mattered was ranking candidates from a structure database: adding COCONUT (471,132 structures) and a spectra-free ranker raised team \_b from 0.135 to 0.291 (+0.156), and the same step raised a simple analog search from 0.144 to 0.235. The best score from models we built ourselves is 0.291 for team \_b and 0.153 for team \_a. As a third model, team \_a ran a public community pipeline and added a re-ranking stage built from our analog search; it scored 0.512, the same as the pipeline unchanged, so our stage ran correctly but did not add to a pipeline that was already saturated. We also report a two-class leaderboard proxy fitted to our own public scores. It predicted two later submissions within 0.01 and missed two by about 0.05; the larger miss was a database-popularity prior that looked strong on our validation molecules and did not carry over to the hidden test.**
+::: {custom-style="Abstract"}
+***Abstract---***The Enveda CASMI 2026 competition asks for up to 25 ranked candidate structures for each unknown natural-product-like molecule, given its tandem mass spectra, and scores them by mean reciprocal rank (MRR@25). We built a shared pipeline in which every model is a scorer over precursor-mass candidates, and eight members compared more than twenty models from three families: spectral library search (greedy cosine, entropy similarity, analog search, a LightGBM re-ranker, pretrained DreaMS embeddings), learned structure prediction (fingerprint MLPs, peak-set transformers, contrastive retrieval, a fingerprint network with a LambdaRank re-ranker over database candidates) and structure generation (analog enumeration, a spectrum-to-SELFIES transformer). The library baseline scored 0.879 on our 250-molecule validation set but only 0.135 on the public leaderboard. The reason is that the validation set contains only molecules with reference spectra, while most test molecules have none, and a pipeline whose candidates come only from the training set scores zero on them. Improvements to library matching that were worth +0.05 locally moved the leaderboard by at most 0.009. The change that mattered was ranking candidates from a structure database: adding COCONUT (471,132 structures) and a spectra-free ranker raised team \_b from 0.135 to 0.291 (+0.156), and the same step raised a simple analog search from 0.144 to 0.235. The best score from models we built ourselves is 0.291 for team \_b and 0.153 for team \_a. As a third model, team \_a ran a public community pipeline and added a re-ranking stage built from our analog search; it scored 0.512, the same as the pipeline unchanged, so our stage ran correctly but did not add to a pipeline that was already saturated. We also report a two-class leaderboard proxy fitted to our own public scores. It predicted two later submissions within 0.01 and missed two by about 0.05; the larger miss was a database-popularity prior that looked strong on our validation molecules and did not carry over to the hidden test.
+:::
 
+::: {custom-style="Index Terms"}
 ***Index Terms---**tandem mass spectrometry, molecular structure identification, spectral library search, molecular fingerprints, learning to rank, natural products.*
+:::
 
 # [I. Introduction]{.smallcaps}
 
@@ -45,17 +54,21 @@ Our objective was to build a reproducible pipeline, establish a library-search b
 
 # [III. Competition Understanding and Problem Formulation (G.1)]{.smallcaps}
 
-**Task.** Predict the 2D structure of each unknown molecule. The unit of prediction is the molecule (molecule_id), not the spectrum: a molecule has 1 to 16 spectra taken with different adducts or collision energies, and the evidence has to be combined.
+**Task.** Predict the 2D structure of each unknown molecule. The unit of prediction is the molecule (`molecule_id`), not the spectrum: a molecule has 1 to 16 spectra taken with different adducts or collision energies, and the evidence has to be combined.
 
-![Fig. 1. One validation molecule: its spectrum and the three best candidates by library cosine.](./figures/image1.png "Fig. 1. One validation molecule: its spectrum and the three best candidates by library cosine."){width="6.302083333333333in" height="3.0208333333333335in"}
+::: {custom-style="Figure"}
+![](./figures/image1.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 1.** The task on one validation molecule. The three best candidates by library cosine are isomers of the same formula; the correct one is ranked second, which scores 1/2.
+:::
 
-**Input.** test.parquet holds about 1,500 spectra for about 400 molecules, all from a Bruker timsTOF. Each row has the peak arrays (ms2_mzs, ms2_normalized_intensities, base peak = 1.0), base_peak_intensity, adduct (one of ten), ionization_mode, precursor_mz and collision_energy_ev. The file that can be downloaded is a placeholder built from training rows; Kaggle swaps in the hidden test when a notebook is re-run for scoring.
+**Input.** `test.parquet` holds about 1,500 spectra for about 400 molecules, all from a Bruker timsTOF. Each row has the peak arrays (`ms2_mzs`, `ms2_normalized_intensities`, base peak = 1.0), `base_peak_intensity`, adduct (one of ten), `ionization_mode`, `precursor_mz` and `collision_energy_ev`. The file that can be downloaded is a placeholder built from training rows; Kaggle swaps in the hidden test when a notebook is re-run for scoring.
 
-**Training data.** train.parquet has 2,539,608 labelled spectra of 275,810 unique structures from 11 libraries, with normalized_smiles, inchikey14, molecular_formula, ingest_lib and precursor_error_ppm in addition to the test columns.
+**Training data.** `train.parquet` has 2,539,608 labelled spectra of 275,810 unique structures from 11 libraries, with `normalized_smiles`, inchikey14, `molecular_formula`, `ingest_lib` and `precursor_error_ppm` in addition to the test columns.
 
-**Output.** submission.csv with one row per molecule_id and up to 25 SMILES joined by ;, best guess first. A file is rejected if a column or an ID is missing, an ID is duplicated, a value is null, or a row has more than 25 guesses.
+**Output.** `submission.csv` with one row per `molecule_id` and up to 25 SMILES joined by ;, best guess first. A file is rejected if a column or an ID is missing, an ID is duplicated, a value is null, or a row has more than 25 guesses.
 
 **Metric.** MRR@25: the mean over molecules of 1/rank of the first correct guess, 0 if it is not in the top 25. A guess is correct if the first block of its InChIKey matches the answer after RDKit tautomer canonicalisation (RDKit 2026.03.3). Stereochemistry and tautomer form do not count, so two guesses that differ only in those waste a slot.
 
@@ -71,49 +84,67 @@ Our objective was to build a reproducible pipeline, establish a library-search b
 | Team size | 5 on Kaggle | Our group of 8 competes as two Kaggle teams, graded together |
 | Deadlines | Entry and merge Dec 7; final submission Dec 14 (23:59 UTC) | The report is due Dec 1, so results stop at Nov 30 |
 
-**Formulation.** We treat the task as candidate ranking. For each molecule: (1) estimate the neutral mass from the precursor m/z and adduct; (2) retrieve candidate structures within a mass window; (3) score each candidate against the molecule\'s spectra; (4) return the top 25 after removing duplicates. Every model in the project implements step 3 through one interface, Scorer.score(spectra, candidates), and may add candidates of its own through extra_candidates(spectra). This is what made the models comparable: the candidate lists, the validation molecules and the metric code are the same for all of them.
+**Formulation.** We treat the task as candidate ranking. For each molecule: (1) estimate the neutral mass from the precursor m/z and adduct; (2) retrieve candidate structures within a mass window; (3) score each candidate against the molecule\'s spectra; (4) return the top 25 after removing duplicates. Every model in the project implements step 3 through one interface, `Scorer.score(spectra, candidates)`, and may add candidates of its own through `extra_candidates(spectra)`. This is what made the models comparable: the candidate lists, the validation molecules and the metric code are the same for all of them.
 
-![Fig. 2. The shared pipeline. Each member replaced only the scorer.](./figures/image2.png "Fig. 2. The shared pipeline. Each member replaced only the scorer."){width="6.302083333333333in" height="3.1041666666666665in"}
+::: {custom-style="Figure"}
+![](./figures/image2.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 2.** The shared pipeline. Each member replaced only the scorer; a model may also add candidates of its own.
+:::
 
-**Resources.** Kaggle notebooks (free GPU quota of about 30 h per week per user), Google Colab (Tesla T4), and laptops. The shared code lives in src/; scripts/package_src_for_kaggle.sh uploads it as the Kaggle dataset casmi-team-src.
+**Resources.** Kaggle notebooks (free GPU quota of about 30 h per week per user), Google Colab (Tesla T4), and laptops. The shared code lives in `src/`; `scripts/package_src_for_kaggle.sh` uploads it as the Kaggle dataset casmi-team-src.
 
 # [IV. Data Exploration and Processing (G.2)]{.smallcaps}
 
-The exploration is in notebooks/eda/01_data_exploration.ipynb (figures results/figures/eda_01 to eda_09). Table I lists each finding next to the design decision it led to.
+The exploration is in `notebooks/eda/01_data_exploration.ipynb` (figures `results/figures/eda_01` to `eda_09`). Table I lists each finding next to the design decision it led to.
 
+::: {custom-style="Table Title"}
 **TABLE I. EDA findings and the decisions they informed**
+:::
 
 | **Finding** | **Evidence** | **Decision** |
 |-------------------------|-----------------------|------------------------|
-| One library, enveda-180, is 45% of the spectra (1,153,785) but is drug-like synthetic chemistry. The only data from the test\'s instrument and chemistry is enveda-np-examples: 1,184 spectra, 250 molecules. | Fig. 3 | Hold out enveda-np-examples as the validation set. Cap spectra per structure (3) when training so enveda-180 does not dominate. |
+| One library, `enveda-180`, is 45% of the spectra (1,153,785) but is drug-like synthetic chemistry. The only data from the test\'s instrument and chemistry is `enveda-np-examples`: 1,184 spectra, 250 molecules. | Fig. 3 | Hold out `enveda-np-examples` as the validation set. Cap spectra per structure (3) when training so `enveda-180` does not dominate. |
 | All 250 validation structures also occur in another library. | Overlap cell | The validation set measures Class 1 only. Local scores will overestimate the leaderboard. This turned out to be the most important sentence in the notebook (Section VII). |
 | 10.2% of structures occur in more than one library. | Overlap cell | Every split is by structure (inchikey14), never by spectrum. |
-| 14.3% of training spectra have an adduct outside the ten test adducts. Positive mode dominates. | eda_02_adducts.png | Keep both modes in the reference, compare same-mode spectra only, drop non-test adducts for learned models. |
+| 14.3% of training spectra have an adduct outside the ten test adducts. Positive mode dominates. | `eda_02_adducts.png` | Keep both modes in the reference, compare same-mode spectra only, drop non-test adducts for learned models. |
 | Mass alone leaves a median of 15 candidate structures within ±15 ppm (mean 36.5, max 359); 38% of validation molecules have more than 25. The median molecule has 6 same-formula isomers. | Fig. 4 | Mass retrieval cannot be the answer; candidates must be re-ranked by spectral evidence. Isomers are the hard cases. |
 | 94.6% of training spectra are within 15 ppm of their formula mass; the timsTOF libraries are 100% within 15 ppm. Several public libraries have long tails (gnps 95th percentile 1,747 ppm). | Fig. 5 | A ±15 ppm candidate window is safe for test spectra. Drop training spectra with error above 20 ppm before fitting learned models. |
-| timsTOF spectra are peak-rich (median 142 peaks in enveda-np-examples against 42 in train overall), and most peaks are noise: in the public sample file 92.6% of peaks are below 1% of the base peak. | eda_06_num_peaks.png, eda_07_intensity.png | Clean every spectrum: 1% intensity floor, drop peaks above precursor + 2 Da, keep the 64 most intense, square-root intensities, L2-normalise. |
-| 13.3% of training spectra have no usable collision energy. | eda_08_collision_energy.png | Collision energy is an optional input, zero-encoded when missing. |
-| Molecules have several spectra (median 3 in the public sample file). | eda_09_spectra_per_molecule.png | Aggregate per molecule: for each candidate, average the best match over the molecule\'s spectra. |
+| timsTOF spectra are peak-rich (median 142 peaks in `enveda-np-examples` against 42 in train overall), and most peaks are noise: in the public sample file 92.6% of peaks are below 1% of the base peak. | `eda_06_num_peaks.png`, `eda_07_intensity.png` | Clean every spectrum: 1% intensity floor, drop peaks above precursor + 2 Da, keep the 64 most intense, square-root intensities, L2-normalise. |
+| 13.3% of training spectra have no usable collision energy. | `eda_08_collision_energy.png` | Collision energy is an optional input, zero-encoded when missing. |
+| Molecules have several spectra (median 3 in the public sample file). | `eda_09_spectra_per_molecule.png` | Aggregate per molecule: for each candidate, average the best match over the molecule\'s spectra. |
 
-![Fig. 3. Spectra and unique structures per training library, on log axes.](./figures/image3.png "Fig. 3. Spectra and unique structures per training library, on log axes."){width="6.302083333333333in" height="2.2916666666666665in"}
+::: {custom-style="Figure"}
+![](./figures/image3.png){width="6.30in"}
+:::
 
-**Fig. 3.** Spectra and unique structures per training library, on log axes. enveda-np-examples, the validation set, is highlighted.
+::: {custom-style="Figure Caption"}
+**Fig. 3.** Spectra and unique structures per training library, on log axes. `enveda-np-examples`, the validation set, is highlighted.
+:::
 
-![Fig. 4. Number of training structures within ±15 ppm of each validation molecule\'s mass.](./figures/image4.png "Fig. 4. Number of training structures within ±15 ppm of each validation molecule's mass."){width="6.302083333333333in" height="2.7708333333333335in"}
+::: {custom-style="Figure"}
+![](./figures/image4.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 4.** Number of training structures within ±15 ppm of each validation molecule\'s mass. The dashed line marks the 25 guesses allowed.
+:::
 
-![Fig. 5. Absolute precursor mass error by library, for errors under 100 ppm.](./figures/image5.png "Fig. 5. Absolute precursor mass error by library, for errors under 100 ppm."){width="6.302083333333333in" height="2.75in"}
+::: {custom-style="Figure"}
+![](./figures/image5.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 5.** Absolute precursor mass error by library, for errors under 100 ppm. The dashed line is the 15 ppm candidate window.
+:::
 
-The \"public sample file\" in two rows is the downloadable test.parquet. It is a copy of 1,213 enveda-180 training rows (every row matches a training row on precursor m/z, adduct and peak count), so it shows what the instrument produces but says nothing about the hidden test\'s chemistry or class mix.
+The \"public sample file\" in two rows is the downloadable `test.parquet`. It is a copy of 1,213 `enveda-180` training rows (every row matches a training row on precursor m/z, adduct and peak count), so it shows what the instrument produces but says nothing about the hidden test\'s chemistry or class mix.
 
-**Reference library.** src/data/build_reference.py cleans every training spectrum, keeps those with at least 3 peaks, and writes one table of spectra and one of structures sorted by formula mass: 2,370,323 spectra and 274,506 structures. A rebuild takes under a minute on a laptop and about 10 minutes on a Kaggle CPU.
+**Reference library.** `src/data/build_reference.py` cleans every training spectrum, keeps those with at least 3 peaks, and writes one table of spectra and one of structures sorted by formula mass: 2,370,323 spectra and 274,506 structures. A rebuild takes under a minute on a laptop and about 10 minutes on a Kaggle CPU.
 
-**Validation protocol.** src/evaluation/validate.py uses the 250 enveda-np-examples molecules as queries and every other library as the reference. evaluate(model) returns MRR@25 and top-1/10/25 accuracy. evaluate(model, hide_true=True) removes the true structure from the library candidates, so only a model that proposes its own candidates can score; the library baseline scores exactly 0 there. The training loader load_training() removes every spectrum of every validation structure, including its copies in other libraries.
+**Validation protocol.** `src/evaluation/validate.py` uses the 250 `enveda-np-examples` molecules as queries and every other library as the reference. `evaluate(model)` returns MRR@25 and top-1/10/25 accuracy. `evaluate(model, hide_true=True)` removes the true structure from the library candidates, so only a model that proposes its own candidates can score; the library baseline scores exactly 0 there. The training loader `load_training()` removes every spectrum of every validation structure, including its copies in other libraries.
 
 # [V. Baseline (G.1, G.2)]{.smallcaps}
 
@@ -121,11 +152,11 @@ The \"public sample file\" in two rows is the downloadable test.parquet. It is a
 
 **E002, library cosine.** Each candidate is scored by the mean, over the molecule\'s spectra, of the best greedy cosine (0.01 Da tolerance) against the candidate\'s same-mode reference spectra. MRR@25 **0.8789**, top-1 82%, top-25 99%.
 
-**Kaggle.** The E002 notebook (kaggle/library_search_baseline/, self-contained, CPU, internet off, about 10 minutes) scored **0.135** on the public leaderboard for both teams: team \_a on 2026-11-15 (ref 58402677), team \_b on 2026-11-27 (ref 59040129).
+**Kaggle.** The E002 notebook (`kaggle/library_search_baseline/`, self-contained, CPU, internet off, about 10 minutes) scored **0.135** on the public leaderboard for both teams: team \_a on 2026-11-15 (ref 58402677), team \_b on 2026-11-27 (ref 59040129).
 
 **A note on the baseline number.** The baseline is quoted as 0.877, 0.8789 and 0.8914 in different places. We traced all three to the same code and data:
 
-- 0.8789 and 0.877 are two ranking paths. The standalone script adds a small frequency prior to the score; the shared evaluate() uses it only to break ties.
+- 0.8789 and 0.877 are two ranking paths. The standalone script adds a small frequency prior to the score; the shared `evaluate()` uses it only to break ties.
 
 - 0.8914 is the same code on Colab. The baseline compares only the first 50 reference spectra of each candidate, and which 50 depends on an unstable sort, so the result changes with the pandas/NumPy build. A stable sort gives 0.901 on the same data.
 
@@ -135,11 +166,13 @@ Each member\'s results below are compared with the baseline measured in the same
 
 # [VI. Models and Experiments (G.3)]{.smallcaps}
 
-Table II lists every model with a result in the repository, in the order of Sections VI-A to VI-J. \"Local\" is MRR@25 on the 250 validation molecules with library candidates. The hide_true column is only meaningful for models that add candidates.
+Table II lists every model with a result in the repository, in the order of Sections VI-A to VI-J. \"Local\" is MRR@25 on the 250 validation molecules with library candidates. The `hide_true` column is only meaningful for models that add candidates.
 
+::: {custom-style="Table Title"}
 **TABLE II. Models, local validation and public leaderboard**
+:::
 
-| **ID** | **Member (team)** | **Model** | **Local MRR@25** | **hide_true** | **Public LB** |
+| **ID** | **Member (team)** | **Model** | **Local MRR@25** | **`hide_true`** | **Public LB** |
 |-------|-----------|------------------------|---------|-----------|------------|
 | E001 | Anees (\_a) | Mass match + library frequency | 0.8235 | 0 | --- |
 | E002 | Anees (\_a) | Library search, greedy cosine (baseline) | 0.8789 | 0 | **0.135** |
@@ -167,7 +200,7 @@ Table II lists every model with a result in the repository, in the order of Sect
 
 ## A. Tuned library search (Anees, E003--E006)
 
-A one-factor-at-a-time sweep of the baseline\'s settings on the validation set (experiments/sweeps/library_search_sweep.csv on origin/anees/library-search-tuning).
+A one-factor-at-a-time sweep of the baseline\'s settings on the validation set (`experiments/sweeps/library_search_sweep.csv` on `origin/anees/library-search-tuning`).
 
 | **Change from E002** | **MRR@25** | **Δ** |
 |-----------------------------------------------|-------------|-------------|
@@ -183,9 +216,13 @@ A one-factor-at-a-time sweep of the baseline\'s settings on the validation set (
 
 The largest gain by far comes from removing the cap of 50 reference spectra. Srinidhi reached the same change independently from an error study: 91% of the baseline\'s 46 misses were isomers of the true structure, and the true structure often scored low despite having more than 100 reference spectra, because the cap was applied before the ionisation-mode filter. E006 became the shared default on Nov 29 and was submitted the same day: public 0.135, identical to E002. A tuning effort worth +0.050 on the validation set moved the leaderboard by nothing, which is the clearest single piece of evidence for Section VII-A.
 
-![Fig. 6. Library-search sweep: validation MRR@25 of each setting against the E002 baseline (0.](./figures/image6.png "Fig. 6. Library-search sweep: validation MRR@25 of each setting against the E002 baseline (0."){width="5.78125in" height="4.5in"}
+::: {custom-style="Figure"}
+![](./figures/image6.png){width="5.78in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 6.** Library-search sweep: validation MRR@25 of each setting against the E002 baseline (0.879).
+:::
 
 ## B. Spectral entropy similarity and a learned re-ranker (Srinidhi, E500--E511, E502)
 
@@ -195,19 +232,27 @@ The largest gain by far comes from removing the cap of 50 reference spectra. Sri
 
 **E502.** A LightGBM LambdaRank model (300 trees, learning rate 0.05) on 15 features per candidate: cosine, entropy score, matched peaks, reference-spectra count, list size, rank by cosine, element counts, ring-plus-double-bond count and number of same-formula candidates. Trained leave-one-library-out on msdial, massbank and mona (7,134 molecules, 260,519 candidate rows, 2.7% positives). MRR@25 **0.9107**, below the entropy score that is one of its own inputs (0.9294). The feature importance explains it: 85% of the gain sits on \"rank by cosine\", which was computed from the weaker 50-spectra cosine, so the model mostly reproduced the weaker ranking. Formula features carried under 3% because isomers share a formula. A tree model scores each row on its own, so list-relative features (rank, gap to the best) matter more than absolute scores; the fix (rank and gap features for the entropy score) was planned but not done. On Kaggle, E501 scored 0.134 and E502 0.133, against 0.135 for the baseline: the same order as local validation, compressed into the leaderboard's noise.
 
-![Fig. 7. Share of the LightGBM re-ranker\'s gain by feature.](./figures/image7.png "Fig. 7. Share of the LightGBM re-ranker's gain by feature."){width="6.302083333333333in" height="3.9375in"}
+::: {custom-style="Figure"}
+![](./figures/image7.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 7.** Share of the LightGBM re-ranker\'s gain by feature. Rank by cosine carries 85%.
+:::
 
 ## C. Analog enumeration and a spectrum-to-SELFIES transformer (Yash, E701--E711, E702)
 
-**E701/E711, analog + modification enumeration.** No training. For each of seven mass-shifting edits (±O, ±CH2, ±H2, ±hexose) it finds library molecules exactly one edit away in mass, keeps the three with the best spectral cosine, applies the edit at every possible site with RDKit reaction templates, and adds the products that land within 15 ppm of the query mass as new candidates. The true structure is generated for 50.8% of validation molecules under hide_true, giving MRR@25 **0.2381** where the library baseline scores 0. The cost is on normal molecules: products push correct library hits down (0.8789 → 0.8506). A flat down-weight (E710) only trades one for the other. A confidence gate (E711: down-weight products when the best library cosine is at least τ) is the better trade: at τ 0.7, 0.8611 normal and 0.2068 hidden. Public score **0.130**, 0.005 below the baseline.
+**E701/E711, analog + modification enumeration.** No training. For each of seven mass-shifting edits (±O, ±CH2, ±H2, ±hexose) it finds library molecules exactly one edit away in mass, keeps the three with the best spectral cosine, applies the edit at every possible site with RDKit reaction templates, and adds the products that land within 15 ppm of the query mass as new candidates. The true structure is generated for 50.8% of validation molecules under `hide_true`, giving MRR@25 **0.2381** where the library baseline scores 0. The cost is on normal molecules: products push correct library hits down (0.8789 → 0.8506). A flat down-weight (E710) only trades one for the other. A confidence gate (E711: down-weight products when the best library cosine is at least τ) is the better trade: at τ 0.7, 0.8611 normal and 0.2068 hidden. Public score **0.130**, 0.005 below the baseline.
 
-**E702, spectrum → SELFIES transformer.** A 4-layer encoder over peak tokens (Fourier features of m/z and neutral loss, plus a metadata token) and a 4-layer decoder that writes SELFIES; d = 256, 8 heads, 7.5 M parameters. Trained for 15 epochs on a Kaggle T4 (99 minutes) on 479,523 spectra of 264,133 structures, AdamW at 5e-4 with warm-up and cosine decay. At inference, beam search with 25 beams per spectrum; generated molecules within 15 ppm of the query mass are added as candidates. Under hide_true it recovers the true structure for 5.6% of molecules (MRR@25 0.0341). Every decoded string is a valid molecule, but only 6.9% of them have the right mass: nothing constrains the decoder to the precursor mass, and the validation loss was still falling at epoch 15. Public score **0.153**, team \_a\'s best. The local result does not explain why it beats the baseline by 0.018; that difference is inside the public leaderboard\'s noise (Section VII-A).
+**E702, spectrum → SELFIES transformer.** A 4-layer encoder over peak tokens (Fourier features of m/z and neutral loss, plus a metadata token) and a 4-layer decoder that writes SELFIES; d = 256, 8 heads, 7.5 M parameters. Trained for 15 epochs on a Kaggle T4 (99 minutes) on 479,523 spectra of 264,133 structures, AdamW at 5e-4 with warm-up and cosine decay. At inference, beam search with 25 beams per spectrum; generated molecules within 15 ppm of the query mass are added as candidates. Under `hide_true` it recovers the true structure for 5.6% of molecules (MRR@25 0.0341). Every decoded string is a valid molecule, but only 6.9% of them have the right mass: nothing constrains the decoder to the precursor mass, and the validation loss was still falling at epoch 15. Public score **0.153**, team \_a\'s best. The local result does not explain why it beats the baseline by 0.018; that difference is inside the public leaderboard\'s noise (Section VII-A).
 
-![Fig. 8. Analog enumeration and the SELFIES transformer.](./figures/image8.png "Fig. 8. Analog enumeration and the SELFIES transformer."){width="6.302083333333333in" height="1.84375in"}
+::: {custom-style="Figure"}
+![](./figures/image8.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 8.** Analog enumeration and the SELFIES transformer. A: MRR@25 on normal validation (light) and with the true structure hidden (dark). B: transformer training curves. C: share of validation molecules for which the transformer produced any beam of the right mass, the right formula, and the true structure.
+:::
 
 ## D. Spectrum-to-fingerprint MLPs (Cyril, E101--E105, E107)
 
@@ -242,9 +287,13 @@ E103\'s gain disappears under cross-validation (−0.0002, 95% interval \[−0.0
 
 **E107.** E103\'s formula on the tuned cosine with COCONUT candidates added, α cross-validated for a 0.36/0.64 Class 1/Class 2 mix (α 0.91). Public **0.178**, +0.041 over E103.
 
-![Fig. 9. Class 1 against Class 2 MRR@25 for every blend weight and gate threshold (in-sample).](./figures/image9.png "Fig. 9. Class 1 against Class 2 MRR@25 for every blend weight and gate threshold (in-sample)."){width="6.229166666666667in" height="4.5in"}
+::: {custom-style="Figure"}
+![](./figures/image9.png){width="6.23in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 9.** Class 1 against Class 2 MRR@25 for every blend weight and gate threshold (in-sample). The candidate gate reaches points that no blend does.
+:::
 
 ## E. Analog search with COCONUT candidates (Vrishin, E601, E602)
 
@@ -252,15 +301,19 @@ E103\'s gain disappears under cross-validation (−0.0002, 95% interval \[−0.0
 
 **E602.** Adds every COCONUT structure (479,694 after deduplication) within ±15 ppm as a candidate and ranks library and database candidates together with the same score. Normal validation 0.9114 (the extra candidates cost 0.022); public **0.235**, +0.091 over E601 from the candidate source alone.
 
-The first hide_true figure reported for E602 was 0.891. That figure was not a Class 2 estimate: hide_true removes the true structure from the candidate list, but the analog index still contained that molecule\'s own spectra from other libraries, which were then retrieved as "analogs" with Tanimoto 1.0 to the structure COCONUT re-supplies. Vrishin corrected the evaluation to drop every reference spectrum of the query\'s structure before retrieval, with an assertion that the true structure is never selected as an analog. The corrected score is **0.508** (top-1 0.380, top-10 0.764, top-25 0.864). Cyril\'s independent re-run for the leaderboard proxy, which also hides library tautomers of the truth and uses test-matched weights, gives 0.479.
+The first `hide_true` figure reported for E602 was 0.891. That figure was not a Class 2 estimate: `hide_true` removes the true structure from the candidate list, but the analog index still contained that molecule\'s own spectra from other libraries, which were then retrieved as "analogs" with Tanimoto 1.0 to the structure COCONUT re-supplies. Vrishin corrected the evaluation to drop every reference spectrum of the query\'s structure before retrieval, with an assertion that the true structure is never selected as an analog. The corrected score is **0.508** (top-1 0.380, top-10 0.764, top-25 0.864). Cyril\'s independent re-run for the leaderboard proxy, which also hides library tautomers of the truth and uses test-matched weights, gives 0.479.
 
 ## F. Fingerprint network with analogue search and a LambdaRank re-ranker over database candidates (Cyril, E106)
 
 E106 is the team\'s best submission. It has three parts: a wider candidate list, a fingerprint network that scores each candidate from the spectrum (Track A), and a learned re-ranker that produces the final order (Track B).
 
-![Fig. 10. The E106 scorer: Track A evidence terms and the Track B re-ranker.](./figures/image10.png "Fig. 10. The E106 scorer: Track A evidence terms and the Track B re-ranker."){width="6.302083333333333in" height="3.9375in"}
+::: {custom-style="Figure"}
+![](./figures/image10.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 10.** The E106 scorer. Track A turns the spectra into one evidence score per candidate; Track B ranks the list from that score, the library cosine and features of the list itself.
+:::
 
 **Candidates.** Library structures within ±15 ppm of the neutral mass, plus every COCONUT structure in the same window. The COCONUT table was built from the November 2026 lite CSV (CC0): 738,793 rows reduced to 471,132 structures after removing stereochemistry, stripping salts and keeping one row per InChIKey14. It contains 99.6% of our validation structures. Database candidates enter the list with no spectra and cosine 0.
 
@@ -292,7 +345,9 @@ E106 is the team\'s best submission. It has three parts: a wider candidate list,
 
 **How the two tracks were developed.** Both were tuned by an automated experiment loop modelled on Karpathy\'s \"autoresearch\" \[28\]. A coding agent (Claude Code, headless) proposes one change to one experiment file. A fixed harness, which the agent cannot edit, trains the change for a 300-second budget, scores it on the development sets, and keeps it as a git commit only if it beats the current best by more than the measured seed noise (at least +0.002, two seeds for Track A). Otherwise the change is reverted. The agent never sees the development labels or the holdout. Between Nov 26 and Nov 28 the loop ran 243 agent steps and kept 34 (19 of 128 in Track A, 15 of 115 in Track B). The harness also checks on every run that scoring stays under 2 s of CPU per molecule and the packaged model under 500 MB, so that anything kept can run inside a Kaggle notebook.
 
+::: {custom-style="Table Title"}
 **TABLE III. Main kept changes in the loop** (each Δ is against the best at the time; the development metric changed twice, so only the deltas are comparable)
+:::
 
 | **Track** | **Change** | **Δ on the development metric** |
 |----------|-----------------------------------------|----------------------|
@@ -322,6 +377,13 @@ E106 is the team\'s best submission. It has three parts: a wider candidate list,
 
 Both encoders sit between the fingerprint MLPs and library search on Class 1. Like E101 and E102 they rank only training-library candidates, so they score about the same as the baseline on Kaggle.
 
+| **Model** | **MRR@25** | **Top-1** | **Top-10** | **Contrastive val. loss** | **Public LB** |
+|-----------------------------|---------|---------|---------|---------------|---------|
+| Library cosine (same run) | 0.8914 | 0.836 | 0.976 | --- | 0.135 |
+| E301, InfoNCE | 0.6483 | 0.476 | 0.960 | 1.688 | 0.130 |
+| E302, + same-formula hard negatives | 0.6109 | 0.432 | 0.936 | 1.599 | 0.125 |
+| E303, blend (selected α = 0) | 0.8914 | 0.836 | 0.976 | --- | not submitted |
+
 ## H. Peak-set transformer → fingerprint (Nikhil, E201, E202)
 
 **E201.** A spectrum is treated as a set of up to 63 peaks plus a precursor token, with no binning. Each peak\'s exact m/z is encoded with 64 log-spaced Fourier wavelengths (0.01 to 1,000 Da) and projected to 256 dimensions, and a learned intensity projection is added. Four transformer encoder layers \[29\] (8 heads, feed-forward width 1,024, dropout 0.1, GELU) process the masked peak sequence, and the precursor token feeds a 2,048-bit Morgan fingerprint head trained with BCE. Candidates are ranked as in E101. MRR@25 0.3014, top-1 0.144, top-25 0.832. Public 0.063.
@@ -331,6 +393,12 @@ Both encoders sit between the fingerprint MLPs and library search on Class 1. Li
 Both were trained on a reduced budget: 69,780 spectra (at most three per structure) for five epochs on a Kaggle GPU, AdamW at 3e-4, batch 128. That is about a tenth of the data the MLPs in VI-D saw, so the comparison with E101 and E102 says more about the budget than the architecture. Neutral losses and metadata helped by 0.014 locally and 0.010 on Kaggle, the same direction as E101 to E102.
 
 **A preprocessing mismatch.** Nikhil found that the shared training loader kept the 64 most intense peaks per spectrum while validation and submission kept 32, a leftover from the tuning in VI-A. Cleaning the queries with 64 peaks at inference, with the same checkpoints, raised E201 from 0.2957 to 0.3014 and E202 from 0.3112 to 0.3152. Both submissions use the corrected setting.
+
+| **Model** | **MRR@25, 32-peak queries** | **MRR@25, 64-peak queries (as trained)** | **Top-1** | **Top-25** | **Public LB** |
+|--------------------------|--------------|--------------|--------|--------|--------|
+| E201, peak-set transformer | 0.2957 | 0.3014 | 0.144 | 0.832 | 0.063 |
+| E202, + neutral losses and metadata | 0.3112 | 0.3152 | 0.164 | 0.804 | 0.073 |
+| E101, MLP (for comparison, ten times the data) | --- | 0.4188 | 0.260 | 0.884 | 0.089 |
 
 ## I. Pretrained DreaMS embeddings (Praveen, E401--E403)
 
@@ -342,6 +410,13 @@ Both were trained on a reduced budget: 69,780 spectra (at most three per structu
 
 DreaMS has the best top-10 accuracy among the Class 1 scorers (0.988), so the right structure is nearly always close to the top, but it separates the first candidate from its isomers less well than direct peak matching. The models were evaluated locally. [TODO: Kaggle scores for E401 and E402 once Praveen's offline DreaMS notebooks are scored; the one submission made from this work was a copy of the library-cosine baseline (0.135), not a DreaMS model.]
 
+| **Model** | **Training** | **MRR@25** | **Top-1** | **Top-10** | **Top-25** |
+|---------------------------|------------------|---------|---------|---------|---------|
+| Library cosine (same run) | none | 0.8970 | --- | --- | --- |
+| E401, DreaMS similarity | none (pretrained) | 0.8635 | 0.788 | 0.988 | 0.996 |
+| E402, DreaMS → fingerprint head | 20,000 spectra | 0.4981 | 0.332 | 0.844 | 0.916 |
+| E403, 70% DreaMS + 30% cosine | weight sweep | 0.8848 | 0.824 | 0.988 | 0.996 |
+
 ## J. A public community pipeline with a team re-ranking stage (Anees, E007--E009)
 
 By Nov 29 the other class teams in this competition had reached about 0.51 by running public community notebooks. The instructor confirmed that building on a public pipeline is acceptable provided the team adds something of its own. Team \_a\'s third model does that, and we keep it apart from the models above because most of it is not our work.
@@ -352,7 +427,7 @@ By Nov 29 the other class teams in this competition had reached about 0.51 by ru
 
 score = 1/(k + pipeline rank) + w/(k + our rank), with k = 5 and w = 0.5,
 
-on ranks 3 to 25 only. Ranks 1 and 2 are locked, following what E103 and E711 taught us about disturbing confident leaders. The stage fails closed: on any error, or if the session is short of time, the pipeline\'s file is left untouched. The code is kaggle/team_layer/team_layer.py.
+on ranks 3 to 25 only. Ranks 1 and 2 are locked, following what E103 and E711 taught us about disturbing confident leaders. The stage fails closed: on any error, or if the session is short of time, the pipeline\'s file is left untouched. The code is `kaggle/team_layer/team_layer.py`.
 
 **Local check.** With our tuned library search standing in for the pipeline\'s lists, the stage leaves Class 1 unchanged (0.929) and raises the Class 2 split from 0.129 to 0.147.
 
@@ -361,6 +436,15 @@ on ranks 3 to 25 only. Ranks 1 and 2 are locked, following what E103 and E711 ta
 **Variants (E008, E009).** Two variants let the stage reach the ranks that carry the score. E008 unlocks rank 2 (re-ranking ranks 2 to 25). E009 unlocks rank 1 with w = 0.3, which changes the leader only when our score ranks the runner-up first and the current leader eighth or worse; on the local Class 1 check this was the only setting that raised top-1 accuracy (0.892 to 0.896). [TODO: public scores of E008 (ref 59193608) and E009 (ref 59193759).]
 
 What this model shows is limited and we state it plainly: the 0.512 belongs to the community pipeline, and our contribution on top of it is a stage that runs correctly, is safe, and has no measurable effect in its first form.
+
+| **Run** | **Ranks our stage may move** | **w** | **Local Class 1** | **Local Class 2 split** | **Public LB** |
+|--------------------------------|---------------|------|-----------|-----------|-----------|
+| Community pipeline, unchanged | none | --- | --- | --- | 0.512 |
+| E007 | 3--25 | 0.5 | 0.929 (no change) | 0.129 → 0.147 | 0.512 |
+| E008 | 2--25 | 0.5 | 0.929 (no change) | 0.129 → 0.157 | [TODO] |
+| E009 | 1--25, leader changes only on strong disagreement | 0.3 | 0.929 → 0.931 | 0.129 → 0.143 | [TODO] |
+
+The local columns use our tuned library search as a stand-in for the pipeline\'s lists, so they show the direction of the effect and not its size.
 
 # [VII. Evaluation Method]{.smallcaps}
 
@@ -382,17 +466,19 @@ Together these mean that a +0.05 gain in Class 1 matching, the size of the whole
 |----------------|-----------------------------|----------------------------|
 | Normal (evaluate) | Nothing | Class 1: library matching |
 | Class 2 split (E104) | The true structure\'s reference spectra; the structure stays a candidate | Spectra-free ranking, best case (the truth is the only candidate without spectra) |
-| hide_true + database | The true structure\'s library entry; it returns only through a structure database, among database decoys | Class 2 as it happens on Kaggle |
+| `hide_true` + database | The true structure\'s library entry; it returns only through a structure database, among database decoys | Class 2 as it happens on Kaggle |
 
 ## C. Leaderboard proxy
 
-To choose what to submit with five submissions a day, Cyril built a proxy (its outputs are in members/mrcyrilgoud/final_results/E107/lb_proxy and E112/lb_proxy) that scores any pipeline on the 250 validation molecules twice, as Class 1 and as Class 2 (hide_true with database candidates, library tautomers of the truth also hidden), using Kaggle\'s tautomer matching rule and per-molecule weights that match the test set\'s adduct and mass distribution. The public score is then modelled as
+To choose what to submit with five submissions a day, Cyril built a proxy (its outputs are in `members/mrcyrilgoud/final_results/E107/lb_proxy` and E112/`lb_proxy`) that scores any pipeline on the 250 validation molecules twice, as Class 1 and as Class 2 (`hide_true` with database candidates, library tautomers of the truth also hidden), using Kaggle\'s tautomer matching rule and per-molecule weights that match the test set\'s adduct and mass distribution. The public score is then modelled as
 
 *public ≈ w1 × Class 1 + w2 × Class 2*
 
 with the two weights fitted by least squares to the known public scores. The seven-point fit gives w1 = 0.157, w2 = 0.256.
 
+::: {custom-style="Table Title"}
 **TABLE IV. Proxy calibration and later predictions**
+:::
 
 | **Pipeline** | **Class 1** | **Class 2** | **Predicted** | **Public** | **Error** |
 |---------------------|----------|----------|-------------|----------|----------|
@@ -408,15 +494,21 @@ with the two weights fitted by least squares to the known public scores. The sev
 
 The first seven rows are the fit. E601 and E602 were first predicted from a five-point fit (0.150 and 0.284) before they joined it. The fit\'s reading of the test set is that roughly 16% of the public score is available from library matching and a further 26% from ranking COCONUT structures; the remaining share is out of reach for any ranker restricted to training plus COCONUT structures, which caps such a pipeline near 0.41. This is a reading of two fitted coefficients, not a measured class mix.
 
-![Fig. 11. Proxy prediction against the public score for the nine submissions in Table IV.](./figures/image11.png "Fig. 11. Proxy prediction against the public score for the nine submissions in Table IV."){width="4.666666666666667in" height="4.5in"}
+::: {custom-style="Figure"}
+![](./figures/image11.png){width="4.67in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 11.** Proxy prediction against the public score. Circles were used to fit the two weights; diamonds were predicted before they were submitted.
+:::
 
 # [VIII. Results and Kaggle Performance (G.4, G.6)]{.smallcaps}
 
 ## A. Submission history
 
+::: {custom-style="Table Title"}
 **TABLE V. All Kaggle submissions by both teams (public leaderboard, MRR@25)**
+:::
 
 | **\#** | **Date (Pacific)** | **Team** | **Member** | **Model** | **Public** | **Team best so far** | **Kaggle ref** | **Evidence** |
 |-----|----------|------|--------|---------------|-------|--------|---------|--------|
@@ -447,15 +539,21 @@ The first seven rows are the fit. E601 and E602 were first predicted from a five
 
 Rows are in Kaggle reference order where the reference is known; dates are Pacific time. Row 20 was made from a solo team before its owner merged into team \_b, so Kaggle counts it for team \_b. Submissions are concentrated in two periods, the baseline on Nov 15 and everything else between Nov 27 and Nov 30. We did not submit regularly through the project, and Section X says what that cost.
 
-![Fig. 12. Public score of every submission in order, one panel per Kaggle team.](./figures/fig12_score_over_time.png){width="6.3in"}
+::: {custom-style="Figure"}
+![](./figures/fig12_score_over_time.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 12.** Public leaderboard score of every scored submission in submission order, one panel per Kaggle team. The line is the team\'s best so far. Team \_a\'s step to 0.512 is the community pipeline of Section VI-J.
+:::
 
 ## B. Best results and standing
 
+::: {custom-style="Table Title"}
 **TABLE VI. Summary for both Kaggle teams (leaderboard snapshot 2026-12-01 06:17 UTC, 6,403 teams, top score 0.573, median 0.455)**
+:::
 
-|  | **GROUP_PROGRAMMING_01_a** | **GROUP_PROGRAMMING_01_b** |
+|  | **`GROUP_PROGRAMMING_01_a`** | **`GROUP_PROGRAMMING_01_b`** |
 |------------------|---------------------------|---------------------------|
 | Members | Anees, Yash, Srinidhi, Nikhil | Cyril, Praveen, Vrishin, Prakhar |
 | Baseline (E002) | 0.135 | 0.135 |
@@ -466,7 +564,7 @@ Rows are in Kaggle reference order where the reference is known; dates are Pacif
 | Submissions | 12 (two still scoring at the snapshot) | 12 |
 | Public rank | 241 of 6,403 (ahead of 96.2%) | 4,706 of 6,403 (ahead of 26.5%) |
 
-The private leaderboard is not visible before the competition ends. Other course-named teams in the same competition on that snapshot: GROUP_PROGRAMMING_12_a 0.509, GROUP_PROGRAMMING_12_b 0.509, Group_Programming_10_b 0.508 and GROUP_PROGRAMMING_10_A 0.343. The teams near 0.51 sit in a cluster of several hundred teams produced by the public community notebooks, the same base as our E007.
+The private leaderboard is not visible before the competition ends. Other course-named teams in the same competition on that snapshot: `GROUP_PROGRAMMING_12_a` 0.509, `GROUP_PROGRAMMING_12_b` 0.509, `Group_Programming_10_b` 0.508 and `GROUP_PROGRAMMING_10_A` 0.343. The teams near 0.51 sit in a cluster of several hundred teams produced by the public community notebooks, the same base as our E007.
 
 ## C. What produced the improvement
 
@@ -480,9 +578,13 @@ The gain over the baseline comes from one change, ranking candidates from a stru
 
 In contrast, every model that stayed inside the training library is within the leaderboard\'s noise of the baseline or below it: E103 +0.002, E601 +0.009, E006 0.000, E501 −0.001, E502 −0.002, E301 −0.005, E302 −0.010, E711 −0.005. The four fingerprint-only networks (E101, E102, E201, E202) are well below it.
 
-![Fig. 13. Local validation and public leaderboard score for every model.](./figures/fig13_local_vs_public.png){width="6.2in"}
+::: {custom-style="Figure"}
+![](./figures/fig13_local_vs_public.png){width="6.20in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 13.** Local validation (Class 1) and public leaderboard MRR@25 for every model built by the team that has both numbers, sorted by public score. For E106 and E112 the local value is Class 1 on the same 250 molecules from their own evaluation runs (0.745 and 0.930).
+:::
 
 E106 beats E602 by 0.056 even though E602 is better at Class 1 (0.898 against 0.749 on the proxy). The difference is Class 2 ranking (0.585 against 0.479): once database candidates are in the list, the model has to rank structures that have no spectra, and a network that predicts structure from the spectrum does that better than similarity to library neighbours.
 
@@ -490,9 +592,13 @@ E106 beats E602 by 0.056 even though E602 is better at Class 1 (0.898 against 0.
 
 Fig. 14 follows one validation molecule, cyclic AMP, scored as Class 2. Its library entry is hidden, so the structure returns only from COCONUT. Of the 40 candidates within ±15 ppm, 34 are library structures and 6 come from COCONUT. Library cosine ranks an isomer with reference spectra first (2′,3′-cyclic AMP, cosine 0.768) and leaves the true structure tied in last place with the other database candidates at cosine 0, outside the top 25. E106 ranks it first, in this condition and with the library entry visible.
 
-![Fig. 14. Cyclic AMP scored as Class 2: ranked by library cosine and by E106.](./figures/image14.png "Fig. 14. Cyclic AMP scored as Class 2: ranked by library cosine and by E106."){width="6.302083333333333in" height="3.1458333333333335in"}
+::: {custom-style="Figure"}
+![](./figures/image14.png){width="6.30in"}
+:::
 
-**Fig. 14.** One molecule scored as Class 2. The cosine ranking comes from the E107 sweep\'s hide_true + COCONUT lists (tuned cosine); the E106 rank comes from the leaderboard proxy\'s Class 2 run on the same molecule.
+::: {custom-style="Figure Caption"}
+**Fig. 14.** One molecule scored as Class 2. The cosine ranking comes from the E107 sweep\'s `hide_true` + COCONUT lists (tuned cosine); the E106 rank comes from the leaderboard proxy\'s Class 2 run on the same molecule.
+:::
 
 # [IX. Failed and Ineffective Approaches]{.smallcaps}
 
@@ -504,7 +610,7 @@ Fig. 14 follows one validation molecule, cyclic AMP, scored as Class 2. Its libr
 
 **4. Spectrum-to-SELFIES generation (E702).** Valid molecules 100% of the time, the right mass 6.9% of the time, the right structure for 5.6% of molecules. Lesson: validity is not the constraint that matters; without conditioning the decoder on the formula or mass, almost all of the beam is wasted.
 
-**5. Analog enumeration on Kaggle (E711).** hide_true 0.207 locally, 0.130 on Kaggle (below the baseline). Along with E602, which scored 0.029 below its proxy, this suggests that methods which depend on the unknown being one small step from a library molecule under-deliver on the hidden test: the test molecules are further from the training structures than our validation molecules are. This is an inference from two submissions.
+**5. Analog enumeration on Kaggle (E711).** `hide_true` 0.207 locally, 0.130 on Kaggle (below the baseline). Along with E602, which scored 0.029 below its proxy, this suggests that methods which depend on the unknown being one small step from a library molecule under-deliver on the hidden test: the test molecules are further from the training structures than our validation molecules are. This is an inference from two submissions.
 
 **6. A database-popularity prior that did not transfer (E112).** E112 took E106\'s successor (a newer network fine-tuned against PubChem same-mass decoys, fused by z-score with Vrishin\'s analog search) and added two ideas re-implemented from public notebooks: a documentation prior (re-order the top 60 by score + 0.10 × a count of PubChem substance records and PubMed articles) and a PubChem candidate channel (105.9 M structures, up to five proposals interleaved when the best library match is weak). On the validation molecules the proxy rose from 0.267 to 0.338. On Kaggle it scored **0.282**, 0.009 below E106. Our validation molecules are well-studied compounds (median documentation score 13.2); a stress test that redrew each true structure\'s documentation from random COCONUT natural products had already turned the prior\'s effect negative (−0.017), and that pessimistic case is the only one consistent with the result. Lesson: a prior on \"how well known is this molecule\" is fitted to the population it is tuned on, and a validation set drawn from public libraries is exactly the wrong population for it.
 
@@ -619,18 +725,22 @@ Each item is tied to a measurement in this report.
 
 # [XII. Team and Contributions]{.smallcaps}
 
+::: {custom-style="Table Title"}
 **TABLE VII. Kaggle teams**
+:::
 
 | **Kaggle team** | **Members** | **Baseline** | **Best** |
 |---------------------------|-----------------------|-------------|----------|
-| GROUP_PROGRAMMING_01_a | Anees (leader), Yash, Srinidhi, Nikhil | 0.135 | 0.153 from our own models; 0.512 with the community pipeline |
-| GROUP_PROGRAMMING_01_b | Cyril (leader), Praveen, Vrishin, Prakhar | 0.135 | 0.291 |
+| `GROUP_PROGRAMMING_01_a` | Anees (leader), Yash, Srinidhi, Nikhil | 0.135 | 0.153 from our own models; 0.512 with the community pipeline |
+| `GROUP_PROGRAMMING_01_b` | Cyril (leader), Praveen, Vrishin, Prakhar | 0.135 | 0.291 |
 
+::: {custom-style="Table Title"}
 **TABLE VIII. Contribution table**
+:::
 
 | **Member** | **Responsibilities** | **Work completed (evidence in repo)** |
 |------------------|--------------------------|----------------------------|
-| Anees Saheba Guddi | Team leader; shared pipeline, EDA, baseline, team \_a submissions, report and slides | Shared code in src/ (cleaning, reference build, library search, metric, validation, features, scorer interface); EDA notebook and nine figures; E001/E002 baselines and the team \_a baseline submission (0.135); library-search tuning E003--E006 (0.879 → 0.929); competition summary, member guides and task briefs; review and integration of every member\'s work into main; E006 submission; community pipeline with team re-ranking stage E007--E009; report; Kaggle notebook template |
+| Anees Saheba Guddi | Team leader; shared pipeline, EDA, baseline, team \_a submissions, report and slides | Shared code in `src/` (cleaning, reference build, library search, metric, validation, features, scorer interface); EDA notebook and nine figures; E001/E002 baselines and the team \_a baseline submission (0.135); library-search tuning E003--E006 (0.879 → 0.929); competition summary, member guides and task briefs; review and integration of every member\'s work into main; E006 submission; community pipeline with team re-ranking stage E007--E009; report; Kaggle notebook template |
 | Cyril Goud Bhooma Goud | Team \_b leader; modeling, evaluation and team \_b submissions | Fingerprint MLPs E101, E102 and blend E103; cross-validated re-analysis, Class 2 split and cosine gate (E104, E105); baseline discrepancy audit; E106 (team best, 0.291) and E107; leaderboard proxy; post-E106 experiments E108--E114 including E112; the automated experiment loop; seven of team \_b\'s twelve submissions; 26 unit tests |
 | Nikhil Kanaparthi | Modeling: peak-set transformer → fingerprint | Peak-set transformer E201 and neutral-loss/metadata variant E202, trained and submitted (0.063 and 0.073 public); found and corrected the 64-against-32 peak mismatch between the training loader and validation; tests |
 | Prakhar Kumar Singh | Modeling: contrastive spectrum--molecule retrieval | Dual-encoder InfoNCE model E301 and same-formula hard-negative variant E302, trained and submitted (0.130 and 0.125 public); blend study E303 with a tuning/confirmation split; nine unit tests |
@@ -643,144 +753,239 @@ Each item is tied to a measurement in this report.
 
 | **Item** | **Where** |
 |--------------------------|----------------------------------------------|
-| Shared pipeline | src/, scripts/, kaggle/ on main |
-| Setup and validation commands | members/README.md |
-| Cyril\'s models, results and provenance | members/mrcyrilgoud/ (README.md, final_results/ with checksums, 26 tests) |
-| E106 code, selection and notebook | members/mrcyrilgoud/final_results/E106/ |
-| Yash\'s models | members/YashShevkar30/ |
-| Srinidhi\'s models | members/Mrnidhi/ |
-| Vrishin\'s models | members/Viki2183/ |
-| Nikhil\'s models | members/Nikikanaparthi21/ |
-| Prakhar\'s models | members/prakharsinghpersonal/ |
-| Praveen\'s models | members/Praveen-sud/ |
-| Automated experiment loop | members/mrcyrilgoud/autoresearch/ (harness, run ledgers, tests) |
-| Team re-ranking stage (E007--E009) | kaggle/team_layer/team_layer.py |
-| Tuning sweep | experiments/sweeps/library_search_sweep.csv, scripts/sweep_library_search.py |
-| Experiment log | experiments/experiment_log.md (all members, one table) |
-| Submission log and screenshots | submissions/submission_log.md, results/leaderboard_evidence/ |
+| Shared pipeline | `src/`, `scripts/`, `kaggle/` on main |
+| Setup and validation commands | `members/README.md` |
+| Cyril\'s models, results and provenance | `members/mrcyrilgoud/` (`README.md`, `final_results`/ with checksums, 26 tests) |
+| E106 code, selection and notebook | `members/mrcyrilgoud/final_results/E106/` |
+| Yash\'s models | `members/YashShevkar30/` |
+| Srinidhi\'s models | `members/Mrnidhi/` |
+| Vrishin\'s models | `members/Viki2183/` |
+| Nikhil\'s models | `members/Nikikanaparthi21/` |
+| Prakhar\'s models | `members/prakharsinghpersonal/` |
+| Praveen\'s models | `members/Praveen-sud/` |
+| Automated experiment loop | `members/mrcyrilgoud/autoresearch/` (harness, run ledgers, tests) |
+| Team re-ranking stage (E007--E009) | `kaggle/team_layer/team_layer.py` |
+| Tuning sweep | `experiments/sweeps/library_search_sweep.csv`, `scripts/sweep_library_search.py` |
+| Experiment log | `experiments/experiment_log.md` (all members, one table) |
+| Submission log and screenshots | `submissions/submission_log.md`, `results/leaderboard_evidence/` |
 
 # [Appendix B. Figure sources]{.smallcaps}
 
-| **Fig.** | **Content** | **File in figures/** | **Made by** |
-|--------|------------------|-----------------------|------------------------|
-| 1 | The task on one validation molecule | task_illustration.png | make_molecule_figures.py |
-| 2 | The shared pipeline | pipeline_diagram.png | make_figures.py |
-| 3--5 | EDA: libraries, isomer ambiguity, precursor error | from_team/eda_01, eda_04, eda_05 | Anees, notebooks/eda/01_data_exploration.ipynb |
-| 6 | Library-search sweep | from_team/anees_sweep_library_search.png | Anees, branch anees/library-search-tuning |
-| 7 | Re-ranker feature importance | from_team/srinidhi_ranker_importance.png | Srinidhi, branch srinidhi/lgbm-ranker |
-| 8 | Analog enumeration and SELFIES transformer | from_team/yash_models.png | Yash, branch yash/smiles-transformer |
-| 9 | Blend against gate frontier | from_team/cyril_gate_frontier.png | Cyril, personal_work/E105/ |
-| 10 | The E106 scorer | e106_diagram.png | make_figures.py |
-| 11 | Proxy prediction against public score | proxy_vs_public.png | make_figures.py (Table IV) |
-| 12 | Public score over time | kaggle_score_over_time.png | make_figures.py (Table V) |
-| 13 | Local validation against public score | local_vs_public.png | make_figures.py (Table II) |
-| 14 | Worked example: cyclic AMP as Class 2 | demo_one_molecule.png | make_molecule_figures.py |
-| 15--19 | Kaggle submission screenshots | evidence/ | Cyril, Yash |
-
-Figs. 12 and 13 are drawn by docs/report/final/make_figures.py from Tables II and V. Not used: Vrishin\'s figure.png (its subtitle calls local validation scores \"Kaggle results\", and its hide_true bar is the figure discussed in VI-E) and Srinidhi\'s entropy-against-cosine plot (from_team/srinidhi_entropy_vs_cosine.png, kept for the slides).
+| **Fig.** | **Content** | **Source** |
+|------|---------------------------------------------|--------------------------------------------------|
+| 1, 14 | The task on one validation molecule; worked example (cyclic AMP as Class 2) | Cyril, from the validation data and the E106 and E107 evaluation runs |
+| 2, 10 | The shared pipeline; the E106 scorer | Cyril, diagrams |
+| 3--5 | EDA: libraries, isomer ambiguity, precursor error | Anees, `notebooks/eda/01_data_exploration.ipynb` (`results/figures/`) |
+| 6 | Library-search sweep | Anees, `scripts/sweep_library_search.py` |
+| 7 | Re-ranker feature importance | Srinidhi, `members/Mrnidhi/` |
+| 8 | Analog enumeration and SELFIES transformer | Yash, `members/YashShevkar30/` |
+| 9 | Blend against gate frontier | Cyril, E105 analysis |
+| 11 | Proxy prediction against public score | Cyril, from Table IV |
+| 12, 13 | Public score over time; local validation against public score | `docs/report/final/make_figures.py`, from Tables II and V |
+| 15--23 | Kaggle submission screenshots | Each member, `results/leaderboard_evidence/` |
 
 # [Appendix C. Kaggle evidence]{.smallcaps}
 
 Screenshots of the Kaggle submissions pages. [TODO: add a screenshot of team \_a\'s submissions page showing the baseline, E006 and E007 to E009.]
 
-![Fig. 15. Team \_b submissions on 2026-11-27.](./figures/image15.png "Fig. 15. Team _b submissions on 2026-11-27."){width="6.302083333333333in" height="2.1458333333333335in"}
+::: {custom-style="Figure"}
+![](./figures/image15.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 15.** Team \_b, 2026-11-27: E103 (0.137), the baseline (0.135), E102 (0.098) and E101 (0.089).
+:::
 
-![Fig. 16. Team \_b submissions with E106.](./figures/image16.png "Fig. 16. Team _b submissions with E106."){width="6.302083333333333in" height="2.5625in"}
+::: {custom-style="Figure"}
+![](./figures/image16.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 16.** Team \_b, 2026-11-28: E106 (0.291) at the top.
+:::
 
-![Fig. 17. Team \_b submissions with E107.](./figures/image17.png "Fig. 17. Team _b submissions with E107."){width="6.302083333333333in" height="2.1145833333333335in"}
+::: {custom-style="Figure"}
+![](./figures/image17.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 17.** Team \_b, 2026-11-29: E107 (0.178).
+:::
 
-![Fig. 18. Team \_a, Yash\'s Model 1.](./figures/image18.png "Fig. 18. Team _a, Yash's Model 1."){width="6.302083333333333in" height="0.4479166666666667in"}
+::: {custom-style="Figure"}
+![](./figures/image18.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 18.** Team \_a: analog enumeration, E711 (0.130).
+:::
 
-![Fig. 19. Team \_a, Yash\'s Model 2.](./figures/image19.png "Fig. 19. Team _a, Yash's Model 2."){width="6.302083333333333in" height="0.4895833333333333in"}
+::: {custom-style="Figure"}
+![](./figures/image19.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 19.** Team \_a: spectrum-to-SELFIES transformer, E702 (0.153).
+:::
 
-![Fig. 20. Team \_b submissions page.](./figures/evidence_viki.png){width="6.3in"}
+::: {custom-style="Figure"}
+![](./figures/evidence_viki.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 20.** Team \_b: E112 (0.282), E107 (0.178), E602 (0.235) and E601 (0.144).
+:::
 
-![Fig. 21. Team \_b, Prakhar's models.](./figures/evidence_prakhar.jpg){width="6.3in"}
+::: {custom-style="Figure"}
+![](./figures/evidence_prakhar.jpg){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 21.** Team \_b: contrastive retrieval E301 (0.130) and E302 (0.125).
+:::
 
-![Fig. 22. Team \_a, Srinidhi's models.](./figures/evidence_srinidhi.png){width="6.3in"}
+::: {custom-style="Figure"}
+![](./figures/evidence_srinidhi.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 22.** Team \_a: entropy similarity E501 (0.134) and the LambdaRank re-ranker E502 (0.133).
+:::
 
-![Fig. 23. Team \_a, Nikhil's models.](./figures/evidence_nikhil.png){width="6.3in"}
+::: {custom-style="Figure"}
+![](./figures/evidence_nikhil.png){width="6.30in"}
+:::
 
+::: {custom-style="Figure Caption"}
 **Fig. 23.** Team \_a: peak-set transformers E201 (0.063) and E202 (0.073).
+:::
 
 # [References]{.smallcaps}
 
+::: {custom-style="Reference"}
 \[1\] Enveda, \"Enveda CASMI 2026 -- Molecule ID From Mass Spectra,\" Kaggle competition, 2026. https://www.kaggle.com/competitions/enveda-CASMI26-molecule-id-mass-spectra
+:::
 
+::: {custom-style="Reference"}
 \[2\] E. L. Schymanski *et al.*, \"Critical Assessment of Small Molecule Identification 2016: automated methods,\" *J. Cheminform.*, vol. 9, art. 22, 2017.
+:::
 
+::: {custom-style="Reference"}
 \[3\] S. E. Stein and D. R. Scott, \"Optimization and testing of mass spectral library search algorithms for compound identification,\" *J. Am. Soc. Mass Spectrom.*, vol. 5, no. 9, pp. 859--866, 1994.
+:::
 
+::: {custom-style="Reference"}
 \[4\] M. Wang *et al.*, \"Sharing and community curation of mass spectrometry data with Global Natural Products Social Molecular Networking,\" *Nat. Biotechnol.*, vol. 34, pp. 828--837, 2016.
+:::
 
+::: {custom-style="Reference"}
 \[5\] Y. Li *et al.*, \"Spectral entropy outperforms MS/MS dot product similarity for small-molecule compound identification,\" *Nat. Methods*, vol. 18, pp. 1524--1531, 2021.
+:::
 
+::: {custom-style="Reference"}
 \[6\] F. Huber *et al.*, \"matchms -- processing and similarity evaluation of mass spectrometry data,\" *J. Open Source Softw.*, vol. 5, no. 52, art. 2411, 2020.
+:::
 
+::: {custom-style="Reference"}
 \[7\] F. Huber *et al.*, \"Spec2Vec: Improved mass spectral similarity scoring through learning of structural relationships,\" *PLoS Comput. Biol.*, vol. 17, no. 2, e1008724, 2021.
+:::
 
+::: {custom-style="Reference"}
 \[8\] F. Huber, S. van der Burg, J. J. J. van der Hooft, and L. Ridder, \"MS2DeepScore: a novel deep learning similarity measure to compare tandem mass spectra,\" *J. Cheminform.*, vol. 13, art. 84, 2021.
+:::
 
+::: {custom-style="Reference"}
 \[9\] K. Dührkop, H. Shen, M. Meusel, J. Rousu, and S. Böcker, \"Searching molecular structure databases with tandem mass spectra using CSI:FingerID,\" *Proc. Natl. Acad. Sci. USA*, vol. 112, no. 41, pp. 12580--12585, 2015.
+:::
 
+::: {custom-style="Reference"}
 \[10\] K. Dührkop *et al.*, \"SIRIUS 4: a rapid tool for turning tandem mass spectra into metabolite structure information,\" *Nat. Methods*, vol. 16, pp. 299--302, 2019.
+:::
 
+::: {custom-style="Reference"}
 \[11\] S. Goldman *et al.*, \"Annotating metabolite mass spectra with domain-inspired chemical formula transformers,\" *Nat. Mach. Intell.*, vol. 5, pp. 965--979, 2023.
+:::
 
+::: {custom-style="Reference"}
 \[12\] R. Bushuiev *et al.*, \"MassSpecGym: A benchmark for the discovery and identification of molecules,\" in *Advances in Neural Information Processing Systems (Datasets and Benchmarks Track)*, 2024.
+:::
 
+::: {custom-style="Reference"}
 \[13\] R. Bushuiev *et al.*, \"Self-supervised learning of molecular representations from millions of tandem mass spectra using DreaMS,\" *Nat. Biotechnol.*, 2025.
+:::
 
+::: {custom-style="Reference"}
 \[14\] M. A. Stravs, K. Dührkop, S. Böcker, and N. Zamboni, \"MSNovelist: de novo structure generation from mass spectra,\" *Nat. Methods*, vol. 19, pp. 865--870, 2022.
+:::
 
+::: {custom-style="Reference"}
 \[15\] M. Krenn, F. Häse, A. Nigam, P. Friederich, and A. Aspuru-Guzik, \"Self-referencing embedded strings (SELFIES): A 100% robust molecular string representation,\" *Mach. Learn.: Sci. Technol.*, vol. 1, no. 4, 045024, 2020.
+:::
 
+::: {custom-style="Reference"}
 \[16\] C. Ruttkies, E. L. Schymanski, S. Wolf, J. Hollender, and S. Neumann, \"MetFrag relaunched: incorporating strategies beyond in silico fragmentation,\" *J. Cheminform.*, vol. 8, art. 3, 2016.
+:::
 
+::: {custom-style="Reference"}
 \[17\] F. Allen, R. Greiner, and D. Wishart, \"Competitive fragmentation modeling of ESI-MS/MS spectra for putative metabolite identification,\" *Metabolomics*, vol. 11, pp. 98--110, 2015.
+:::
 
+::: {custom-style="Reference"}
 \[18\] S. Goldman, J. Li, and C. W. Coley, \"Generating molecular fragmentation graphs with autoregressive neural networks,\" *Anal. Chem.*, vol. 96, 2024.
+:::
 
+::: {custom-style="Reference"}
 \[19\] M. Sorokina, P. Merseburger, K. Rajan, M. A. Yirik, and C. Steinbeck, \"COCONUT online: Collection of Open Natural Products database,\" *J. Cheminform.*, vol. 13, art. 2, 2021.
+:::
 
+::: {custom-style="Reference"}
 \[20\] D. Rogers and M. Hahn, \"Extended-connectivity fingerprints,\" *J. Chem. Inf. Model.*, vol. 50, no. 5, pp. 742--754, 2010.
+:::
 
+::: {custom-style="Reference"}
 \[21\] G. Ke *et al.*, \"LightGBM: A highly efficient gradient boosting decision tree,\" in *Advances in Neural Information Processing Systems*, 2017.
+:::
 
+::: {custom-style="Reference"}
 \[22\] C. J. C. Burges, \"From RankNet to LambdaRank to LambdaMART: An overview,\" Microsoft Research, Tech. Rep. MSR-TR-2010-82, 2010.
+:::
 
+::: {custom-style="Reference"}
 \[23\] A. van den Oord, Y. Li, and O. Vinyals, \"Representation learning with contrastive predictive coding,\" arXiv:1807.03748, 2018. *(cite only if Prakhar\'s model is included)*
+:::
 
+::: {custom-style="Reference"}
 \[24\] E. L. Schymanski *et al.*, \"Empowering large chemical knowledge bases for exposomics: PubChemLite meets MetFrag,\" *J. Cheminform.*, vol. 13, art. 19, 2021.
+:::
 
+::: {custom-style="Reference"}
 \[25\] M. Radovanović, A. Nanopoulos, and M. Ivanović, \"Hubs in space: Popular nearest neighbors in high-dimensional data,\" *J. Mach. Learn. Res.*, vol. 11, pp. 2487--2531, 2010.
+:::
 
+::: {custom-style="Reference"}
 \[26\] S. Kim *et al.*, \"PubChem 2023 update,\" *Nucleic Acids Res.*, vol. 51, no. D1, pp. D1373--D1380, 2023.
+:::
 
+::: {custom-style="Reference"}
 \[27\] RDKit: Open-source cheminformatics. https://www.rdkit.org
+:::
 
+::: {custom-style="Reference"}
 \[28\] A. Karpathy, \"autoresearch,\" GitHub repository, 2026. [TODO: Cyril to add the exact URL and date]
+:::
 
+::: {custom-style="Reference"}
 \[29\] A. Vaswani *et al.*, "Attention is all you need," in *Adv. Neural Inf. Process. Syst.*, 2017.
+:::
 
+::: {custom-style="Reference"}
 \[30\] A. van den Oord, Y. Li, and O. Vinyals, "Representation learning with contrastive predictive coding," arXiv:1807.03748, 2018.
+:::
 
+::: {custom-style="Reference"}
 \[31\] A. Radford *et al.*, "Learning transferable visual models from natural language supervision," in *Proc. Int. Conf. Mach. Learn.*, 2021.
+:::
 
+::: {custom-style="Reference"}
 \[32\] I. Karnick, "CASMI26 LB 0.512 \| Parent-Spectrum Evidence," Kaggle notebook, 2026. https://www.kaggle.com/code/ishankarnick/casmi26-lb-0-512-parent-spectrum-evidence. It builds on public notebooks and datasets by other competitors, credited inside the notebook.
+:::
