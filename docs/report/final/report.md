@@ -512,7 +512,7 @@ The first seven rows are the fit. E601 and E602 were first predicted from a five
 
 | **\#** | **Date (Pacific)** | **Team** | **Member** | **Model** | **Public** | **Team best so far** | **Kaggle ref** | **Evidence** |
 |-----|----------|------|--------|---------------|-------|--------|---------|--------|
-| 1 | 2026-11-15 | \_a | Anees | E002 baseline | 0.135 | 0.135 | 58402677 | [TODO: screenshot] |
+| 1 | 2026-11-15 | \_a | Anees | E002 baseline | 0.135 | 0.135 | 58402677 | Fig. 24 |
 | 2 | 2026-11-27 | \_b | Cyril | E103 MLP + cosine blend | 0.137 | 0.137 | 59022000 | Fig. 15 |
 | 3 | 2026-11-27 | \_b | Cyril | E102 MLP + losses + metadata | 0.098 | 0.137 | 59037487 | same |
 | 4 | 2026-11-27 | \_b | Cyril | E101 MLP | 0.089 | 0.137 | 59038326 | same |
@@ -526,11 +526,11 @@ The first seven rows are the fit. E601 and E602 were first predicted from a five
 | 12 | 2026-11-29 | \_b | Cyril | E112 fusion + documentation prior + PubChem channel | 0.282 | 0.291 | 59138645 | Fig. 20 |
 | 13 | 2026-11-29 | \_b | Prakhar | E301 contrastive retrieval | 0.130 | 0.291 | --- | Fig. 21 |
 | 14 | 2026-11-29 | \_b | Prakhar | E302 hard negatives | 0.125 | 0.291 | --- | Fig. 21 |
-| 15 | 2026-11-29 | \_a | Anees | E006 tuned library search | 0.135 | 0.153 | 59143404 | [TODO: screenshot] |
-| 16 | 2026-11-29 | \_a | Anees | Public community pipeline, unchanged (reference run for E007) | 0.512 | 0.512 | 59145300 | [TODO: screenshot] |
+| 15 | 2026-11-29 | \_a | Anees | E006 tuned library search | 0.135 | 0.153 | 59143404 | Fig. 24 |
+| 16 | 2026-11-29 | \_a | Anees | Public community pipeline, unchanged (reference run for E007) | 0.512 | 0.512 | 59145300 | Fig. 24 |
 | 17 | 2026-11-29 | \_a | Srinidhi | E501 entropy similarity | 0.134 | 0.512 | 59146279 | Fig. 22 |
 | 18 | 2026-11-29 | \_a | Srinidhi | E502 LambdaRank re-ranker | 0.133 | 0.512 | 59146311 | Fig. 22 |
-| 19 | 2026-11-30 | \_a | Anees | E007 community pipeline + team tail re-rank | 0.512 | 0.512 | 59170093 | [TODO: screenshot] |
+| 19 | 2026-11-30 | \_a | Anees | E007 community pipeline + team tail re-rank | 0.512 | 0.512 | 59170093 | Fig. 24 |
 | 20 | 2026-11-30 | solo, then \_b | Praveen | Library-cosine baseline notebook | 0.135 | 0.291 | 59171814 | --- |
 | 21 | 2026-11-30 | \_a | Nikhil | E202 transformer + losses + metadata | 0.073 | 0.512 | 59188482 | Fig. 23 |
 | 22 | 2026-11-30 | \_a | Nikhil | E201 peak-set transformer | 0.063 | 0.512 | 59190989 | Fig. 23 |
@@ -782,11 +782,11 @@ Each item is tied to a measurement in this report.
 | 9 | Blend against gate frontier | Cyril, E105 analysis |
 | 11 | Proxy prediction against public score | Cyril, from Table IV |
 | 12, 13 | Public score over time; local validation against public score | `docs/report/final/make_figures.py`, from Tables II and V |
-| 15--23 | Kaggle submission screenshots | Each member, `results/leaderboard_evidence/` |
+| 15--24 | Kaggle submission screenshots | Each member, `results/leaderboard_evidence/` |
 
 # [Appendix C. Kaggle evidence]{.smallcaps}
 
-Screenshots of the Kaggle submissions pages. [TODO: add a screenshot of team \_a\'s submissions page showing the baseline, E006 and E007 to E009.]
+Screenshots of the Kaggle submissions pages for both teams.
 
 ::: {custom-style="Figure"}
 ![](./figures/image15.png){width="6.30in"}
@@ -858,6 +858,14 @@ Screenshots of the Kaggle submissions pages. [TODO: add a screenshot of team \_a
 
 ::: {custom-style="Figure Caption"}
 **Fig. 23.** Team \_a: peak-set transformers E201 (0.063) and E202 (0.073).
+:::
+
+::: {custom-style="Figure"}
+![](./figures/evidence_team_a.png){width="6.30in"}
+:::
+
+::: {custom-style="Figure Caption"}
+**Fig. 24.** Team \_a, all twelve submissions on 2026-11-30: the baseline E002 (0.135), E711, E702, E006 (0.135), the community pipeline unchanged (0.512), E501, E502, E007 (0.512), E202, E201, and E008 and E009 still running.
 :::
 
 # [References]{.smallcaps}
