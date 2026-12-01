@@ -7,6 +7,7 @@ const pptxgen = require("pptxgenjs");
 const OUT = process.argv[2] || path.join(__dirname, "Final_Presentation.pptx");
 const FIG = path.join(__dirname, "..", "report", "final", "figures");
 const fig = (name) => path.join(FIG, name);
+const asset = (name) => path.join(__dirname, "assets", name);
 
 const THEME = {
   name: "CASMI Group 1",
@@ -31,15 +32,15 @@ const M = 0.6;
 
 pres.defineSlideMaster({
   title: "TITLE_DARK",
-  background: { color: HEX.dk2 },
+  background: { path: asset("bg_title.png") },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 6.9, y: 1.7, w: W - 6.9 - M, h: 2.3, fontSize: 34, bold: true, color: C.background1, align: "left", valign: "top" }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: 6.9, y: 4.1, w: W - 6.9 - M, h: 2.6, fontSize: 16, color: C.background2, align: "left", valign: "top" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 1.9, y: 1.75, w: 8.6, h: 2.0, fontSize: 38, bold: true, color: C.text2, align: "left", valign: "top" }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 1.9, y: 3.9, w: 8.6, h: 2.6, fontSize: 16, color: C.text1, align: "left", valign: "top" }, text: "" } },
   ],
 });
 pres.defineSlideMaster({
   title: "CONTENT",
-  background: { color: HEX.lt1 },
+  background: { path: asset("bg_content.png") },
   margin: [1.5, M, 0.7, M],
   objects: [
     { placeholder: { options: { name: "title", type: "title", x: M + 1.0, y: 0.35, w: W - 2 * M - 2.5, h: 0.95, fontSize: 28, bold: true, color: C.text2, align: "left", valign: "middle" }, text: "" } },
@@ -49,9 +50,9 @@ pres.defineSlideMaster({
 });
 pres.defineSlideMaster({
   title: "CLOSING_DARK",
-  background: { color: HEX.dk2 },
+  background: { path: asset("bg_title.png") },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: M, y: 0.55, w: 8.0, h: 1.3, fontSize: 30, bold: true, color: C.background1, align: "left", valign: "middle" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 1.2, y: 0.6, w: 9.4, h: 1.3, fontSize: 30, bold: true, color: C.text2, align: "left", valign: "middle" }, text: "" } },
   ],
 });
 
@@ -83,99 +84,52 @@ const PEAKS = [[0.04, 0.12], [0.10, 0.3], [0.16, 0.18], [0.24, 0.55], [0.29, 0.2
 function spectrum(s, x, y, w, h, color, t) {
   PEAKS.forEach(([px, ph]) => s.addShape(pres.shapes.RECTANGLE, { x: x + px * w, y: y + h * (1 - ph), w: 0.045, h: h * ph, fill: { color, transparency: t || 0 }, line: { type: "none" }, objectName: "peak" }));
 }
-const NAVY = HEX.dk1, MINT = HEX.accent3;
-const PANEL = "17715E";                                   // the lighter wave on the navy slides
-const LIGHT = { stroke: HEX.dk2, glass: HEX.lt1, liquid: MINT, atoms: [MINT, HEX.accent4, HEX.accent1], lw: 1.75 };
-const DARK = { stroke: "FFFFFF", glass: PANEL, liquid: MINT, atoms: [MINT, HEX.accent4, "FFFFFF"], lw: 2 };
-let ART = LIGHT;
-const STROKE = () => ({ color: ART.stroke, width: ART.lw });
+const DEEP = HEX.dk2, MID = HEX.accent1, SOFT = "5BBF9A";
+// a pointy-top hexagon (the preset is flat-top, so it is turned a quarter)
+function ring(s, cx, cy, d, o = {}) {
+  const opt = { x: cx - d / 2, y: cy - (d * HEXH) / 2, w: d, h: d * HEXH, rotate: 90, objectName: "ring" };
+  if (o.fill) opt.fill = { color: o.fill, transparency: o.t == null ? 70 : o.t };
+  opt.line = o.line ? { color: o.line, width: o.lw || 2.5, transparency: o.lt == null ? 35 : o.lt } : { type: "none" };
+  s.addShape(pres.shapes.HEXAGON, opt);
+}
+// nodes [x, y, radius, colour] and edges between them, in a 2 x 3 inch box
+const NODES = [[0.3, 0.25, 0.085, DEEP], [0.72, 0.5, 0.15, SOFT], [1.25, 0.22, 0.1, MID], [1.58, 0.15, 0.045, SOFT], [1.38, 0.55, 0.05, DEEP],
+  [0.38, 0.82, 0.085, DEEP], [0.12, 1.3, 0.09, DEEP], [0.62, 1.28, 0.13, MID], [0.38, 1.85, 0.11, SOFT], [0.32, 2.2, 0.095, DEEP], [0.7, 2.25, 0.07, MID], [0.34, 2.9, 0.14, DEEP]];
+const EDGES = [[0, 1], [1, 2], [2, 3], [2, 4], [1, 5], [5, 6], [5, 7], [7, 8], [8, 9], [9, 10], [9, 11]];
+function network(s, ox, oy, k, mirror) {
+  const X = (x) => (mirror ? ox - x * k : ox + x * k), Y = (y) => oy + y * k;
+  EDGES.forEach(([a, b]) => bond(s, X(NODES[a][0]), Y(NODES[a][1]), X(NODES[b][0]), Y(NODES[b][1]), MID, 1, 20));
+  NODES.forEach(([x, y, r, c]) => atom(s, X(x), Y(y), r * k, c));
+}
 function ringBadge(s, x, y, w, label) {
   hex(s, x, y, w, { fill: HEX.dk2, name: "section ring" });
   s.addText(label, { isTextBox: true, margin: 0, x, y, w, h: w * HEXH, align: "center", valign: "middle", fontSize: 18, bold: true, color: C.background1, fontFace: THEME.headFontFace });
 }
-// two oversized pale rings running off the bottom-right corner, behind the content
+// content slides: quiet corners only
 function backdrop(s) {
-  hex(s, W - 2.55, 5.05, 2.9, { fill: HEX.lt2, ft: 35, name: "backdrop ring" });
-  hex(s, W - 4.6, 6.2, 2.2, { fill: HEX.lt2, ft: 55, name: "backdrop ring" });
+  ring(s, W - 0.55, 6.55, 2.0, { fill: SOFT, t: 78 });
+  ring(s, W - 2.05, 7.2, 1.5, { fill: SOFT, t: 85 });
 }
-// ball-and-stick molecule: a centre atom with satellites at the given angles (degrees)
-function molecule(s, cx, cy, r, angles, centre) {
-  const len = r * 2.7;
-  angles.forEach((deg) => { const a = (deg * Math.PI) / 180; bond(s, cx, cy, cx + len * Math.cos(a), cy + len * Math.sin(a), ART.stroke, ART.lw + 1); });
-  angles.forEach((deg, i) => { const a = (deg * Math.PI) / 180, rr = r * 0.72;
-    s.addShape(pres.shapes.OVAL, { x: cx + len * Math.cos(a) - rr, y: cy + len * Math.sin(a) - rr, w: 2 * rr, h: 2 * rr, fill: { color: ART.atoms[(i + 1 + (centre || 0)) % ART.atoms.length] }, line: STROKE(), objectName: "atom" }); });
-  s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, fill: { color: ART.atoms[(centre || 0) % ART.atoms.length] }, line: STROKE(), objectName: "atom" });
-}
-function atomSymbol(s, cx, cy, r) {
-  [0, 60, 120].forEach((rot) => s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r * 0.38, w: 2 * r, h: r * 0.76, rotate: rot, line: STROKE(), objectName: "orbit" }));
-  s.addShape(pres.shapes.OVAL, { x: cx - r * 0.22, y: cy - r * 0.22, w: r * 0.44, h: r * 0.44, fill: { color: ART.atoms[1] }, line: STROKE(), objectName: "nucleus" });
-  atom(s, cx + r * 0.93, cy - r * 0.1, r * 0.1, ART.atoms[2]);
-  atom(s, cx - r * 0.5, cy + r * 0.82, r * 0.1, ART.atoms[0]);
-}
-// parts of a tilted piece of glassware share one axis: place each part's centre along it
-function along(cx, cy, deg, d) { const a = (deg * Math.PI) / 180; return [cx + d * Math.sin(a), cy - d * Math.cos(a)]; }
-function part(s, shape, cx, cy, w, h, deg, o = {}) {
-  const opt = { x: cx - w / 2, y: cy - h / 2, w, h, rotate: deg, objectName: o.name || "glass" };
-  if (o.fill) opt.fill = { color: o.fill };
-  opt.line = o.noLine ? { type: "none" } : STROKE();
-  if (shape === pres.shapes.ROUNDED_RECTANGLE) opt.rectRadius = o.radius || 0.08;
-  s.addShape(shape, opt);
-}
-function testTube(s, cx, cy, len, deg) {
-  const w = len * 0.26;
-  part(s, pres.shapes.ROUNDED_RECTANGLE, cx, cy, w, len, deg, { fill: ART.glass, radius: w / 2 });
-  const [lx, ly] = along(cx, cy, deg, -len * 0.17);
-  part(s, pres.shapes.ROUNDED_RECTANGLE, lx, ly, w * 0.58, len * 0.52, deg, { fill: ART.liquid, noLine: true, radius: w * 0.29 });
-  const [tx, ty] = along(cx, cy, deg, len / 2);
-  part(s, pres.shapes.ROUNDED_RECTANGLE, tx, ty, w * 1.4, len * 0.09, deg, { fill: ART.glass, radius: len * 0.04 });
-}
-function roundFlask(s, cx, cy, r, deg) {
-  const neck = r * 1.05, [nx, ny] = along(cx, cy, deg, r + neck / 2 - r * 0.18);
-  part(s, pres.shapes.RECTANGLE, nx, ny, r * 0.6, neck, deg, { fill: ART.glass });
-  s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, fill: { color: ART.glass }, line: STROKE(), objectName: "flask" });
-  s.addShape(pres.shapes.OVAL, { x: cx - r * 0.76, y: cy - r * 0.42, w: r * 1.52, h: r * 1.24, fill: { color: ART.liquid }, line: { type: "none" }, objectName: "liquid" });
-  const [tx, ty] = along(cx, cy, deg, r + neck - r * 0.18);
-  part(s, pres.shapes.ROUNDED_RECTANGLE, tx, ty, r * 0.92, r * 0.2, deg, { fill: ART.glass, radius: r * 0.09 });
-}
-function coneFlask(s, cx, cy, w, h, deg) {
-  const neck = h * 0.5, [nx, ny] = along(cx, cy, deg, h / 2 + neck / 2 - h * 0.04);
-  part(s, pres.shapes.RECTANGLE, nx, ny, w * 0.42, neck, deg, { fill: ART.glass });
-  part(s, pres.shapes.TRAPEZOID, cx, cy, w, h, deg, { fill: ART.glass, name: "flask" });
-  const [lx, ly] = along(cx, cy, deg, -h * 0.26);
-  part(s, pres.shapes.ROUNDED_RECTANGLE, lx, ly, w * 0.74, h * 0.3, deg, { fill: ART.liquid, noLine: true, radius: h * 0.06 });
-  const [tx, ty] = along(cx, cy, deg, h / 2 + neck - h * 0.04);
-  part(s, pres.shapes.ROUNDED_RECTANGLE, tx, ty, w * 0.62, h * 0.13, deg, { fill: ART.glass, radius: h * 0.06 });
-}
-// one small molecule in the top-right corner of every content slide
 function cornerRings(s) {
-  ART = LIGHT;
-  molecule(s, W - M - 0.6, 0.72, 0.125, [200, 320, 80]);
+  network(s, W - 0.12, 0.08, 0.5, true);
 }
-// navy slides: a lighter wave on one side holding a few large pieces that run off the edge
-function wave(s, side) {
-  const left = side === "left";
-  s.addShape(pres.shapes.OVAL, { x: left ? -5.2 : W - 4.6, y: -2.6, w: 11.4, h: 12.7, fill: { color: PANEL }, line: { type: "none" }, objectName: "wave" });
+// title and closing slides: the full composition
+function edgeArt(s) {
+  network(s, 0.05, 0.05, 1.0, false);
+  ring(s, 11.75, 1.05, 1.75, { line: SOFT, lw: 3, lt: 30 });
+  ring(s, 12.45, 2.55, 1.9, { fill: SOFT, t: 62 });
+  ring(s, 11.15, 3.55, 1.25, { fill: SOFT, t: 55 });
+  ring(s, 12.3, 3.95, 1.25, { fill: MID, t: 70 });
+  s.addShape(pres.shapes.OVAL, { x: 12.35, y: 4.45, w: 1.6, h: 1.6, fill: { color: "FFFFFF", transparency: 35 }, line: { type: "none" }, objectName: "bubble" });
+  bond(s, 12.25, 3.2, 12.75, 3.1, MID, 1, 20); atom(s, 12.25, 3.2, 0.09, DEEP); atom(s, 12.75, 3.1, 0.13, SOFT);
+  bond(s, 12.75, 3.1, 13.1, 2.75, MID, 1, 20); atom(s, 13.1, 2.75, 0.08, MID);
+  atom(s, 12.95, 5.75, 0.12, DEEP); atom(s, 12.6, 6.55, 0.09, DEEP);
+  ring(s, 0.1, 4.2, 1.9, { fill: SOFT, t: 62 });
+  ring(s, 0.05, 6.05, 1.6, { fill: SOFT, t: 55 });
+  ring(s, 0.95, 7.0, 1.5, { fill: "FFFFFF", t: 45, line: SOFT, lw: 2, lt: 50 });
 }
-function titleArt(s) {
-  wave(s, "left");
-  ART = DARK;
-  roundFlask(s, 1.55, 5.95, 1.0, 22);
-  testTube(s, 3.6, 2.95, 1.85, -32);
-  atomSymbol(s, 4.55, 5.25, 0.62);
-  molecule(s, 1.35, 1.45, 0.18, [20, 200], 1);
-  molecule(s, 4.95, 1.55, 0.15, [150, 30, 270], 0);
-  molecule(s, 3.35, 6.55, 0.14, [150, 330], 2);
-  ART = LIGHT;
-}
-function closingArt(s) {
-  wave(s, "right");
-  ART = DARK;
-  coneFlask(s, 11.6, 5.6, 1.75, 1.42, 12);
-  atomSymbol(s, 10.35, 2.75, 0.55);
-  molecule(s, 12.25, 1.45, 0.16, [200, 320, 80], 0);
-  molecule(s, 9.85, 4.75, 0.14, [30, 210], 1);
-  ART = LIGHT;
-}
+function titleArt(s) { edgeArt(s); }
+function closingArt(s) { edgeArt(s); }
 
 // ---- helpers --------------------------------------------------------------------------------
 let section = "", sectionNo = 0;
@@ -195,7 +149,7 @@ function bullets(s, items, o) {
   s.addText(runs, Object.assign({ isTextBox: true, margin: 0, fontSize: 15, color: C.text1, valign: "top", paraSpaceAfter: 8 }, o));
 }
 function card(s, x, y, w, h, head, body, opts = {}) {
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: opts.fill || C.background2 }, line: { color: opts.fill || C.background2 }, objectName: "card" });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: "FFFFFF", transparency: 12 }, line: { color: "CDE8DC", width: 0.75 }, objectName: "card" });
   hex(s, x + 0.2, y + 0.26, 0.24, { fill: HEX.accent1, name: "card ring" });
   text(s, head, { x: x + 0.56, y: y + 0.15, w: w - 0.76, h: 0.45, fontSize: opts.headSize || 16, bold: true, color: opts.headColor || C.text2 });
   text(s, body, { x: x + 0.2, y: y + 0.62, w: w - 0.4, h: h - 0.75, fontSize: opts.bodySize || 14, color: opts.bodyColor || C.text1 });
@@ -211,7 +165,7 @@ function image(s, name, x, y, w, h, pxW, pxH) {
 }
 function table(s, rows, o) {
   const head = rows[0].map((t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.text2 } } }));
-  const body = rows.slice(1).map((r) => r.map((t) => (typeof t === "string" ? { text: t } : t)));
+  const body = rows.slice(1).map((r) => r.map((t) => (typeof t === "string" ? { text: t, options: { fill: { color: "FFFFFF" } } } : t)));
   s.addTable([head, ...body], Object.assign({ x: M, w: W - 2 * M, fontSize: 13, color: C.text1, border: { type: "solid", pt: 0.75, color: "C9D3D2" }, valign: "middle", margin: [0.05, 0.1, 0.05, 0.1] }, o));
 }
 const hi = (t) => ({ text: t, options: { bold: true, color: C.accent2 } });
@@ -431,13 +385,13 @@ startSection("Conclusion");
   const s = pres.addSlide({ masterName: "CLOSING_DARK", sectionTitle: section });
   closingArt(s);
   s.addText("Where the candidates come from mattered more than how they were ranked", { placeholder: "title" });
-  const w = 3.85;
+  const w = 4.4;
   const list = (items) => items.map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1 } }));
-  s.addText("Lessons", { isTextBox: true, margin: 0, x: M, y: 2.15, w, h: 0.45, fontSize: 20, bold: true, color: C.accent3 });
-  s.addText(list(["Build the validation set for the test you will get", "Submit early and regularly: the first 0.135 already told us", "Calibrate local scores against the leaderboard", "Check where a gain comes from before trusting it"]), { isTextBox: true, margin: 0, x: M, y: 2.7, w, h: 3.0, fontSize: 15, color: C.background1, paraSpaceAfter: 9, valign: "top" });
-  s.addText("Next steps", { isTextBox: true, margin: 0, x: M + w + 0.4, y: 2.15, w, h: 0.45, fontSize: 20, bold: true, color: C.accent3 });
-  s.addText(list(["Enlarge the candidate pool beyond COCONUT and measure reach", "Fuse E106 with analog search to recover Class 1", "Condition the SELFIES decoder on precursor mass", "Train the transformers and the DreaMS head on the full data"]), { isTextBox: true, margin: 0, x: M + w + 0.4, y: 2.7, w, h: 3.0, fontSize: 15, color: C.background1, paraSpaceAfter: 9, valign: "top" });
-  s.addText("Baseline 0.135  →  0.291 with our own models  ·  0.512 with a community pipeline", { isTextBox: true, margin: 0, x: M, y: 6.2, w: 8.2, h: 0.7, fontSize: 17, bold: true, color: C.accent3 });
+  s.addText("Lessons", { isTextBox: true, margin: 0, x: 1.2, y: 2.15, w, h: 0.45, fontSize: 20, bold: true, color: C.accent1 });
+  s.addText(list(["Build the validation set for the test you will get", "Submit early and regularly: the first 0.135 already told us", "Calibrate local scores against the leaderboard", "Check where a gain comes from before trusting it"]), { isTextBox: true, margin: 0, x: 1.2, y: 2.7, w, h: 3.0, fontSize: 15, color: C.text1, paraSpaceAfter: 9, valign: "top" });
+  s.addText("Next steps", { isTextBox: true, margin: 0, x: 1.2 + w + 0.5, y: 2.15, w, h: 0.45, fontSize: 20, bold: true, color: C.accent1 });
+  s.addText(list(["Enlarge the candidate pool beyond COCONUT and measure reach", "Fuse E106 with analog search to recover Class 1", "Condition the SELFIES decoder on precursor mass", "Train the transformers and the DreaMS head on the full data"]), { isTextBox: true, margin: 0, x: 1.2 + w + 0.5, y: 2.7, w, h: 3.0, fontSize: 15, color: C.text1, paraSpaceAfter: 9, valign: "top" });
+  s.addText("Baseline 0.135  →  0.291 with our own models  ·  0.512 with a community pipeline", { isTextBox: true, margin: 0, x: 2.1, y: 6.15, w: 9.0, h: 0.7, fontSize: 18, bold: true, color: C.text2 });
   s.addNotes("Presenter: Anees. Close with the one-line finding and the numbers.");
 }
 {
