@@ -193,8 +193,8 @@ Table II lists every model with a result in the repository, in the order of Sect
 | E302 | Prakhar (\_b) | E301 + same-formula hard negatives | 0.6109 | --- | 0.125 |
 | E201 | Nikhil (\_a) | Peak-set transformer → fingerprint | 0.3014 | --- | 0.063 |
 | E202 | Nikhil (\_a) | E201 + neutral-loss encoding and metadata tokens | 0.3152 | --- | 0.073 |
-| E401 | Praveen (\_b) | Pretrained DreaMS embedding similarity | 0.8635 | --- | [TODO: Praveen's submission] |
-| E402 | Praveen (\_b) | DreaMS embedding → fingerprint head | 0.4981 | --- | [TODO: Praveen's submission] |
+| E401 | Praveen (\_b) | Pretrained DreaMS embedding similarity | 0.8635 | --- | 0.000 (see VI-I) |
+| E402 | Praveen (\_b) | DreaMS embedding → fingerprint head | 0.4981 | --- | 0.085 |
 | E403 | Praveen (\_b) | DreaMS similarity blended with library cosine | 0.8848 | --- | not submitted |
 | E007 | Anees (\_a) | Public community pipeline + team analog-consensus tail re-rank | see VI-J | see VI-J | 0.512 |
 
@@ -408,7 +408,7 @@ Both were trained on a reduced budget: 69,780 spectra (at most three per structu
 
 **E403, blend.** The E401 similarity blended with the library cosine over a sweep of weights. The best setting, 70% DreaMS and 30% cosine, reaches 0.8848: above DreaMS alone and below the cosine baseline measured in the same run (0.8970).
 
-DreaMS has the best top-10 accuracy among the Class 1 scorers (0.988), so the right structure is nearly always close to the top, but it separates the first candidate from its isomers less well than direct peak matching. The models were evaluated locally. [TODO: Kaggle scores for E401 and E402 once Praveen's offline DreaMS notebooks are scored; the one submission made from this work was a copy of the library-cosine baseline (0.135), not a DreaMS model.]
+DreaMS has the best top-10 accuracy among the Class 1 scorers (0.988), so the right structure is nearly always close to the top, but it separates the first candidate from its isomers less well than direct peak matching. **Kaggle.** Both models were submitted from offline notebooks on Dec 1. E402 scored **0.085** (ref 59200433), in line with the other fingerprint predictors confined to the training library (E101 0.089, E102 0.098). E401 scored **0.000** (ref 59198552). A model with 0.864 local MRR cannot rank every public molecule outside the top 25 by chance, and E402 uses the same embeddings and scores above zero, so we read the 0.000 as a fault in the E401 submission notebook (most likely in how it writes or keys the candidate lists on the hidden test) and not as a measurement of DreaMS similarity. We did not have time to diagnose it before this report, so E401 has no valid public score. E403 was submitted afterwards and was still running. An earlier submission from the same account (row 20 of Table V) was a copy of the library-cosine baseline (0.135), not a DreaMS model.
 
 | **Model** | **Training** | **MRR@25** | **Top-1** | **Top-10** | **Top-25** |
 |---------------------------|------------------|---------|---------|---------|---------|
@@ -433,7 +433,7 @@ on ranks 3 to 25 only. Ranks 1 and 2 are locked, following what E103 and E711 ta
 
 **Result.** E007 scored **0.512** (ref 59170093), the same as the pipeline unchanged. The run log confirms that the stage executed and re-ordered the tail of every list it scored, so the tie is a measurement and not a silent fallback. Re-ordering ranks 3 to 25 does not move this score: a correct answer rising from rank 6 to rank 4 is worth 0.0002 on the public board, and the pipeline\'s points come almost entirely from ranks 1 and 2.
 
-**Variants (E008, E009).** Two variants let the stage reach the ranks that carry the score. E008 unlocks rank 2 (re-ranking ranks 2 to 25). E009 unlocks rank 1 with w = 0.3, which changes the leader only when our score ranks the runner-up first and the current leader eighth or worse; on the local Class 1 check this was the only setting that raised top-1 accuracy (0.892 to 0.896). [TODO: public scores of E008 (ref 59193608) and E009 (ref 59193759).]
+**Variants (E008, E009).** Two variants let the stage reach the ranks that carry the score. E008 unlocks rank 2 (re-ranking ranks 2 to 25). E009 unlocks rank 1 with w = 0.3, which changes the leader only when our score ranks the runner-up first and the current leader eighth or worse; on the local Class 1 check this was the only setting that raised top-1 accuracy (0.892 to 0.896). E008 scored **0.506** (ref 59193608) and E009 scored **0.500** (ref 59193759), against 0.512 for the pipeline unchanged. Both differences (0.006 and 0.012) are inside the ±0.02 noise of the public board, so neither is a measured loss, but the direction is consistent: the further up the list our stage was allowed to reach, the lower the score. The local Class 2 gains (0.129 to 0.157 and 0.143) did not transfer, because they were measured on top of our own library search and not on top of the pipeline, whose first two ranks are already better than our analog score. E007 remains the team \_a Model 3 submission.
 
 What this model shows is limited and we state it plainly: the 0.512 belongs to the community pipeline, and our contribution on top of it is a stage that runs correctly, is safe, and has no measurable effect in its first form.
 
@@ -441,8 +441,8 @@ What this model shows is limited and we state it plainly: the 0.512 belongs to t
 |--------------------------------|---------------|------|-----------|-----------|-----------|
 | Community pipeline, unchanged | none | --- | --- | --- | 0.512 |
 | E007 | 3--25 | 0.5 | 0.929 (no change) | 0.129 → 0.147 | 0.512 |
-| E008 | 2--25 | 0.5 | 0.929 (no change) | 0.129 → 0.157 | [TODO] |
-| E009 | 1--25, leader changes only on strong disagreement | 0.3 | 0.929 → 0.931 | 0.129 → 0.143 | [TODO] |
+| E008 | 2--25 | 0.5 | 0.929 (no change) | 0.129 → 0.157 | 0.506 |
+| E009 | 1--25, leader changes only on strong disagreement | 0.3 | 0.929 → 0.931 | 0.129 → 0.143 | 0.500 |
 
 The local columns use our tuned library search as a stand-in for the pipeline\'s lists, so they show the direction of the effect and not its size.
 
@@ -532,10 +532,12 @@ The first seven rows are the fit. E601 and E602 were first predicted from a five
 | 18 | 2026-11-29 | \_a | Srinidhi | E502 LambdaRank re-ranker | 0.133 | 0.512 | 59146311 | Fig. 22 |
 | 19 | 2026-11-30 | \_a | Anees | E007 community pipeline + team tail re-rank | 0.512 | 0.512 | 59170093 | Fig. 24 |
 | 20 | 2026-11-30 | solo, then \_b | Praveen | Library-cosine baseline notebook | 0.135 | 0.291 | 59171814 | --- |
+| 25 | 2026-12-01 | \_b | Praveen | E401 DreaMS embedding similarity | 0.000 | 0.291 | 59198552 | --- |
+| 26 | 2026-12-01 | \_b | Praveen | E402 DreaMS → fingerprint head | 0.085 | 0.291 | 59200433 | --- |
 | 21 | 2026-11-30 | \_a | Nikhil | E202 transformer + losses + metadata | 0.073 | 0.512 | 59188482 | Fig. 23 |
 | 22 | 2026-11-30 | \_a | Nikhil | E201 peak-set transformer | 0.063 | 0.512 | 59190989 | Fig. 23 |
-| 23 | 2026-11-30 | \_a | Anees | E008 team re-rank on ranks 2--25 | [TODO] | | 59193608 | |
-| 24 | 2026-11-30 | \_a | Anees | E009 team re-rank with selective leader change | [TODO] | | 59193759 | |
+| 23 | 2026-11-30 | \_a | Anees | E008 team re-rank on ranks 2--25 | 0.506 | | 59193608 | |
+| 24 | 2026-11-30 | \_a | Anees | E009 team re-rank with selective leader change | 0.500 | | 59193759 | |
 
 Rows are in Kaggle reference order where the reference is known; dates are Pacific time. Row 20 was made from a solo team before its owner merged into team \_b, so Kaggle counts it for team \_b. Submissions are concentrated in two periods, the baseline on Nov 15 and everything else between Nov 27 and Nov 30. We did not submit regularly through the project, and Section X says what that cost.
 
@@ -561,7 +563,7 @@ Rows are in Kaggle reference order where the reference is known; dates are Pacif
 | Best score overall | **0.512** (E007, community pipeline + team stage, Anees) | 0.291 (E106, Cyril) |
 | Improvement over baseline, own models | +0.018 (inside the ±0.02 noise) | **+0.156** (2.2 times the baseline) |
 | Improvement over baseline, overall | +0.377, of which the community pipeline accounts for all | +0.156 |
-| Submissions | 12 (two still scoring at the snapshot) | 12 |
+| Submissions | 12 | 14 |
 | Public rank | 241 of 6,403 (ahead of 96.2%) | 4,706 of 6,403 (ahead of 26.5%) |
 
 The private leaderboard is not visible before the competition ends. Other course-named teams in the same competition on that snapshot: `GROUP_PROGRAMMING_12_a` 0.509, `GROUP_PROGRAMMING_12_b` 0.509, `Group_Programming_10_b` 0.508 and `GROUP_PROGRAMMING_10_A` 0.343. The teams near 0.51 sit in a cluster of several hundred teams produced by the public community notebooks, the same base as our E007.
@@ -583,7 +585,7 @@ In contrast, every model that stayed inside the training library is within the l
 :::
 
 ::: {custom-style="Figure Caption"}
-**Fig. 13.** Local validation (Class 1) and public leaderboard MRR@25 for every model built by the team that has both numbers, sorted by public score. For E106 and E112 the local value is Class 1 on the same 250 molecules from their own evaluation runs (0.745 and 0.930).
+**Fig. 13.** Local validation (Class 1) and public leaderboard MRR@25 for every model built by the team that has both numbers, sorted by public score. E401 is left out because its only submission returned 0.000 from a faulty notebook (Section VI-I). For E106 and E112 the local value is Class 1 on the same 250 molecules from their own evaluation runs (0.745 and 0.930).
 :::
 
 E106 beats E602 by 0.056 even though E602 is better at Class 1 (0.898 against 0.749 on the proxy). The difference is Class 2 ranking (0.585 against 0.479): once database candidates are in the list, the model has to rank structures that have no spectra, and a network that predicts structure from the spectrum does that better than similarity to library neighbours.
@@ -620,7 +622,7 @@ Fig. 14 follows one validation molecule, cyclic AMP, scored as Class 2. Its libr
 
 **9. A small supervised head on a strong pretrained embedding (E402).** DreaMS similarity needs no training and reaches 0.864; a fingerprint head trained on 20,000 spectra reaches 0.498 and overfits after five epochs. Lesson: the pretrained embedding is the asset, and a head trained on little data throws its advantage away.
 
-**10. Re-ranking the tail of a saturated pipeline (E007).** Our analog-consensus stage re-ordered ranks 3 to 25 of every list and the public score did not change (0.512 before and after). Lesson: before building a re-ranker, work out which ranks carry the metric. Under MRR@25 on about 124 public molecules, nothing below rank 2 is visible in the third decimal.
+**10. Re-ranking a saturated pipeline (E007--E009).** Our analog-consensus stage re-ordered ranks 3 to 25 of every list and the public score did not change (0.512 before and after). Letting it reach rank 2 (E008, 0.506) and rank 1 (E009, 0.500) did not help either. Lesson: before building a re-ranker, work out which ranks carry the metric. Under MRR@25 on about 124 public molecules, nothing below rank 2 is visible in the third decimal.
 
 **11. Smaller negative results.**
 
@@ -744,7 +746,7 @@ Each item is tied to a measurement in this report.
 | Cyril Goud Bhooma Goud | Team \_b leader; modeling, evaluation and team \_b submissions | Fingerprint MLPs E101, E102 and blend E103; cross-validated re-analysis, Class 2 split and cosine gate (E104, E105); baseline discrepancy audit; E106 (team best, 0.291) and E107; leaderboard proxy; post-E106 experiments E108--E114 including E112; the automated experiment loop; seven of team \_b\'s twelve submissions; 26 unit tests |
 | Nikhil Kanaparthi | Modeling: peak-set transformer → fingerprint | Peak-set transformer E201 and neutral-loss/metadata variant E202, trained and submitted (0.063 and 0.073 public); found and corrected the 64-against-32 peak mismatch between the training loader and validation; tests |
 | Prakhar Kumar Singh | Modeling: contrastive spectrum--molecule retrieval | Dual-encoder InfoNCE model E301 and same-formula hard-negative variant E302, trained and submitted (0.130 and 0.125 public); blend study E303 with a tuning/confirmation split; nine unit tests |
-| Praveen Seera | Modeling: pretrained DreaMS embeddings | DreaMS similarity search E401 (0.864 local); DreaMS fingerprint head E402 (0.498); blend study E403 (0.885). [TODO: Kaggle submissions of E401 and E402] |
+| Praveen Seera | Modeling: pretrained DreaMS embeddings | DreaMS similarity search E401 (0.864 local); DreaMS fingerprint head E402 (0.498); blend study E403 (0.885). Kaggle: E402 0.085; E401 0.000 (faulty submission, see VI-I) |
 | Srinidhi Gowda Jayaramegowda | Modeling: spectral entropy similarity, LightGBM re-ranker | Baseline error study (91% of misses are isomers); entropy similarity E500--E511 (0.929); LambdaRank re-ranker E502 (0.911) with feature-importance analysis; 66 unit tests; both models submitted (0.134 and 0.133 public) |
 | Vrishin Dharmesh Kunnatham Parambath | Modeling: analog search, COCONUT candidate expansion | Sparse analog search E601 (0.934 local, 0.144 public); COCONUT candidate table and E602 (0.235 public); leak-safe hidden-structure evaluation (0.508); the scorer is one half of the E108/E112 fusion and the basis of the E007 stage |
 | Yash Shevkar | Modeling: analog enumeration, spectrum → SELFIES transformer | Analog + modification enumeration E701/E710/E711 (0.130 public); SELFIES transformer E702 trained and submitted (0.153 public, team \_a best); failure analysis figure |
@@ -865,7 +867,7 @@ Screenshots of the Kaggle submissions pages for both teams.
 :::
 
 ::: {custom-style="Figure Caption"}
-**Fig. 24.** Team \_a, all twelve submissions on 2026-11-30: the baseline E002 (0.135), E711, E702, E006 (0.135), the community pipeline unchanged (0.512), E501, E502, E007 (0.512), E202, E201, and E008 and E009 still running.
+**Fig. 24.** Team \_a, all twelve submissions with their public scores (screenshot of the Kaggle submissions page, 2026-12-01): the baseline E002 (0.135), E711 (0.130), E702 (0.153), E006 (0.135), the community pipeline unchanged (0.512), E501 (0.134), E502 (0.133), E007 (0.512), E202 (0.073), E201 (0.063), E008 (0.506) and E009 (0.500).
 :::
 
 # [References]{.smallcaps}
