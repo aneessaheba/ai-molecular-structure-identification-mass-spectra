@@ -189,6 +189,7 @@ Table II lists every model with a result in the repository, in the order of Sect
 | E107 | Cyril (\_b) | E102 + tuned cosine, α 0.91, + COCONUT | 0.8798 | 0.1612 | 0.178 |
 | E106 | Cyril (\_b) | Fingerprint network with analogue search + LambdaRank re-ranker, + COCONUT | see VII | see VII | **0.291** |
 | E112 | Cyril (\_b) | E106\'s successor fused with E602 + documentation prior + PubChem channel | see IX | see IX | 0.282 |
+| E115 | Cyril (\_b) | Public community pipeline + adduct switch + E112 core scorer as a final re-ranking stage | see VI-J | see VI-J | 0.511 |
 | E301 | Prakhar (\_b) | Dual-encoder contrastive retrieval, InfoNCE | 0.6483 | --- | 0.130 |
 | E302 | Prakhar (\_b) | E301 + same-formula hard negatives | 0.6109 | --- | 0.125 |
 | E201 | Nikhil (\_a) | Peak-set transformer → fingerprint | 0.3014 | --- | 0.063 |
@@ -444,6 +445,8 @@ What this model shows is limited and we state it plainly: the 0.512 belongs to t
 | E008 | 2--25 | 0.5 | 0.929 (no change) | 0.129 → 0.157 | 0.506 |
 | E009 | 1--25, leader changes only on strong disagreement | 0.3 | 0.929 → 0.931 | 0.129 → 0.143 | 0.500 |
 
+**The same experiment on team \_b (Cyril, E115).** Cyril ran the same kind of test independently, on a different public notebook (0.512, the same community stack with an added tier of 47.7 million virtual natural-product structures) and with a different scorer. Its code cells are unchanged and two things are added. An adduct switch lets molecules with neither an \[M+H\]+ nor an \[M-H\]- spectrum reach the notebook\'s training-anchor stage through their \[M+NH4\]+ or formate spectra (16 of the 250 organiser examples, 4 of the 400 visible test molecules). A final stage re-scores each finished list with the core of E112 (Track A and Track B fused with Vrishin\'s analog search), re-orders ranks 2 to 25 and may insert one missing candidate at rank 3; rank 1 is locked. An offline check on the stack\'s cached lists for the 250 holdout molecules predicted no measurable change (proxy 0.4077 to 0.4078, 95% interval -0.0002 to +0.0006). E115 scored **0.511** (ref 59185148), 0.001 below the public notebook, where one rank move is worth about 0.004. So two different team scorers, on two different public notebooks, reached the same result: the score is the public pipeline\'s and our additions change nothing measurable. The scoring run used about 7.6 h of Kaggle\'s 9 h limit, of which our stage is about 40 min. The notebook\'s authors and its Apache 2.0 licence are credited in `members/mrcyrilgoud/final_results/E115/`.
+
 The local columns use our tuned library search as a stand-in for the pipeline\'s lists, so they show the direction of the effect and not its size.
 
 # [VII. Evaluation Method]{.smallcaps}
@@ -532,8 +535,9 @@ The first seven rows are the fit. E601 and E602 were first predicted from a five
 | 18 | 2026-11-29 | \_a | Srinidhi | E502 LambdaRank re-ranker | 0.133 | 0.512 | 59146311 | Fig. 22 |
 | 19 | 2026-11-30 | \_a | Anees | E007 community pipeline + team tail re-rank | 0.512 | 0.512 | 59170093 | Fig. 24 |
 | 20 | 2026-11-30 | solo, then \_b | Praveen | Library-cosine baseline notebook | 0.135 | 0.291 | 59171814 | --- |
-| 25 | 2026-12-01 | \_b | Praveen | E401 DreaMS embedding similarity | 0.000 | 0.291 | 59198552 | --- |
-| 26 | 2026-12-01 | \_b | Praveen | E402 DreaMS → fingerprint head | 0.085 | 0.291 | 59200433 | --- |
+| 25 | 2026-12-01 | \_b | Praveen | E401 DreaMS embedding similarity | 0.000 | 0.511 | 59198552 | Fig. 25 |
+| 26 | 2026-12-01 | \_b | Praveen | E402 DreaMS → fingerprint head | 0.085 | 0.511 | 59200433 | Fig. 25 |
+| 27 | 2026-11-30 | \_b | Cyril | E115 community pipeline + adduct switch + team re-ranking stage | 0.511 | 0.511 | 59185148 | Fig. 25 |
 | 21 | 2026-11-30 | \_a | Nikhil | E202 transformer + losses + metadata | 0.073 | 0.512 | 59188482 | Fig. 23 |
 | 22 | 2026-11-30 | \_a | Nikhil | E201 peak-set transformer | 0.063 | 0.512 | 59190989 | Fig. 23 |
 | 23 | 2026-11-30 | \_a | Anees | E008 team re-rank on ranks 2--25 | 0.506 | | 59193608 | |
@@ -546,13 +550,13 @@ Rows are in Kaggle reference order where the reference is known; dates are Pacif
 :::
 
 ::: {custom-style="Figure Caption"}
-**Fig. 12.** Public leaderboard score of every scored submission in submission order, one panel per Kaggle team. The line is the team\'s best so far. Team \_a\'s step to 0.512 is the community pipeline of Section VI-J.
+**Fig. 12.** Public leaderboard score of every scored submission in submission order, one panel per Kaggle team. The line is the team\'s best so far. Team \_a\'s step to 0.512 and team \_b\'s step to 0.511 (E115) are the community pipelines of Section VI-J; E401\'s 0.000 is a faulty submission.
 :::
 
 ## B. Best results and standing
 
 ::: {custom-style="Table Title"}
-**TABLE VI. Summary for both Kaggle teams (leaderboard snapshot 2026-12-01 06:17 UTC, 6,403 teams, top score 0.573, median 0.455)**
+**TABLE VI. Summary for both Kaggle teams (leaderboard snapshot 2026-12-01 19:00 UTC, 6,449 teams, top score 0.573, median 0.456)**
 :::
 
 |  | **`GROUP_PROGRAMMING_01_a`** | **`GROUP_PROGRAMMING_01_b`** |
@@ -560,13 +564,13 @@ Rows are in Kaggle reference order where the reference is known; dates are Pacif
 | Members | Anees, Yash, Srinidhi, Nikhil | Cyril, Praveen, Vrishin, Prakhar |
 | Baseline (E002) | 0.135 | 0.135 |
 | Best score from our own models | 0.153 (E702, Yash) | **0.291** (E106, Cyril) |
-| Best score overall | **0.512** (E007, community pipeline + team stage, Anees) | 0.291 (E106, Cyril) |
+| Best score overall | **0.512** (E007, community pipeline + team stage, Anees) | 0.511 (E115, community pipeline + team stage, Cyril) |
 | Improvement over baseline, own models | +0.018 (inside the ±0.02 noise) | **+0.156** (2.2 times the baseline) |
-| Improvement over baseline, overall | +0.377, of which the community pipeline accounts for all | +0.156 |
-| Submissions | 12 | 14 |
-| Public rank | 241 of 6,403 (ahead of 96.2%) | 4,706 of 6,403 (ahead of 26.5%) |
+| Improvement over baseline, overall | +0.377, of which the community pipeline accounts for all | +0.376, of which +0.156 is from our own models and the rest from the community pipeline |
+| Submissions | 12 | 15 scored, 1 failed run |
+| Public rank | 553 of 6,449 (ahead of 91.4%) | 817 of 6,449 (ahead of 87.3%) |
 
-The private leaderboard is not visible before the competition ends. Other course-named teams in the same competition on that snapshot: `GROUP_PROGRAMMING_12_a` 0.509, `GROUP_PROGRAMMING_12_b` 0.509, `Group_Programming_10_b` 0.508 and `GROUP_PROGRAMMING_10_A` 0.343. The teams near 0.51 sit in a cluster of several hundred teams produced by the public community notebooks, the same base as our E007.
+The private leaderboard is not visible before the competition ends. Other course-named teams in the same competition on that snapshot: `GROUP_PROGRAMMING_12_a` 0.509, `GROUP_PROGRAMMING_12_b` 0.509, `Group_Programming_10_b` 0.508 and `GROUP_PROGRAMMING_10_A` 0.506. All six course teams now sit in the cluster of well over a thousand teams between 0.50 and 0.52 that the public community notebooks produce, the same base as our E007 and E115. Rank inside that cluster is decided by ties and submission time, which is why team \_a moved from rank 241 to 553 in thirteen hours at an unchanged score. With E106 alone (0.291) team \_b stood at rank 4,706 of 6,403 earlier the same day.
 
 ## C. What produced the improvement
 
@@ -622,7 +626,7 @@ Fig. 14 follows one validation molecule, cyclic AMP, scored as Class 2. Its libr
 
 **9. A small supervised head on a strong pretrained embedding (E402).** DreaMS similarity needs no training and reaches 0.864; a fingerprint head trained on 20,000 spectra reaches 0.498 and overfits after five epochs. Lesson: the pretrained embedding is the asset, and a head trained on little data throws its advantage away.
 
-**10. Re-ranking a saturated pipeline (E007--E009).** Our analog-consensus stage re-ordered ranks 3 to 25 of every list and the public score did not change (0.512 before and after). Letting it reach rank 2 (E008, 0.506) and rank 1 (E009, 0.500) did not help either. Lesson: before building a re-ranker, work out which ranks carry the metric. Under MRR@25 on about 124 public molecules, nothing below rank 2 is visible in the third decimal.
+**10. Re-ranking a saturated pipeline (E007--E009).** Our analog-consensus stage re-ordered ranks 3 to 25 of every list and the public score did not change (0.512 before and after). Letting it reach rank 2 (E008, 0.506) and rank 1 (E009, 0.500) did not help either, and Cyril\'s independent attempt with a stronger scorer on another public notebook (E115, 0.511 against 0.512) ended the same way. Lesson: before building a re-ranker, work out which ranks carry the metric. Under MRR@25 on about 124 public molecules, nothing below rank 2 is visible in the third decimal.
 
 **11. Smaller negative results.**
 
@@ -743,7 +747,7 @@ Each item is tied to a measurement in this report.
 | **Member** | **Responsibilities** | **Work completed (evidence in repo)** |
 |------------------|--------------------------|----------------------------|
 | Anees Saheba Guddi | Team leader; shared pipeline, EDA, baseline, team \_a submissions, report and slides | Shared code in `src/` (cleaning, reference build, library search, metric, validation, features, scorer interface); EDA notebook and nine figures; E001/E002 baselines and the team \_a baseline submission (0.135); library-search tuning E003--E006 (0.879 → 0.929); competition summary, member guides and task briefs; review and integration of every member\'s work into main; E006 submission; community pipeline with team re-ranking stage E007--E009; report; Kaggle notebook template |
-| Cyril Goud Bhooma Goud | Team \_b leader; modeling, evaluation and team \_b submissions | Fingerprint MLPs E101, E102 and blend E103; cross-validated re-analysis, Class 2 split and cosine gate (E104, E105); baseline discrepancy audit; E106 (team best, 0.291) and E107; leaderboard proxy; post-E106 experiments E108--E114 including E112; the automated experiment loop; seven of team \_b\'s twelve submissions; 26 unit tests |
+| Cyril Goud Bhooma Goud | Team \_b leader; modeling, evaluation and team \_b submissions | Fingerprint MLPs E101, E102 and blend E103; cross-validated re-analysis, Class 2 split and cosine gate (E104, E105); baseline discrepancy audit; E106 (team best, 0.291) and E107; leaderboard proxy; post-E106 experiments E108--E114 including E112; the automated experiment loop; seven of team \_b\'s twelve submissions; 26 unit tests; E115, a public community pipeline with an adduct switch and the E112 core as a final stage (0.511) |
 | Nikhil Kanaparthi | Modeling: peak-set transformer → fingerprint | Peak-set transformer E201 and neutral-loss/metadata variant E202, trained and submitted (0.063 and 0.073 public); found and corrected the 64-against-32 peak mismatch between the training loader and validation; tests |
 | Prakhar Kumar Singh | Modeling: contrastive spectrum--molecule retrieval | Dual-encoder InfoNCE model E301 and same-formula hard-negative variant E302, trained and submitted (0.130 and 0.125 public); blend study E303 with a tuning/confirmation split; nine unit tests |
 | Praveen Seera | Modeling: pretrained DreaMS embeddings | DreaMS similarity search E401 (0.864 local); DreaMS fingerprint head E402 (0.498); blend study E403 (0.885). Kaggle: E402 0.085; E401 0.000 (faulty submission, see VI-I) |
@@ -868,6 +872,14 @@ Screenshots of the Kaggle submissions pages for both teams.
 
 ::: {custom-style="Figure Caption"}
 **Fig. 24.** Team \_a, all twelve submissions with their public scores (screenshot of the Kaggle submissions page, 2026-12-01): the baseline E002 (0.135), E711 (0.130), E702 (0.153), E006 (0.135), the community pipeline unchanged (0.512), E501 (0.134), E502 (0.133), E007 (0.512), E202 (0.073), E201 (0.063), E008 (0.506) and E009 (0.500).
+:::
+
+::: {custom-style="Figure"}
+![](./figures/evidence_team_b.png){width="6.30in"}
+:::
+
+::: {custom-style="Figure Caption"}
+**Fig. 25.** Team \_b, all submissions with their public scores (two screenshots of the Kaggle submissions page joined, 2026-12-01): E103 (0.137), E102 (0.098), E101 (0.089), the baseline (0.135), E106 (0.291), E601 (0.144), E602 (0.235), E107 (0.178), E112 (0.282), E301 (0.130), E302 (0.125), the baseline copy (0.135), E115 (0.511), one E401 run that failed, E401 (0.000) and E402 (0.085).
 :::
 
 # [References]{.smallcaps}

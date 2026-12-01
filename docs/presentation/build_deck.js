@@ -323,7 +323,7 @@ startSection("Proposed Solution and Models");
     ["E009 selective leader change", "1–25", "0.129 → 0.143", "0.500"]], { y: 1.6, colW: [4.2, 3.2, 2.6, W - 2 * M - 10.0] });
   const w = (W - 2 * M - 0.4) / 2;
   card(s, M, 4.3, w, 1.8, "What is ours", "One stage after the pipeline's last step: analog search over 1.2M training spectra, candidates scored by similarity to analog structures, fused by reciprocal rank. Fails closed.");
-  card(s, M + w + 0.4, 4.3, w, 1.8, "What it shows", "The 0.512 belongs to the community pipeline. Re-ordering the tail did not move the score, and reaching ranks 2 and 1 lowered it slightly (0.506, 0.500, inside the ±0.02 noise). E007 stays our Model 3.");
+  card(s, M + w + 0.4, 4.3, w, 1.8, "What it shows", "The 0.512 belongs to the community pipeline. Re-ordering the tail did not move the score; reaching ranks 2 and 1 lowered it slightly. Cyril's E115 on team _b (another public notebook, the E112 scorer) gave 0.511 against 0.512: same result.");
 }
 
 // ---- 5. Evaluation --------------------------------------------------------------------------
@@ -347,8 +347,8 @@ startSection("Evaluation and Results");
   const s = content("Kaggle performance over time for both teams", "Anees",
     "Team _b: 0.135 to 0.291 from our own models. Team _a: 0.153 from our own models, 0.512 with the community pipeline. Submissions were concentrated in the last four days, which cost us.");
   image(s, "fig12_score_over_time.png", M, 1.45, 7.3, 5.3, 1425, 1026);
-  table(s, [["", "Team _a", "Team _b"], ["Baseline", "0.135", "0.135"], ["Best, own models", "0.153", "0.291"], ["Best overall", "0.512", "0.291"], ["Submissions", "12", "12"], ["Public rank", "241", "4,706"]], { x: 8.3, y: 1.6, w: W - M - 8.3, colW: [1.9, 1.25, 1.28], fontSize: 13 });
-  text(s, "Rank out of 6,403 teams on Dec 1. Team _a's 0.512 is the community pipeline.", { x: 8.3, y: 4.9, w: W - M - 8.3, h: 0.9, fontSize: 12, color: C.accent5 });
+  table(s, [["", "Team _a", "Team _b"], ["Baseline", "0.135", "0.135"], ["Best, own models", "0.153", "0.291"], ["Best overall", "0.512", "0.511"], ["Submissions", "12", "15"], ["Public rank", "553", "817"]], { x: 8.3, y: 1.6, w: W - M - 8.3, colW: [1.9, 1.25, 1.28], fontSize: 13 });
+  text(s, "Rank out of 6,449 teams on Dec 1. Both best-overall scores are a public community pipeline plus a team stage (E007, E115).", { x: 8.3, y: 4.9, w: W - M - 8.3, h: 0.9, fontSize: 12, color: C.accent5 });
 }
 {
   const s = content("A worked example: cyclic AMP scored as a Class 2 molecule", "Cyril",
@@ -398,7 +398,7 @@ startSection("Conclusion");
   const s = content("Who did what", "Anees", "Contribution table from the report.");
   table(s, [["Member", "Kaggle team", "Models", "Best public score"],
     ["Anees Saheba Guddi", "_a (leader)", "Shared pipeline, EDA, baselines E001/E002, tuned search E006, Model 3 E007–E009", "0.135 own; 0.512 with pipeline"],
-    ["Cyril Goud Bhooma Goud", "_b (leader)", "MLPs E101/E102, blend E103, E106, E107, E112, proxy, experiment loop", "0.291"],
+    ["Cyril Goud Bhooma Goud", "_b (leader)", "MLPs E101/E102, blend E103, E106, E107, E112, E115, proxy, experiment loop", "0.291 own; 0.511 with pipeline"],
     ["Nikhil Kanaparthi", "_a", "Peak-set transformers E201, E202", "0.073"],
     ["Prakhar Kumar Singh", "_b", "Contrastive retrieval E301, E302, E303", "0.130"],
     ["Praveen Seera", "_b", "DreaMS models E401, E402, E403", "0.085 (E402)"],
