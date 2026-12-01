@@ -196,7 +196,7 @@ Table II lists every model with a result in the repository, in the order of Sect
 | E202 | Nikhil (\_a) | E201 + neutral-loss encoding and metadata tokens | 0.3152 | --- | 0.073 |
 | E401 | Praveen (\_b) | Pretrained DreaMS embedding similarity | 0.8635 | --- | 0.000 (see VI-I) |
 | E402 | Praveen (\_b) | DreaMS embedding → fingerprint head | 0.4981 | --- | 0.085 |
-| E403 | Praveen (\_b) | DreaMS similarity blended with library cosine | 0.8848 | --- | submitted Dec 1, not scored by the report date |
+| E403 | Praveen (\_b) | DreaMS similarity blended with library cosine | 0.8848 | --- | 0.101 |
 | E007 | Anees (\_a) | Public community pipeline + team analog-consensus tail re-rank | see VI-J | see VI-J | 0.512 |
 
 ## A. Tuned library search (Anees, E003--E006)
@@ -409,7 +409,7 @@ Both were trained on a reduced budget: 69,780 spectra (at most three per structu
 
 **E403, blend.** The E401 similarity blended with the library cosine over a sweep of weights. The best setting, 70% DreaMS and 30% cosine, reaches 0.8848: above DreaMS alone and below the cosine baseline measured in the same run (0.8970).
 
-DreaMS has the best top-10 accuracy among the Class 1 scorers (0.988), so the right structure is nearly always close to the top, but it separates the first candidate from its isomers less well than direct peak matching. **Kaggle.** Both models were submitted from offline notebooks on Dec 1. E402 scored **0.085** (ref 59200433), in line with the other fingerprint predictors confined to the training library (E101 0.089, E102 0.098). E401 scored **0.000** (ref 59198552). A model with 0.864 local MRR cannot rank every public molecule outside the top 25 by chance, and E402 uses the same embeddings and scores above zero, so we read the 0.000 as a fault in the E401 submission notebook (most likely in how it writes or keys the candidate lists on the hidden test) and not as a measurement of DreaMS similarity. We did not have time to diagnose it before this report, so E401 has no valid public score. E403 was submitted afterwards and was still running. An earlier submission from the same account (row 20 of Table V) was a copy of the library-cosine baseline (0.135), not a DreaMS model.
+DreaMS has the best top-10 accuracy among the Class 1 scorers (0.988), so the right structure is nearly always close to the top, but it separates the first candidate from its isomers less well than direct peak matching. **Kaggle.** All three models were submitted from offline notebooks on Dec 1. E402 scored **0.085** (ref 59200433), in line with the other fingerprint predictors confined to the training library (E101 0.089, E102 0.098). E401 scored **0.000** (ref 59198552). A model with 0.864 local MRR cannot rank every public molecule outside the top 25 by chance, and E402 uses the same embeddings and scores above zero, so we read the 0.000 as a fault in the E401 submission notebook (most likely in how it writes or keys the candidate lists on the hidden test) and not as a measurement of DreaMS similarity. We did not have time to diagnose it before this report, so E401 has no valid public score. E403, the blend, scored **0.101**: above the fingerprint head and below the library-cosine baseline (0.135) that makes up 30% of it, so on the hidden test the DreaMS similarity lowers the cosine ranking where locally it nearly matched it (Fig. 26). An earlier submission from the same account (row 20 of Table V) was a copy of the library-cosine baseline (0.135), not a DreaMS model.
 
 | **Model** | **Training** | **MRR@25** | **Top-1** | **Top-10** | **Top-25** |
 |---------------------------|------------------|---------|---------|---------|---------|
@@ -538,6 +538,7 @@ The first seven rows are the fit. E601 and E602 were first predicted from a five
 | 25 | 2026-12-01 | \_b | Praveen | E401 DreaMS embedding similarity | 0.000 | 0.511 | 59198552 | Fig. 25 |
 | 26 | 2026-12-01 | \_b | Praveen | E402 DreaMS → fingerprint head | 0.085 | 0.511 | 59200433 | Fig. 25 |
 | 27 | 2026-11-30 | \_b | Cyril | E115 community pipeline + adduct switch + team re-ranking stage | 0.511 | 0.511 | 59185148 | Fig. 25 |
+| 28 | 2026-12-01 | \_b | Praveen | E403 DreaMS similarity + library cosine blend | 0.101 | 0.511 | not recorded | Fig. 26 |
 | 21 | 2026-11-30 | \_a | Nikhil | E202 transformer + losses + metadata | 0.073 | 0.512 | 59188482 | Fig. 23 |
 | 22 | 2026-11-30 | \_a | Nikhil | E201 peak-set transformer | 0.063 | 0.512 | 59190989 | Fig. 23 |
 | 23 | 2026-11-30 | \_a | Anees | E008 team re-rank on ranks 2--25 | 0.506 | | 59193608 | |
@@ -550,7 +551,7 @@ Rows are in Kaggle reference order where the reference is known; dates are Pacif
 :::
 
 ::: {custom-style="Figure Caption"}
-**Fig. 12.** Public leaderboard score of every scored submission in submission order, one panel per Kaggle team. The line is the team\'s best so far. Team \_a\'s step to 0.512 and team \_b\'s step to 0.511 (E115) are the community pipelines of Section VI-J; E401\'s 0.000 is a faulty submission.
+**Fig. 12.** Public leaderboard score of every scored submission in submission order, one panel per Kaggle team. The line is the team\'s best so far. Team \_a\'s step to 0.512 and team \_b\'s step to 0.511 (E115) are the community pipelines of Section VI-J; E401\'s 0.000 is a faulty submission. E403 (0.101) was scored after the team \_b screenshot of Fig. 25 was taken.
 :::
 
 ## B. Best results and standing
@@ -567,7 +568,7 @@ Rows are in Kaggle reference order where the reference is known; dates are Pacif
 | Best score overall | **0.512** (E007, community pipeline + team stage, Anees) | 0.511 (E115, community pipeline + team stage, Cyril) |
 | Improvement over baseline, own models | +0.018 (inside the ±0.02 noise) | **+0.156** (2.2 times the baseline) |
 | Improvement over baseline, overall | +0.377, of which the community pipeline accounts for all | +0.376, of which +0.156 is from our own models and the rest from the community pipeline |
-| Submissions | 12 | 15 scored, 1 failed run |
+| Submissions | 12 | 16 scored, 1 failed run |
 | Public rank | 553 of 6,449 (ahead of 91.4%) | 817 of 6,449 (ahead of 87.3%) |
 
 The private leaderboard is not visible before the competition ends. Other course-named teams in the same competition on that snapshot: `GROUP_PROGRAMMING_12_a` 0.509, `GROUP_PROGRAMMING_12_b` 0.509, `Group_Programming_10_b` 0.508 and `GROUP_PROGRAMMING_10_A` 0.506. All six course teams now sit in the cluster of well over a thousand teams between 0.50 and 0.52 that the public community notebooks produce, the same base as our E007 and E115. Rank inside that cluster is decided by ties and submission time, which is why team \_a moved from rank 241 to 553 in thirteen hours at an unchanged score. With E106 alone (0.291) team \_b stood at rank 4,706 of 6,403 earlier the same day.
@@ -750,7 +751,7 @@ Each item is tied to a measurement in this report.
 | Cyril Goud Bhooma Goud | Team \_b leader; modeling, evaluation and team \_b submissions | Fingerprint MLPs E101, E102 and blend E103; cross-validated re-analysis, Class 2 split and cosine gate (E104, E105); baseline discrepancy audit; E106 (team best, 0.291) and E107; leaderboard proxy; post-E106 experiments E108--E114 including E112; the automated experiment loop; seven of team \_b\'s twelve submissions; 26 unit tests; E115, a public community pipeline with an adduct switch and the E112 core as a final stage (0.511) |
 | Nikhil Kanaparthi | Modeling: peak-set transformer → fingerprint | Peak-set transformer E201 and neutral-loss/metadata variant E202, trained and submitted (0.063 and 0.073 public); found and corrected the 64-against-32 peak mismatch between the training loader and validation; tests |
 | Prakhar Kumar Singh | Modeling: contrastive spectrum--molecule retrieval | Dual-encoder InfoNCE model E301 and same-formula hard-negative variant E302, trained and submitted (0.130 and 0.125 public); blend study E303 with a tuning/confirmation split; nine unit tests |
-| Praveen Seera | Modeling: pretrained DreaMS embeddings | DreaMS similarity search E401 (0.864 local); DreaMS fingerprint head E402 (0.498); blend study E403 (0.885). Kaggle: E402 0.085; E401 0.000 (faulty submission, see VI-I) |
+| Praveen Seera | Modeling: pretrained DreaMS embeddings | DreaMS similarity search E401 (0.864 local); DreaMS fingerprint head E402 (0.498); blend study E403 (0.885). Kaggle: E403 0.101; E402 0.085; E401 0.000 (faulty submission, see VI-I) |
 | Srinidhi Gowda Jayaramegowda | Modeling: spectral entropy similarity, LightGBM re-ranker | Baseline error study (91% of misses are isomers); entropy similarity E500--E511 (0.929); LambdaRank re-ranker E502 (0.911) with feature-importance analysis; 66 unit tests; both models submitted (0.134 and 0.133 public) |
 | Vrishin Dharmesh Kunnatham Parambath | Modeling: analog search, COCONUT candidate expansion | Sparse analog search E601 (0.934 local, 0.144 public); COCONUT candidate table and E602 (0.235 public); leak-safe hidden-structure evaluation (0.508); the scorer is one half of the E108/E112 fusion and the basis of the E007 stage |
 | Yash Shevkar | Modeling: analog enumeration, spectrum → SELFIES transformer | Analog + modification enumeration E701/E710/E711 (0.130 public); SELFIES transformer E702 trained and submitted (0.153 public, team \_a best); failure analysis figure |
@@ -788,7 +789,7 @@ Each item is tied to a measurement in this report.
 | 9 | Blend against gate frontier | Cyril, E105 analysis |
 | 11 | Proxy prediction against public score | Cyril, from Table IV |
 | 12, 13 | Public score over time; local validation against public score | `docs/report/final/make_figures.py`, from Tables II and V |
-| 15--24 | Kaggle submission screenshots | Each member, `results/leaderboard_evidence/` |
+| 15--26 | Kaggle submission screenshots | Each member, `results/leaderboard_evidence/` |
 
 # [Appendix C. Kaggle evidence]{.smallcaps}
 
@@ -880,6 +881,14 @@ Screenshots of the Kaggle submissions pages for both teams.
 
 ::: {custom-style="Figure Caption"}
 **Fig. 25.** Team \_b, all submissions with their public scores (two screenshots of the Kaggle submissions page joined, 2026-12-01): E103 (0.137), E102 (0.098), E101 (0.089), the baseline (0.135), E106 (0.291), E601 (0.144), E602 (0.235), E107 (0.178), E112 (0.282), E301 (0.130), E302 (0.125), the baseline copy (0.135), E115 (0.511), one E401 run that failed, E401 (0.000) and E402 (0.085).
+:::
+
+::: {custom-style="Figure"}
+![](./figures/evidence_praveen.png){width="6.30in"}
+:::
+
+::: {custom-style="Figure Caption"}
+**Fig. 26.** Team \_b: the DreaMS models E403 (0.101), E402 (0.085) and E401 (0.000, faulty submission).
 :::
 
 # [References]{.smallcaps}

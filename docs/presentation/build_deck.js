@@ -285,8 +285,8 @@ startSection("Proposed Solution and Models");
 }
 {
   const s = content("Pretrained DreaMS embeddings (Praveen)", "Praveen",
-    "E401 uses pretrained DreaMS embeddings with no training: 0.864. E402 trains a small fingerprint head on 20k spectra: 0.498, overfits. E403 blend 0.885. Best top-10 accuracy of the Class 1 scorers. On Kaggle: E402 0.085; E401 returned 0.000, a fault in the submission notebook and not a measure of the model; E403 was submitted on Dec 1 and had no score by the deadline.");
-  table(s, [["Model", "Training", "MRR@25", "Top-1", "Top-10", "Kaggle"], ["E401 DreaMS similarity", "none (pretrained)", "0.864", "0.788", "0.988", "0.000 (notebook fault)"], ["E402 DreaMS → fingerprint head", "20,000 spectra", "0.498", "0.332", "0.844", "0.085"], ["E403 70% DreaMS + 30% cosine", "weight sweep", "0.885", "0.824", "0.988", "submitted Dec 1"], ["Library cosine, same run", "none", "0.897", "—", "—", "0.135"]], { y: 1.6, colW: [3.9, 2.3, 1.2, 1.1, 1.1, W - 2 * M - 9.6] });
+    "E401 uses pretrained DreaMS embeddings with no training: 0.864. E402 trains a small fingerprint head on 20k spectra: 0.498, overfits. E403 blend 0.885. Best top-10 accuracy of the Class 1 scorers. On Kaggle: E402 0.085; E401 returned 0.000, a fault in the submission notebook and not a measure of the model; E403, the blend, scored 0.101, below the 0.135 of library cosine alone.");
+  table(s, [["Model", "Training", "MRR@25", "Top-1", "Top-10", "Kaggle"], ["E401 DreaMS similarity", "none (pretrained)", "0.864", "0.788", "0.988", "0.000 (notebook fault)"], ["E402 DreaMS → fingerprint head", "20,000 spectra", "0.498", "0.332", "0.844", "0.085"], ["E403 70% DreaMS + 30% cosine", "weight sweep", "0.885", "0.824", "0.988", "0.101"], ["Library cosine, same run", "none", "0.897", "—", "—", "0.135"]], { y: 1.6, colW: [3.9, 2.3, 1.2, 1.1, 1.1, W - 2 * M - 9.6] });
   const w = (W - 2 * M - 0.4) / 2;
   card(s, M, 4.2, w, 1.8, "What worked", "The pretrained embedding is a strong similarity measure with no training: the right structure is in the top 10 for 98.8% of molecules.");
   card(s, M + w + 0.4, 4.2, w, 1.8, "What did not", "A small supervised head on 20k spectra overfits after five epochs and throws the embedding's advantage away.");
@@ -347,7 +347,7 @@ startSection("Evaluation and Results");
   const s = content("Kaggle performance over time for both teams", "Anees",
     "Team _b: 0.135 to 0.291 from our own models. Team _a: 0.153 from our own models, 0.512 with the community pipeline. Submissions were concentrated in the last four days, which cost us.");
   image(s, "fig12_score_over_time.png", M, 1.45, 7.3, 5.3, 1425, 1026);
-  table(s, [["", "Team _a", "Team _b"], ["Baseline", "0.135", "0.135"], ["Best, own models", "0.153", "0.291"], ["Best overall", "0.512", "0.511"], ["Submissions", "12", "15"], ["Public rank", "553", "817"]], { x: 8.3, y: 1.6, w: W - M - 8.3, colW: [1.9, 1.25, 1.28], fontSize: 13 });
+  table(s, [["", "Team _a", "Team _b"], ["Baseline", "0.135", "0.135"], ["Best, own models", "0.153", "0.291"], ["Best overall", "0.512", "0.511"], ["Submissions", "12", "16"], ["Public rank", "553", "817"]], { x: 8.3, y: 1.6, w: W - M - 8.3, colW: [1.9, 1.25, 1.28], fontSize: 13 });
   text(s, "Rank out of 6,449 teams on Dec 1. Both best-overall scores are a public community pipeline plus a team stage (E007, E115).", { x: 8.3, y: 4.9, w: W - M - 8.3, h: 0.9, fontSize: 12, color: C.accent5 });
 }
 {
@@ -401,7 +401,7 @@ startSection("Conclusion");
     ["Cyril Goud Bhooma Goud", "_b (leader)", "MLPs E101/E102, blend E103, E106, E107, E112, E115, proxy, experiment loop", "0.291 own; 0.511 with pipeline"],
     ["Nikhil Kanaparthi", "_a", "Peak-set transformers E201, E202", "0.073"],
     ["Prakhar Kumar Singh", "_b", "Contrastive retrieval E301, E302, E303", "0.130"],
-    ["Praveen Seera", "_b", "DreaMS models E401, E402, E403", "0.085 (E402)"],
+    ["Praveen Seera", "_b", "DreaMS models E401, E402, E403", "0.101 (E403)"],
     ["Srinidhi Gowda Jayaramegowda", "_a", "Entropy similarity E501, LambdaRank E502", "0.134"],
     ["Vrishin D. Kunnatham Parambath", "_b", "Analog search E601, COCONUT expansion E602", "0.235"],
     ["Yash Shevkar", "_a", "Analog enumeration E711, SELFIES transformer E702", "0.153"]],
