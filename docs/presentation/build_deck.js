@@ -87,9 +87,15 @@ function ringBadge(s, x, y, w, label) {
   hex(s, x, y, w, { fill: C.text2, name: "section ring" });
   s.addText(label, { isTextBox: true, margin: 0, x, y, w, h: w * HEXH, align: "center", valign: "middle", fontSize: 18, bold: true, color: C.background1, fontFace: THEME.headFontFace });
 }
-function cornerRings(s, color, lt) {
-  lattice(s, W - 1.78, 0.2, 3, 2, 0.5, { line: color, lt: lt || 0, lw: 1, skip: ["0,1", "2,1"] });
-  atom(s, W - 1.78 + 0.5 * 0.75 * 3 - 0.02, 0.2 + 0.5 * HEXH * 0.5, 0.05, HEX.accent2);
+// one aromatic ring with two substituents: the benzene symbol, drawn small in the corner
+function cornerRings(s, color) {
+  const w = 0.66, h = w * HEXH, x = W - M - w - 0.42, y = 0.42, cx = x + w / 2, cy = y + h / 2;
+  hex(s, x, y, w, { line: color, lw: 1.5, name: "aromatic ring" });
+  s.addShape(pres.shapes.OVAL, { x: cx - 0.17, y: cy - 0.17, w: 0.34, h: 0.34, line: { color, width: 1.25 }, objectName: "aromatic circle" });
+  bond(s, x + w, cy, x + w + 0.3, cy, color, 1.5);                       // para substituent
+  atom(s, x + w + 0.37, cy, 0.075, HEX.accent2);
+  bond(s, x + w / 4, y, x + w / 4 - 0.15, y - 0.2, color, 1.5);          // ortho substituent
+  atom(s, x + w / 4 - 0.18, y - 0.25, 0.055, HEX.accent1);
 }
 function titleArt(s) {
   const x0 = 8.0, y0 = 0.55, w = 1.25, h = w * HEXH;
@@ -113,7 +119,7 @@ function content(title, presenter, notes) {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: section });
   s.addText(title, { placeholder: "title" });
   ringBadge(s, M, 0.47, 0.82, String(sectionNo));
-  cornerRings(s, HEX.accent3, 0);
+  cornerRings(s, HEX.accent3);
   s.addNotes((presenter ? `Presenter: ${presenter}. ` : "") + (notes || ""));
   return s;
 }
@@ -364,8 +370,7 @@ startSection("Conclusion");
   s.addText("Next steps", { isTextBox: true, margin: 0, x: M + w + 0.5, y: 1.8, w, h: 0.45, fontSize: 20, bold: true, color: C.accent3 });
   s.addText(["Enlarge the candidate pool beyond COCONUT and measure reach", "Fuse E106 with analog search to recover Class 1", "Condition the SELFIES decoder on precursor mass", "Train the transformers and the DreaMS head on the full data"].map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1 } })), { isTextBox: true, margin: 0, x: M + w + 0.5, y: 2.35, w, h: 3.6, fontSize: 16, color: C.background1, paraSpaceAfter: 10, valign: "top" });
   s.addText("Baseline 0.135  →  0.291 with our own models  ·  0.512 with a community pipeline", { isTextBox: true, margin: 0, x: M, y: 6.3, w: W - 2 * M, h: 0.5, fontSize: 18, bold: true, color: C.background1 });
-  lattice(s, W - 2.75, 0.3, 4, 2, 0.72, { line: HEX.accent3, lt: 35, lw: 1.25, skip: ["0,1", "3,1"], filled: ["2,0"], fillColor: HEX.accent1, ft: 30 });
-  atom(s, W - 2.75 + 0.72 * 0.75 * 4 + 0.06, 0.3 + 0.72 * HEXH * 0.5, 0.07, HEX.accent2);
+  cornerRings(s, HEX.accent3);
   s.addNotes("Presenter: Anees. Close with the one-line finding and the numbers.");
 }
 {
