@@ -13,9 +13,9 @@ const THEME = {
   headFontFace: "Cambria",
   bodyFontFace: "Calibri",
   colors: {
-    dk1: "16262B", lt1: "FFFFFF", dk2: "0F4C4C", lt2: "EEF4F3",
-    accent1: "0F6B6B", accent2: "E0703F", accent3: "7FB8AD", accent4: "C9A227",
-    accent5: "5B6C73", accent6: "B23A48", hlink: "0F6B6B", folHlink: "5B6C73",
+    dk1: "1B2A5B", lt1: "FFFFFF", dk2: "1B2A5B", lt2: "E9F6F4",
+    accent1: "2A9D97", accent2: "E0703F", accent3: "9FD8D3", accent4: "C9A227",
+    accent5: "5E6B85", accent6: "B23A48", hlink: "2A9D97", folHlink: "5E6B85",
   },
 };
 const HEX = THEME.colors;
@@ -31,10 +31,10 @@ const M = 0.6;
 
 pres.defineSlideMaster({
   title: "TITLE_DARK",
-  background: { color: HEX.dk2 },
+  background: { color: HEX.lt1 },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: M, y: 1.9, w: 7.3, h: 2.4, fontSize: 36, bold: true, color: C.background1, align: "left", valign: "top" }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: M, y: 4.45, w: 7.3, h: 2.4, fontSize: 17, color: C.background2, align: "left", valign: "top" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: M, y: 0.6, w: W - 2 * M, h: 1.7, fontSize: 38, bold: true, color: C.text2, align: "left", valign: "top" }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: M, y: 2.4, w: W - 2 * M, h: 1.9, fontSize: 17, color: C.text1, align: "left", valign: "top" }, text: "" } },
   ],
 });
 pres.defineSlideMaster({
@@ -49,9 +49,9 @@ pres.defineSlideMaster({
 });
 pres.defineSlideMaster({
   title: "CLOSING_DARK",
-  background: { color: HEX.dk2 },
+  background: { color: HEX.lt1 },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: M, y: 0.5, w: W - 2 * M - 2.6, h: 1.1, fontSize: 30, bold: true, color: C.background1, align: "left", valign: "middle" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: M, y: 0.5, w: W - 2 * M - 2.0, h: 1.1, fontSize: 30, bold: true, color: C.text2, align: "left", valign: "middle" }, text: "" } },
   ],
 });
 
@@ -83,34 +83,91 @@ const PEAKS = [[0.04, 0.12], [0.10, 0.3], [0.16, 0.18], [0.24, 0.55], [0.29, 0.2
 function spectrum(s, x, y, w, h, color, t) {
   PEAKS.forEach(([px, ph]) => s.addShape(pres.shapes.RECTANGLE, { x: x + px * w, y: y + h * (1 - ph), w: 0.045, h: h * ph, fill: { color, transparency: t || 0 }, line: { type: "none" }, objectName: "peak" }));
 }
+const NAVY = HEX.dk1, MINT = HEX.accent3;
+const STROKE = (w) => ({ color: NAVY, width: w || 1.75 });
 function ringBadge(s, x, y, w, label) {
-  hex(s, x, y, w, { fill: C.text2, name: "section ring" });
-  s.addText(label, { isTextBox: true, margin: 0, x, y, w, h: w * HEXH, align: "center", valign: "middle", fontSize: 18, bold: true, color: C.background1, fontFace: THEME.headFontFace });
+  hex(s, x, y, w, { fill: MINT, line: NAVY, lw: 1.75, name: "section ring" });
+  s.addText(label, { isTextBox: true, margin: 0, x, y, w, h: w * HEXH, align: "center", valign: "middle", fontSize: 18, bold: true, color: C.text2, fontFace: THEME.headFontFace });
 }
-// one aromatic ring with two substituents: the benzene symbol, drawn small in the corner
-function cornerRings(s, color) {
-  const w = 0.66, h = w * HEXH, x = W - M - w - 0.42, y = 0.42, cx = x + w / 2, cy = y + h / 2;
-  hex(s, x, y, w, { line: color, lw: 1.5, name: "aromatic ring" });
-  s.addShape(pres.shapes.OVAL, { x: cx - 0.17, y: cy - 0.17, w: 0.34, h: 0.34, line: { color, width: 1.25 }, objectName: "aromatic circle" });
-  bond(s, x + w, cy, x + w + 0.3, cy, color, 1.5);                       // para substituent
-  atom(s, x + w + 0.37, cy, 0.075, HEX.accent2);
-  bond(s, x + w / 4, y, x + w / 4 - 0.15, y - 0.2, color, 1.5);          // ortho substituent
-  atom(s, x + w / 4 - 0.18, y - 0.25, 0.055, HEX.accent1);
+// ball-and-stick molecule: a centre atom with satellites at the given angles (degrees)
+function molecule(s, cx, cy, r, angles, o = {}) {
+  const len = r * 2.6;
+  angles.forEach((deg) => { const a = (deg * Math.PI) / 180; bond(s, cx, cy, cx + len * Math.cos(a), cy + len * Math.sin(a), NAVY, 1.75); });
+  angles.forEach((deg, i) => { const a = (deg * Math.PI) / 180, rr = r * (i % 2 ? 0.62 : 0.78);
+    s.addShape(pres.shapes.OVAL, { x: cx + len * Math.cos(a) - rr, y: cy + len * Math.sin(a) - rr, w: 2 * rr, h: 2 * rr, fill: { color: o.satFill || MINT }, line: o.plain ? { type: "none" } : STROKE(), objectName: "atom" }); });
+  s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, fill: { color: MINT }, line: o.plain ? { type: "none" } : STROKE(), objectName: "atom" });
 }
-function titleArt(s) {
-  const x0 = 8.0, y0 = 0.55, w = 1.25, h = w * HEXH;
-  lattice(s, x0, y0, 4, 4, w, { line: HEX.accent3, lt: 35, lw: 1.5, skip: ["0,0", "3,0", "0,3", "3,3", "1,3"], filled: ["1,1", "2,2"], fillColor: HEX.accent1, ft: 35 });
-  // substituents: bonds leaving the ring system, ending in atoms
-  const v = (c, r, k) => { const cx = x0 + c * 0.75 * w + w / 2, cy = y0 + r * h + (c % 2) * h / 2 + h / 2; const a = (Math.PI / 3) * k; return [cx + (w / 2) * Math.cos(a), cy + (w / 2) * Math.sin(a)]; };
-  [[1, 0, 4, -0.55, -0.35], [2, 0, 5, 0.5, -0.22], [3, 1, 0, 0.6, 0.0], [3, 2, 1, 0.5, 0.42], [0, 1, 3, -0.6, 0.0], [0, 2, 2, -0.45, 0.45]].forEach(([c, r, k, dx, dy], i) => {
-    const [vx, vy] = v(c, r, k);
-    bond(s, vx, vy, vx + dx, vy + dy, HEX.accent3, 1.5, 25);
-    atom(s, vx + dx, vy + dy, i % 2 ? 0.11 : 0.085, i % 2 ? HEX.accent2 : HEX.lt2, 0);
-  });
-  spectrum(s, 8.2, 5.55, 4.4, 1.2, HEX.accent3, 30);
-  s.addShape(pres.shapes.LINE, { x: 8.1, y: 6.75, w: 4.65, h: 0, line: { color: HEX.accent3, width: 1, transparency: 30 }, objectName: "m/z axis" });
-  s.addText("m/z", { isTextBox: true, margin: 0, x: 12.2, y: 6.8, w: 0.6, h: 0.25, fontSize: 10, italic: true, color: C.accent3, align: "right" });
+function sparkle(s, cx, cy, d) {
+  bond(s, cx - d, cy - d, cx + d, cy + d, MINT, 2.5); bond(s, cx - d, cy + d, cx + d, cy - d, MINT, 2.5);
 }
+function dotted(s, cx, cy, r) {
+  s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, line: { color: MINT, width: 3, dashType: "sysDot" }, objectName: "dotted ring" });
+}
+function hexCluster(s, x, y, w) {
+  const h = w * HEXH;
+  hex(s, x, y + h / 2, w, { fill: MINT, name: "ring" });
+  hex(s, x + 0.75 * w, y, w, { line: MINT, lw: 2.5, name: "ring" });
+  hex(s, x + 0.75 * w, y + h, w, { line: MINT, lw: 2.5, name: "ring" });
+}
+function atomSymbol(s, cx, cy, r) {
+  [0, 60, 120].forEach((rot) => s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r * 0.38, w: 2 * r, h: r * 0.76, rotate: rot, line: STROKE(), objectName: "orbit" }));
+  s.addShape(pres.shapes.OVAL, { x: cx - r * 0.2, y: cy - r * 0.2, w: r * 0.4, h: r * 0.4, fill: { color: MINT }, line: STROKE(), objectName: "nucleus" });
+}
+// parts of a tilted piece of glassware share one axis: place each part's centre along it
+function along(cx, cy, deg, d) { const a = (deg * Math.PI) / 180; return [cx + d * Math.sin(a), cy - d * Math.cos(a)]; }
+function part(s, shape, cx, cy, w, h, deg, o = {}) {
+  const opt = { x: cx - w / 2, y: cy - h / 2, w, h, rotate: deg, objectName: o.name || "glass" };
+  if (o.fill) opt.fill = { color: o.fill };
+  opt.line = o.noLine ? { type: "none" } : STROKE();
+  if (shape === pres.shapes.ROUNDED_RECTANGLE) opt.rectRadius = o.radius || 0.08;
+  s.addShape(shape, opt);
+}
+function testTube(s, cx, cy, len, deg) {
+  const w = 0.36;
+  part(s, pres.shapes.ROUNDED_RECTANGLE, cx, cy, w, len, deg, { fill: HEX.lt1, radius: 0.18 });
+  const [lx, ly] = along(cx, cy, deg, -len * 0.2);
+  part(s, pres.shapes.ROUNDED_RECTANGLE, lx, ly, w * 0.5, len * 0.48, deg, { fill: MINT, noLine: true, radius: 0.09 });
+  const [tx, ty] = along(cx, cy, deg, len / 2);
+  part(s, pres.shapes.ROUNDED_RECTANGLE, tx, ty, w * 1.45, 0.13, deg, { fill: HEX.lt1, radius: 0.06 });
+}
+function roundFlask(s, cx, cy, r, deg) {
+  const neck = r * 1.0, [nx, ny] = along(cx, cy, deg, r + neck / 2 - 0.12);
+  part(s, pres.shapes.RECTANGLE, nx, ny, r * 0.62, neck, deg, { fill: HEX.lt1 });
+  s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, fill: { color: HEX.lt1 }, line: STROKE(), objectName: "flask" });
+  s.addShape(pres.shapes.OVAL, { x: cx - r * 0.74, y: cy - r * 0.5, w: r * 1.48, h: r * 1.3, fill: { color: MINT }, line: { type: "none" }, objectName: "liquid" });
+  const [tx, ty] = along(cx, cy, deg, r + neck - 0.12);
+  part(s, pres.shapes.ROUNDED_RECTANGLE, tx, ty, r * 0.95, 0.14, deg, { fill: HEX.lt1, radius: 0.06 });
+}
+function coneFlask(s, cx, cy, w, h, deg) {
+  const neck = h * 0.5, [nx, ny] = along(cx, cy, deg, h / 2 + neck / 2 - 0.04);
+  part(s, pres.shapes.RECTANGLE, nx, ny, w * 0.42, neck, deg, { fill: HEX.lt1 });
+  part(s, pres.shapes.TRAPEZOID, cx, cy, w, h, deg, { fill: HEX.lt1, name: "flask" });
+  const [lx, ly] = along(cx, cy, deg, -h * 0.26);
+  part(s, pres.shapes.ROUNDED_RECTANGLE, lx, ly, w * 0.74, h * 0.3, deg, { fill: MINT, noLine: true, radius: 0.06 });
+  const [tx, ty] = along(cx, cy, deg, h / 2 + neck - 0.04);
+  part(s, pres.shapes.ROUNDED_RECTANGLE, tx, ty, w * 0.62, 0.14, deg, { fill: HEX.lt1, radius: 0.06 });
+}
+// small ball-and-stick molecule in the top-right corner of every content slide
+function cornerRings(s) {
+  molecule(s, W - M - 0.72, 0.72, 0.17, [200, 320, 80]);
+}
+// a band of lab doodles along the bottom of the title and closing slides
+function doodleBand(s, y) {
+  hexCluster(s, 0.25, y + 0.55, 0.62);
+  roundFlask(s, 1.95, y + 1.25, 0.62, 20);
+  sparkle(s, 3.05, y + 0.35, 0.11);
+  testTube(s, 3.75, y + 1.15, 1.35, -28);
+  molecule(s, 5.05, y + 0.55, 0.2, [180, 290, 40]);
+  atomSymbol(s, 6.35, y + 1.55, 0.62);
+  dotted(s, 7.75, y + 0.75, 0.3);
+  sparkle(s, 8.55, y + 1.75, 0.11);
+  testTube(s, 9.0, y + 0.95, 1.2, 38);
+  coneFlask(s, 10.55, y + 1.35, 1.25, 1.0, 14);
+  dotted(s, 11.75, y + 1.9, 0.22);
+  molecule(s, 12.25, y + 0.75, 0.19, [150, 30, 270]);
+  sparkle(s, 11.45, y + 0.3, 0.1);
+}
+function titleArt(s) { doodleBand(s, 4.75); }
 
 // ---- helpers --------------------------------------------------------------------------------
 let section = "", sectionNo = 0;
@@ -119,7 +176,7 @@ function content(title, presenter, notes) {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: section });
   s.addText(title, { placeholder: "title" });
   ringBadge(s, M, 0.47, 0.82, String(sectionNo));
-  cornerRings(s, HEX.accent3);
+  cornerRings(s);
   s.addNotes((presenter ? `Presenter: ${presenter}. ` : "") + (notes || ""));
   return s;
 }
@@ -130,7 +187,7 @@ function bullets(s, items, o) {
 }
 function card(s, x, y, w, h, head, body, opts = {}) {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: opts.fill || C.background2 }, line: { color: opts.fill || C.background2 }, objectName: "card" });
-  hex(s, x + 0.2, y + 0.26, 0.24, { fill: C.accent2, name: "card ring" });
+  hex(s, x + 0.2, y + 0.26, 0.24, { fill: MINT, line: NAVY, lw: 1.25, name: "card ring" });
   text(s, head, { x: x + 0.56, y: y + 0.15, w: w - 0.76, h: 0.45, fontSize: opts.headSize || 16, bold: true, color: opts.headColor || C.text2 });
   text(s, body, { x: x + 0.2, y: y + 0.62, w: w - 0.4, h: h - 0.75, fontSize: opts.bodySize || 14, color: opts.bodyColor || C.text1 });
 }
@@ -158,7 +215,7 @@ startSection("Introduction");
   s.addText([
     { text: "Library search, fingerprint prediction and database re-ranking for Enveda CASMI 2026", options: { breakLine: true } },
     { text: " ", options: { breakLine: true } },
-    { text: "DATA 266, Fall 2026 · Project Group 1", options: { breakLine: true, fontSize: 15 } },
+    { text: "DATA 266, Fall 2026 · Project Group 1", options: { breakLine: true, fontSize: 15, bold: true } },
     { text: "Anees Saheba Guddi, Cyril Goud Bhooma Goud, Nikhil Kanaparthi, Prakhar Kumar Singh, Praveen Seera, Srinidhi Gowda Jayaramegowda, Vrishin Dharmesh Kunnatham Parambath, Yash Shevkar", options: { fontSize: 13 } },
   ], { placeholder: "body" });
   titleArt(s);
@@ -365,12 +422,12 @@ startSection("Conclusion");
   const s = pres.addSlide({ masterName: "CLOSING_DARK", sectionTitle: section });
   s.addText("Where the candidates come from mattered more than how they were ranked", { placeholder: "title" });
   const w = (W - 2 * M - 0.5) / 2;
-  s.addText("Lessons", { isTextBox: true, margin: 0, x: M, y: 1.8, w, h: 0.45, fontSize: 20, bold: true, color: C.accent3 });
-  s.addText(["Build the validation set for the test you will get", "Submit early and regularly: the first 0.135 already told us", "Calibrate local scores against the leaderboard", "Check where a gain comes from before trusting it"].map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1 } })), { isTextBox: true, margin: 0, x: M, y: 2.35, w, h: 3.6, fontSize: 16, color: C.background1, paraSpaceAfter: 10, valign: "top" });
-  s.addText("Next steps", { isTextBox: true, margin: 0, x: M + w + 0.5, y: 1.8, w, h: 0.45, fontSize: 20, bold: true, color: C.accent3 });
-  s.addText(["Enlarge the candidate pool beyond COCONUT and measure reach", "Fuse E106 with analog search to recover Class 1", "Condition the SELFIES decoder on precursor mass", "Train the transformers and the DreaMS head on the full data"].map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1 } })), { isTextBox: true, margin: 0, x: M + w + 0.5, y: 2.35, w, h: 3.6, fontSize: 16, color: C.background1, paraSpaceAfter: 10, valign: "top" });
-  s.addText("Baseline 0.135  →  0.291 with our own models  ·  0.512 with a community pipeline", { isTextBox: true, margin: 0, x: M, y: 6.3, w: W - 2 * M, h: 0.5, fontSize: 18, bold: true, color: C.background1 });
-  cornerRings(s, HEX.accent3);
+  s.addText("Lessons", { isTextBox: true, margin: 0, x: M, y: 1.75, w, h: 0.45, fontSize: 20, bold: true, color: C.accent1 });
+  s.addText(["Build the validation set for the test you will get", "Submit early and regularly: the first 0.135 already told us", "Calibrate local scores against the leaderboard", "Check where a gain comes from before trusting it"].map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1 } })), { isTextBox: true, margin: 0, x: M, y: 2.25, w, h: 2.2, fontSize: 15, color: C.text1, paraSpaceAfter: 10, valign: "top" });
+  s.addText("Next steps", { isTextBox: true, margin: 0, x: M + w + 0.5, y: 1.75, w, h: 0.45, fontSize: 20, bold: true, color: C.accent1 });
+  s.addText(["Enlarge the candidate pool beyond COCONUT and measure reach", "Fuse E106 with analog search to recover Class 1", "Condition the SELFIES decoder on precursor mass", "Train the transformers and the DreaMS head on the full data"].map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1 } })), { isTextBox: true, margin: 0, x: M + w + 0.5, y: 2.25, w, h: 2.2, fontSize: 15, color: C.text1, paraSpaceAfter: 10, valign: "top" });
+  s.addText("Baseline 0.135  →  0.291 with our own models  ·  0.512 with a community pipeline", { isTextBox: true, margin: 0, x: M, y: 4.55, w: W - 2 * M, h: 0.5, fontSize: 18, bold: true, color: C.accent2 });
+  doodleBand(s, 5.15);
   s.addNotes("Presenter: Anees. Close with the one-line finding and the numbers.");
 }
 {
