@@ -585,7 +585,7 @@ In contrast, every model that stayed inside the training library is within the l
 :::
 
 ::: {custom-style="Figure Caption"}
-**Fig. 13.** Local validation (Class 1) and public leaderboard MRR@25 for every model built by the team that has both numbers, sorted by public score. For E106 and E112 the local value is Class 1 on the same 250 molecules from their own evaluation runs (0.745 and 0.930).
+**Fig. 13.** Local validation (Class 1) and public leaderboard MRR@25 for every model built by the team that has both numbers, sorted by public score. E401 is left out because its only submission returned 0.000 from a faulty notebook (Section VI-I). For E106 and E112 the local value is Class 1 on the same 250 molecules from their own evaluation runs (0.745 and 0.930).
 :::
 
 E106 beats E602 by 0.056 even though E602 is better at Class 1 (0.898 against 0.749 on the proxy). The difference is Class 2 ranking (0.585 against 0.479): once database candidates are in the list, the model has to rank structures that have no spectra, and a network that predicts structure from the spectrum does that better than similarity to library neighbours.
