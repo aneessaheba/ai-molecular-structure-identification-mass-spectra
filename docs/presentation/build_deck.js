@@ -31,10 +31,10 @@ const M = 0.6;
 
 pres.defineSlideMaster({
   title: "TITLE_DARK",
-  background: { color: HEX.lt1 },
+  background: { color: HEX.dk2 },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: M, y: 0.6, w: W - 2 * M, h: 1.7, fontSize: 38, bold: true, color: C.text2, align: "left", valign: "top" }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: M, y: 2.4, w: W - 2 * M, h: 1.9, fontSize: 17, color: C.text1, align: "left", valign: "top" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 6.9, y: 1.7, w: W - 6.9 - M, h: 2.3, fontSize: 34, bold: true, color: C.background1, align: "left", valign: "top" }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 6.9, y: 4.1, w: W - 6.9 - M, h: 2.6, fontSize: 16, color: C.background2, align: "left", valign: "top" }, text: "" } },
   ],
 });
 pres.defineSlideMaster({
@@ -49,9 +49,9 @@ pres.defineSlideMaster({
 });
 pres.defineSlideMaster({
   title: "CLOSING_DARK",
-  background: { color: HEX.lt1 },
+  background: { color: HEX.dk2 },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: M, y: 0.5, w: W - 2 * M - 2.0, h: 1.1, fontSize: 30, bold: true, color: C.text2, align: "left", valign: "middle" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: M, y: 0.55, w: 8.0, h: 1.3, fontSize: 30, bold: true, color: C.background1, align: "left", valign: "middle" }, text: "" } },
   ],
 });
 
@@ -84,34 +84,28 @@ function spectrum(s, x, y, w, h, color, t) {
   PEAKS.forEach(([px, ph]) => s.addShape(pres.shapes.RECTANGLE, { x: x + px * w, y: y + h * (1 - ph), w: 0.045, h: h * ph, fill: { color, transparency: t || 0 }, line: { type: "none" }, objectName: "peak" }));
 }
 const NAVY = HEX.dk1, MINT = HEX.accent3;
-const STROKE = (w) => ({ color: NAVY, width: w || 1.75 });
+const PANEL = "27407F";                                   // the lighter wave on the navy slides
+const LIGHT = { stroke: NAVY, glass: HEX.lt1, liquid: MINT, atoms: [MINT, HEX.accent2, HEX.accent4], lw: 1.75 };
+const DARK = { stroke: "FFFFFF", glass: PANEL, liquid: MINT, atoms: [MINT, HEX.accent2, HEX.accent4], lw: 2.25 };
+let ART = LIGHT;
+const STROKE = () => ({ color: ART.stroke, width: ART.lw });
 function ringBadge(s, x, y, w, label) {
   hex(s, x, y, w, { fill: MINT, line: NAVY, lw: 1.75, name: "section ring" });
   s.addText(label, { isTextBox: true, margin: 0, x, y, w, h: w * HEXH, align: "center", valign: "middle", fontSize: 18, bold: true, color: C.text2, fontFace: THEME.headFontFace });
 }
 // ball-and-stick molecule: a centre atom with satellites at the given angles (degrees)
-function molecule(s, cx, cy, r, angles, o = {}) {
-  const len = r * 2.6;
-  angles.forEach((deg) => { const a = (deg * Math.PI) / 180; bond(s, cx, cy, cx + len * Math.cos(a), cy + len * Math.sin(a), NAVY, 1.75); });
-  angles.forEach((deg, i) => { const a = (deg * Math.PI) / 180, rr = r * (i % 2 ? 0.62 : 0.78);
-    s.addShape(pres.shapes.OVAL, { x: cx + len * Math.cos(a) - rr, y: cy + len * Math.sin(a) - rr, w: 2 * rr, h: 2 * rr, fill: { color: o.satFill || MINT }, line: o.plain ? { type: "none" } : STROKE(), objectName: "atom" }); });
-  s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, fill: { color: MINT }, line: o.plain ? { type: "none" } : STROKE(), objectName: "atom" });
-}
-function sparkle(s, cx, cy, d) {
-  bond(s, cx - d, cy - d, cx + d, cy + d, MINT, 2.5); bond(s, cx - d, cy + d, cx + d, cy - d, MINT, 2.5);
-}
-function dotted(s, cx, cy, r) {
-  s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, line: { color: MINT, width: 3, dashType: "sysDot" }, objectName: "dotted ring" });
-}
-function hexCluster(s, x, y, w) {
-  const h = w * HEXH;
-  hex(s, x, y + h / 2, w, { fill: MINT, name: "ring" });
-  hex(s, x + 0.75 * w, y, w, { line: MINT, lw: 2.5, name: "ring" });
-  hex(s, x + 0.75 * w, y + h, w, { line: MINT, lw: 2.5, name: "ring" });
+function molecule(s, cx, cy, r, angles, centre) {
+  const len = r * 2.7;
+  angles.forEach((deg) => { const a = (deg * Math.PI) / 180; bond(s, cx, cy, cx + len * Math.cos(a), cy + len * Math.sin(a), ART.stroke, ART.lw + 1); });
+  angles.forEach((deg, i) => { const a = (deg * Math.PI) / 180, rr = r * 0.72;
+    s.addShape(pres.shapes.OVAL, { x: cx + len * Math.cos(a) - rr, y: cy + len * Math.sin(a) - rr, w: 2 * rr, h: 2 * rr, fill: { color: ART.atoms[(i + 1 + (centre || 0)) % ART.atoms.length] }, line: STROKE(), objectName: "atom" }); });
+  s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, fill: { color: ART.atoms[(centre || 0) % ART.atoms.length] }, line: STROKE(), objectName: "atom" });
 }
 function atomSymbol(s, cx, cy, r) {
   [0, 60, 120].forEach((rot) => s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r * 0.38, w: 2 * r, h: r * 0.76, rotate: rot, line: STROKE(), objectName: "orbit" }));
-  s.addShape(pres.shapes.OVAL, { x: cx - r * 0.2, y: cy - r * 0.2, w: r * 0.4, h: r * 0.4, fill: { color: MINT }, line: STROKE(), objectName: "nucleus" });
+  s.addShape(pres.shapes.OVAL, { x: cx - r * 0.22, y: cy - r * 0.22, w: r * 0.44, h: r * 0.44, fill: { color: ART.atoms[1] }, line: STROKE(), objectName: "nucleus" });
+  atom(s, cx + r * 0.93, cy - r * 0.1, r * 0.1, ART.atoms[2]);
+  atom(s, cx - r * 0.5, cy + r * 0.82, r * 0.1, ART.atoms[0]);
 }
 // parts of a tilted piece of glassware share one axis: place each part's centre along it
 function along(cx, cy, deg, d) { const a = (deg * Math.PI) / 180; return [cx + d * Math.sin(a), cy - d * Math.cos(a)]; }
@@ -123,51 +117,60 @@ function part(s, shape, cx, cy, w, h, deg, o = {}) {
   s.addShape(shape, opt);
 }
 function testTube(s, cx, cy, len, deg) {
-  const w = 0.36;
-  part(s, pres.shapes.ROUNDED_RECTANGLE, cx, cy, w, len, deg, { fill: HEX.lt1, radius: 0.18 });
-  const [lx, ly] = along(cx, cy, deg, -len * 0.2);
-  part(s, pres.shapes.ROUNDED_RECTANGLE, lx, ly, w * 0.5, len * 0.48, deg, { fill: MINT, noLine: true, radius: 0.09 });
+  const w = len * 0.26;
+  part(s, pres.shapes.ROUNDED_RECTANGLE, cx, cy, w, len, deg, { fill: ART.glass, radius: w / 2 });
+  const [lx, ly] = along(cx, cy, deg, -len * 0.17);
+  part(s, pres.shapes.ROUNDED_RECTANGLE, lx, ly, w * 0.58, len * 0.52, deg, { fill: ART.liquid, noLine: true, radius: w * 0.29 });
   const [tx, ty] = along(cx, cy, deg, len / 2);
-  part(s, pres.shapes.ROUNDED_RECTANGLE, tx, ty, w * 1.45, 0.13, deg, { fill: HEX.lt1, radius: 0.06 });
+  part(s, pres.shapes.ROUNDED_RECTANGLE, tx, ty, w * 1.4, len * 0.09, deg, { fill: ART.glass, radius: len * 0.04 });
 }
 function roundFlask(s, cx, cy, r, deg) {
-  const neck = r * 1.0, [nx, ny] = along(cx, cy, deg, r + neck / 2 - 0.12);
-  part(s, pres.shapes.RECTANGLE, nx, ny, r * 0.62, neck, deg, { fill: HEX.lt1 });
-  s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, fill: { color: HEX.lt1 }, line: STROKE(), objectName: "flask" });
-  s.addShape(pres.shapes.OVAL, { x: cx - r * 0.74, y: cy - r * 0.5, w: r * 1.48, h: r * 1.3, fill: { color: MINT }, line: { type: "none" }, objectName: "liquid" });
-  const [tx, ty] = along(cx, cy, deg, r + neck - 0.12);
-  part(s, pres.shapes.ROUNDED_RECTANGLE, tx, ty, r * 0.95, 0.14, deg, { fill: HEX.lt1, radius: 0.06 });
+  const neck = r * 1.05, [nx, ny] = along(cx, cy, deg, r + neck / 2 - r * 0.18);
+  part(s, pres.shapes.RECTANGLE, nx, ny, r * 0.6, neck, deg, { fill: ART.glass });
+  s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, fill: { color: ART.glass }, line: STROKE(), objectName: "flask" });
+  s.addShape(pres.shapes.OVAL, { x: cx - r * 0.76, y: cy - r * 0.42, w: r * 1.52, h: r * 1.24, fill: { color: ART.liquid }, line: { type: "none" }, objectName: "liquid" });
+  const [tx, ty] = along(cx, cy, deg, r + neck - r * 0.18);
+  part(s, pres.shapes.ROUNDED_RECTANGLE, tx, ty, r * 0.92, r * 0.2, deg, { fill: ART.glass, radius: r * 0.09 });
 }
 function coneFlask(s, cx, cy, w, h, deg) {
-  const neck = h * 0.5, [nx, ny] = along(cx, cy, deg, h / 2 + neck / 2 - 0.04);
-  part(s, pres.shapes.RECTANGLE, nx, ny, w * 0.42, neck, deg, { fill: HEX.lt1 });
-  part(s, pres.shapes.TRAPEZOID, cx, cy, w, h, deg, { fill: HEX.lt1, name: "flask" });
+  const neck = h * 0.5, [nx, ny] = along(cx, cy, deg, h / 2 + neck / 2 - h * 0.04);
+  part(s, pres.shapes.RECTANGLE, nx, ny, w * 0.42, neck, deg, { fill: ART.glass });
+  part(s, pres.shapes.TRAPEZOID, cx, cy, w, h, deg, { fill: ART.glass, name: "flask" });
   const [lx, ly] = along(cx, cy, deg, -h * 0.26);
-  part(s, pres.shapes.ROUNDED_RECTANGLE, lx, ly, w * 0.74, h * 0.3, deg, { fill: MINT, noLine: true, radius: 0.06 });
-  const [tx, ty] = along(cx, cy, deg, h / 2 + neck - 0.04);
-  part(s, pres.shapes.ROUNDED_RECTANGLE, tx, ty, w * 0.62, 0.14, deg, { fill: HEX.lt1, radius: 0.06 });
+  part(s, pres.shapes.ROUNDED_RECTANGLE, lx, ly, w * 0.74, h * 0.3, deg, { fill: ART.liquid, noLine: true, radius: h * 0.06 });
+  const [tx, ty] = along(cx, cy, deg, h / 2 + neck - h * 0.04);
+  part(s, pres.shapes.ROUNDED_RECTANGLE, tx, ty, w * 0.62, h * 0.13, deg, { fill: ART.glass, radius: h * 0.06 });
 }
-// small ball-and-stick molecule in the top-right corner of every content slide
+// one small molecule in the top-right corner of every content slide
 function cornerRings(s) {
+  ART = LIGHT;
   molecule(s, W - M - 0.72, 0.72, 0.17, [200, 320, 80]);
 }
-// a band of lab doodles along the bottom of the title and closing slides
-function doodleBand(s, y) {
-  hexCluster(s, 0.25, y + 0.55, 0.62);
-  roundFlask(s, 1.95, y + 1.25, 0.62, 20);
-  sparkle(s, 3.05, y + 0.35, 0.11);
-  testTube(s, 3.75, y + 1.15, 1.35, -28);
-  molecule(s, 5.05, y + 0.55, 0.2, [180, 290, 40]);
-  atomSymbol(s, 6.35, y + 1.55, 0.62);
-  dotted(s, 7.75, y + 0.75, 0.3);
-  sparkle(s, 8.55, y + 1.75, 0.11);
-  testTube(s, 9.0, y + 0.95, 1.2, 38);
-  coneFlask(s, 10.55, y + 1.35, 1.25, 1.0, 14);
-  dotted(s, 11.75, y + 1.9, 0.22);
-  molecule(s, 12.25, y + 0.75, 0.19, [150, 30, 270]);
-  sparkle(s, 11.45, y + 0.3, 0.1);
+// navy slides: a lighter wave on one side holding a few large pieces that run off the edge
+function wave(s, side) {
+  const left = side === "left";
+  s.addShape(pres.shapes.OVAL, { x: left ? -5.2 : W - 4.6, y: -2.6, w: 11.4, h: 12.7, fill: { color: PANEL }, line: { type: "none" }, objectName: "wave" });
 }
-function titleArt(s) { doodleBand(s, 4.75); }
+function titleArt(s) {
+  wave(s, "left");
+  ART = DARK;
+  roundFlask(s, 1.25, 6.35, 1.55, 22);
+  testTube(s, 3.55, 2.75, 2.7, -32);
+  atomSymbol(s, 4.75, 5.45, 0.95);
+  molecule(s, 1.15, 1.2, 0.27, [20, 200], 1);
+  molecule(s, 5.15, 1.35, 0.22, [150, 30, 270], 0);
+  molecule(s, 2.75, 4.75, 0.2, [140, 320], 2);
+  ART = LIGHT;
+}
+function closingArt(s) {
+  wave(s, "right");
+  ART = DARK;
+  coneFlask(s, 11.55, 5.95, 2.7, 2.2, 12);
+  atomSymbol(s, 10.15, 2.55, 0.8);
+  molecule(s, 12.35, 1.25, 0.24, [200, 320, 80], 0);
+  molecule(s, 9.55, 5.05, 0.2, [30, 210], 1);
+  ART = LIGHT;
+}
 
 // ---- helpers --------------------------------------------------------------------------------
 let section = "", sectionNo = 0;
@@ -211,6 +214,7 @@ const hi = (t) => ({ text: t, options: { bold: true, color: C.accent2 } });
 startSection("Introduction");
 {
   const s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: section });
+  titleArt(s);
   s.addText("Molecular Structure Identification from Tandem Mass Spectra", { placeholder: "title" });
   s.addText([
     { text: "Library search, fingerprint prediction and database re-ranking for Enveda CASMI 2026", options: { breakLine: true } },
@@ -218,7 +222,6 @@ startSection("Introduction");
     { text: "DATA 266, Fall 2026 · Project Group 1", options: { breakLine: true, fontSize: 15, bold: true } },
     { text: "Anees Saheba Guddi, Cyril Goud Bhooma Goud, Nikhil Kanaparthi, Prakhar Kumar Singh, Praveen Seera, Srinidhi Gowda Jayaramegowda, Vrishin Dharmesh Kunnatham Parambath, Yash Shevkar", options: { fontSize: 13 } },
   ], { placeholder: "body" });
-  titleArt(s);
   s.addNotes("Presenter: Anees. Two Kaggle teams, GROUP_PROGRAMMING_01_a and _b, one group, one report.");
 }
 {
@@ -420,14 +423,15 @@ startSection("Conclusion");
 }
 {
   const s = pres.addSlide({ masterName: "CLOSING_DARK", sectionTitle: section });
+  closingArt(s);
   s.addText("Where the candidates come from mattered more than how they were ranked", { placeholder: "title" });
-  const w = (W - 2 * M - 0.5) / 2;
-  s.addText("Lessons", { isTextBox: true, margin: 0, x: M, y: 1.75, w, h: 0.45, fontSize: 20, bold: true, color: C.accent1 });
-  s.addText(["Build the validation set for the test you will get", "Submit early and regularly: the first 0.135 already told us", "Calibrate local scores against the leaderboard", "Check where a gain comes from before trusting it"].map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1 } })), { isTextBox: true, margin: 0, x: M, y: 2.25, w, h: 2.2, fontSize: 15, color: C.text1, paraSpaceAfter: 10, valign: "top" });
-  s.addText("Next steps", { isTextBox: true, margin: 0, x: M + w + 0.5, y: 1.75, w, h: 0.45, fontSize: 20, bold: true, color: C.accent1 });
-  s.addText(["Enlarge the candidate pool beyond COCONUT and measure reach", "Fuse E106 with analog search to recover Class 1", "Condition the SELFIES decoder on precursor mass", "Train the transformers and the DreaMS head on the full data"].map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1 } })), { isTextBox: true, margin: 0, x: M + w + 0.5, y: 2.25, w, h: 2.2, fontSize: 15, color: C.text1, paraSpaceAfter: 10, valign: "top" });
-  s.addText("Baseline 0.135  →  0.291 with our own models  ·  0.512 with a community pipeline", { isTextBox: true, margin: 0, x: M, y: 4.55, w: W - 2 * M, h: 0.5, fontSize: 18, bold: true, color: C.accent2 });
-  doodleBand(s, 5.15);
+  const w = 3.85;
+  const list = (items) => items.map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1 } }));
+  s.addText("Lessons", { isTextBox: true, margin: 0, x: M, y: 2.15, w, h: 0.45, fontSize: 20, bold: true, color: C.accent3 });
+  s.addText(list(["Build the validation set for the test you will get", "Submit early and regularly: the first 0.135 already told us", "Calibrate local scores against the leaderboard", "Check where a gain comes from before trusting it"]), { isTextBox: true, margin: 0, x: M, y: 2.7, w, h: 3.0, fontSize: 15, color: C.background1, paraSpaceAfter: 9, valign: "top" });
+  s.addText("Next steps", { isTextBox: true, margin: 0, x: M + w + 0.4, y: 2.15, w, h: 0.45, fontSize: 20, bold: true, color: C.accent3 });
+  s.addText(list(["Enlarge the candidate pool beyond COCONUT and measure reach", "Fuse E106 with analog search to recover Class 1", "Condition the SELFIES decoder on precursor mass", "Train the transformers and the DreaMS head on the full data"]), { isTextBox: true, margin: 0, x: M + w + 0.4, y: 2.7, w, h: 3.0, fontSize: 15, color: C.background1, paraSpaceAfter: 9, valign: "top" });
+  s.addText("Baseline 0.135  →  0.291 with our own models  ·  0.512 with a community pipeline", { isTextBox: true, margin: 0, x: M, y: 6.2, w: 8.2, h: 0.7, fontSize: 17, bold: true, color: C.accent3 });
   s.addNotes("Presenter: Anees. Close with the one-line finding and the numbers.");
 }
 {
