@@ -13,9 +13,9 @@ const THEME = {
   headFontFace: "Cambria",
   bodyFontFace: "Calibri",
   colors: {
-    dk1: "1B2A5B", lt1: "FFFFFF", dk2: "1B2A5B", lt2: "E9F6F4",
-    accent1: "2A9D97", accent2: "E0703F", accent3: "9FD8D3", accent4: "C9A227",
-    accent5: "5E6B85", accent6: "B23A48", hlink: "2A9D97", folHlink: "5E6B85",
+    dk1: "15302B", lt1: "FFFFFF", dk2: "0F5C4D", lt2: "E4F4EC",
+    accent1: "2E8B57", accent2: "E0703F", accent3: "8FD3B6", accent4: "F2C14E",
+    accent5: "5C7A70", accent6: "B23A48", hlink: "2E8B57", folHlink: "5C7A70",
   },
 };
 const HEX = THEME.colors;
@@ -84,14 +84,19 @@ function spectrum(s, x, y, w, h, color, t) {
   PEAKS.forEach(([px, ph]) => s.addShape(pres.shapes.RECTANGLE, { x: x + px * w, y: y + h * (1 - ph), w: 0.045, h: h * ph, fill: { color, transparency: t || 0 }, line: { type: "none" }, objectName: "peak" }));
 }
 const NAVY = HEX.dk1, MINT = HEX.accent3;
-const PANEL = "27407F";                                   // the lighter wave on the navy slides
-const LIGHT = { stroke: NAVY, glass: HEX.lt1, liquid: MINT, atoms: [MINT, HEX.accent2, HEX.accent4], lw: 1.75 };
-const DARK = { stroke: "FFFFFF", glass: PANEL, liquid: MINT, atoms: [MINT, HEX.accent2, HEX.accent4], lw: 2.25 };
+const PANEL = "17715E";                                   // the lighter wave on the navy slides
+const LIGHT = { stroke: HEX.dk2, glass: HEX.lt1, liquid: MINT, atoms: [MINT, HEX.accent4, HEX.accent1], lw: 1.75 };
+const DARK = { stroke: "FFFFFF", glass: PANEL, liquid: MINT, atoms: [MINT, HEX.accent4, "FFFFFF"], lw: 2 };
 let ART = LIGHT;
 const STROKE = () => ({ color: ART.stroke, width: ART.lw });
 function ringBadge(s, x, y, w, label) {
-  hex(s, x, y, w, { fill: MINT, line: NAVY, lw: 1.75, name: "section ring" });
-  s.addText(label, { isTextBox: true, margin: 0, x, y, w, h: w * HEXH, align: "center", valign: "middle", fontSize: 18, bold: true, color: C.text2, fontFace: THEME.headFontFace });
+  hex(s, x, y, w, { fill: HEX.dk2, name: "section ring" });
+  s.addText(label, { isTextBox: true, margin: 0, x, y, w, h: w * HEXH, align: "center", valign: "middle", fontSize: 18, bold: true, color: C.background1, fontFace: THEME.headFontFace });
+}
+// two oversized pale rings running off the bottom-right corner, behind the content
+function backdrop(s) {
+  hex(s, W - 2.55, 5.05, 2.9, { fill: HEX.lt2, ft: 35, name: "backdrop ring" });
+  hex(s, W - 4.6, 6.2, 2.2, { fill: HEX.lt2, ft: 55, name: "backdrop ring" });
 }
 // ball-and-stick molecule: a centre atom with satellites at the given angles (degrees)
 function molecule(s, cx, cy, r, angles, centre) {
@@ -177,6 +182,7 @@ let section = "", sectionNo = 0;
 function startSection(title) { section = title; sectionNo += 1; pres.addSection({ title }); }
 function content(title, presenter, notes) {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: section });
+  backdrop(s);
   s.addText(title, { placeholder: "title" });
   ringBadge(s, M, 0.47, 0.82, String(sectionNo));
   cornerRings(s);
@@ -190,7 +196,7 @@ function bullets(s, items, o) {
 }
 function card(s, x, y, w, h, head, body, opts = {}) {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: opts.fill || C.background2 }, line: { color: opts.fill || C.background2 }, objectName: "card" });
-  hex(s, x + 0.2, y + 0.26, 0.24, { fill: MINT, line: NAVY, lw: 1.25, name: "card ring" });
+  hex(s, x + 0.2, y + 0.26, 0.24, { fill: HEX.accent1, name: "card ring" });
   text(s, head, { x: x + 0.56, y: y + 0.15, w: w - 0.76, h: 0.45, fontSize: opts.headSize || 16, bold: true, color: opts.headColor || C.text2 });
   text(s, body, { x: x + 0.2, y: y + 0.62, w: w - 0.4, h: h - 0.75, fontSize: opts.bodySize || 14, color: opts.bodyColor || C.text1 });
 }
