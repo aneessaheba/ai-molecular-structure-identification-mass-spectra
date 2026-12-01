@@ -1,0 +1,21 @@
+E115 adduct switch on the lb_proxy holdout, 250 molecules, w1 0.157 / w2 0.256 (858s)
+                                                     Class 1  Class 2   proxy
+stack main list                                       0.9793   0.9912  0.4077
++ anchor stage                                        0.9790   0.9912  0.4076
++ anchor stage, switch on                             0.9790   0.9912  0.4076
++ anchor + our stage  (stage notebook)                0.9803   0.9912  0.4078
++ anchor, switch on + our stage  (adduct notebook)    0.9803   0.9912  0.4078
+adduct notebook - stage notebook: proxy +0.0000 [+0.0000, +0.0000] | truth moved up/down: Class 1 0/0, Class 2 0/0; of the 16 relabelled molecules 0 / 0 changed
+switch alone (no stage of ours): proxy +0.0000 [+0.0000, +0.0000] | truth moved up/down: Class 1 0/0, Class 2 0/0; of the 16 relabelled molecules 0 / 0 changed
+  anchor stage class1 switch off: {'with_spectra': 234, 'with_neighbours': 127, 'with_library_anchors': 222, 'changed_lists': 184}
+  anchor stage class1 switch on: {'with_spectra': 250, 'with_neighbours': 133, 'with_library_anchors': 233, 'changed_lists': 193}
+  anchor stage class2 switch off: {'with_spectra': 234, 'with_neighbours': 127, 'with_library_anchors': 207, 'changed_lists': 191}
+  anchor stage class2 switch on: {'with_spectra': 250, 'with_neighbours': 133, 'with_library_anchors': 218, 'changed_lists': 201}
+  relabelled molecules, truth reciprocal rank: Class 1 stack 1.000, stage notebook 1.000, adduct notebook 1.000; Class 2 1.000, 1.000, 1.000
+Truth ranked by the anchor stage's own evidence score alone (rank 1 not locked):
+  class1 switch off other      n=223  MRR 0.824  top-1 75%  mean anchors 4.4, neighbours 1.9
+  class1 switch on  other      n=223  MRR 0.827  top-1 75%  mean anchors 4.4, neighbours 2.0
+  class1 switch on  relabelled n= 11  MRR 0.611  top-1 45%  mean anchors 3.9, neighbours 2.3
+  class2 switch off other      n=211  MRR 0.720  top-1 60%  mean anchors 4.5, neighbours 2.0
+  class2 switch on  other      n=211  MRR 0.722  top-1 61%  mean anchors 4.5, neighbours 2.1
+  class2 switch on  relabelled n= 11  MRR 0.389  top-1 18%  mean anchors 3.8, neighbours 2.3

@@ -1,0 +1,6 @@
+E115 scorer check on the stack's cached holdout lists, 250 molecules, test-matched weights (895s)
+scorer    class    stack  alone  stage  up down inserts right +challenge  up down
+e106      class1   0.979  0.809  0.980   1    0       1     0      0.935   2   21
+e106      class2   0.991  0.592  0.991   0    1       5     0      0.894   0   48
+e112core  class1   0.979  0.933  0.980   2    0       0     0      0.977   6    5
+e112core  class2   0.991  0.674  0.991   0    1       0     0      0.922   1   35

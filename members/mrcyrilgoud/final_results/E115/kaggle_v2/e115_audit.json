@@ -1,0 +1,46 @@
+{
+ "status": "done",
+ "cfg": {
+  "scorer": "e112core",
+  "reorder": true,
+  "lam": 0.35,
+  "gamma": 1.5,
+  "insert": true,
+  "insert_lead": 1.0,
+  "insert_pos": 3,
+  "challenge": false,
+  "challenge_lead": 1.0,
+  "challenge_depth": 5,
+  "lib_gate": 0.825,
+  "ppm": 15,
+  "alias_top": 40,
+  "max_smiles_len": 250
+ },
+ "versions": {
+  "pandas": "2.3.3",
+  "numpy": "2.1.3",
+  "torch": "2.11.0+cu130",
+  "python": "3.13.16",
+  "lightgbm": "4.6.0",
+  "rdkit": "2026.03.3",
+  "sklearn": "1.6.1"
+ },
+ "reference_s": 522,
+ "scorer_s": 538,
+ "counts": {
+  "scored": 12,
+  "skipped_deadline": 0,
+  "skipped_other": 388,
+  "failed": 0,
+  "changed": 12,
+  "reorder": 12,
+  "insert": 2,
+  "challenge": 0,
+  "rank1_changed": 0
+ },
+ "molecules": 400,
+ "unsure": 0,
+ "scoring_s": 57,
+ "total_s": 595,
+ "s_per_molecule": 4.77
+}
