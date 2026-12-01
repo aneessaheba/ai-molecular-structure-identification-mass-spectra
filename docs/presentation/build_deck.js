@@ -186,11 +186,12 @@ startSection("Introduction");
 }
 {
   const s = content("From a fragment spectrum to a ranked list of structures", "Anees",
-    "The instrument breaks a molecule apart; we get fragment masses and intensities. For each unknown molecule we return up to 25 candidate structures, best first. Score is 1/rank of the correct one.");
+    "Why it matters: mass spectrometry is how labs find out which molecules are in a sample, in drug discovery, metabolomics and environmental testing, and most measured spectra still cannot be matched to a structure. Enveda, a drug-discovery company, runs this competition. The instrument breaks a molecule apart; we get fragment masses and intensities. For each unknown molecule we return up to 25 candidate structures, best first. Score is 1/rank of the correct one.");
   image(s, "image1.png", M, 1.5, 8.0, 4.2, 2160, 1035);
-  card(s, 9.0, 1.5, W - M - 9.0, 2.0, "The task", "For each unknown molecule: up to 25 candidate structures as SMILES, best guess first. One molecule has 1 to 16 spectra.");
-  card(s, 9.0, 3.7, W - M - 9.0, 2.0, "The metric: MRR@25", "A correct structure at rank r earns 1/r. Rank 1 = 1.0, rank 2 = 0.5, outside the top 25 = 0.");
-  text(s, "Only atom connectivity counts: a guess is correct when the first block of its InChIKey matches.", { x: M, y: 5.95, w: W - 2 * M, h: 0.6, fontSize: 14, color: C.accent5 });
+  card(s, 9.0, 1.5, W - M - 9.0, 1.6, "Why it matters", "Labs identify molecules this way in drug discovery and metabolomics. Most spectra still match no known structure.");
+  card(s, 9.0, 3.2, W - M - 9.0, 1.6, "The task", "Up to 25 candidate structures per unknown molecule, best guess first. Each has 1 to 16 spectra.");
+  card(s, 9.0, 4.9, W - M - 9.0, 1.6, "The metric: MRR@25", "A correct structure at rank r earns 1/r. Rank 1 = 1.0, rank 2 = 0.5, outside the top 25 = 0.");
+  text(s, "Only atom connectivity counts: a guess is correct when the first block of its InChIKey matches.", { x: M, y: 5.95, w: 8.0, h: 0.6, fontSize: 14, color: C.accent5 });
 }
 {
   const s = content("Three hidden classes of test molecule decide what can work", "Anees",
@@ -348,7 +349,7 @@ startSection("Evaluation and Results");
     "Team _b: 0.135 to 0.291 from our own models. Team _a: 0.153 from our own models, 0.512 with the community pipeline. Submissions were concentrated in the last four days, which cost us.");
   image(s, "fig12_score_over_time.png", M, 1.45, 7.3, 5.3, 1425, 1026);
   table(s, [["", "Team _a", "Team _b"], ["Baseline", "0.135", "0.135"], ["Best, own models", "0.153", "0.291"], ["Best overall", "0.512", "0.511"], ["Submissions", "12", "16"], ["Public rank", "553", "817"]], { x: 8.3, y: 1.6, w: W - M - 8.3, colW: [1.9, 1.25, 1.28], fontSize: 13 });
-  text(s, "Rank out of 6,449 teams on Dec 1. Both best-overall scores are a public community pipeline plus a team stage (E007, E115).", { x: 8.3, y: 4.9, w: W - M - 8.3, h: 0.9, fontSize: 12, color: C.accent5 });
+  text(s, "External validation: every score is from Kaggle's hidden test set. Rank out of 6,449 teams on Dec 1. Both best-overall scores are a public community pipeline plus a team stage (E007, E115).", { x: 8.3, y: 4.9, w: W - M - 8.3, h: 0.9, fontSize: 12, color: C.accent5 });
 }
 {
   const s = content("A worked example: cyclic AMP scored as a Class 2 molecule", "Cyril",
