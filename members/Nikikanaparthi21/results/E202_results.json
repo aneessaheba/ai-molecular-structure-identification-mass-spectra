@@ -1,0 +1,45 @@
+{
+  "experiment": "E202",
+  "variant": 2,
+  "train_spectra": 69780,
+  "early_stop_spectra": 3649,
+  "epochs_completed": 5,
+  "best_val_loss": 0.07222415126756009,
+  "seed": 42,
+  "batch_size": 128,
+  "lr": 0.0003,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.17827658756572287,
+      "val_loss": 0.07873700470320327
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.07800618005015851,
+      "val_loss": 0.07687516466587595
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0761673729611557,
+      "val_loss": 0.07510076473125303
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.07432479624182421,
+      "val_loss": 0.07349208556166673
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.07265580985497595,
+      "val_loss": 0.07222415126756009
+    }
+  ],
+  "local_validation": {
+    "mrr": 0.3111889254932262,
+    "top1": 0.16,
+    "top10": 0.648,
+    "top25": 0.796
+  },
+  "kaggle_score": null
+}

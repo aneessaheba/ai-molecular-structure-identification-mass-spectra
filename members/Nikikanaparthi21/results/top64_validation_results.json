@@ -1,0 +1,20 @@
+{
+    "E201": {
+        "mrr": 0.3014483169385916,
+        "top1": 0.144,
+        "top10": 0.672,
+        "top25": 0.832,
+        "validation_molecules": 250,
+        "query_top_n": 64,
+        "reference_top_n": 32
+    },
+    "E202": {
+        "mrr": 0.31519290156621027,
+        "top1": 0.164,
+        "top10": 0.672,
+        "top25": 0.804,
+        "validation_molecules": 250,
+        "query_top_n": 64,
+        "reference_top_n": 32
+    }
+}
