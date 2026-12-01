@@ -981,7 +981,7 @@ Screenshots of the Kaggle submissions pages for both teams.
 :::
 
 ::: {custom-style="Reference"}
-\[28\] A. Karpathy, \"autoresearch,\" GitHub repository, 2026. [TODO: Cyril to add the exact URL and date]
+\[28\] A. Karpathy, \"autoresearch,\" GitHub repository, Mar. 2026. \[Online\]. Available: https://github.com/karpathy/autoresearch (accessed Nov. 25, 2026).
 :::
 
 ::: {custom-style="Reference"}
