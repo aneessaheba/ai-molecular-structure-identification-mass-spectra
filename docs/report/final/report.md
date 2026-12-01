@@ -15,7 +15,7 @@ Kaggle teams: `GROUP_PROGRAMMING_01_a` (Anees, Yash, Srinidhi, Nikhil) and `GROU
 :::
 
 ::: {custom-style="Abstract"}
-***Abstract---***The Enveda CASMI 2026 competition asks for up to 25 ranked candidate structures for each unknown natural-product-like molecule, given its tandem mass spectra, and scores them by mean reciprocal rank (MRR@25). We built a shared pipeline in which every model is a scorer over precursor-mass candidates, and eight members compared more than twenty models from three families: spectral library search (greedy cosine, entropy similarity, analog search, a LightGBM re-ranker, pretrained DreaMS embeddings), learned structure prediction (fingerprint MLPs, peak-set transformers, contrastive retrieval, a fingerprint network with a LambdaRank re-ranker over database candidates) and structure generation (analog enumeration, a spectrum-to-SELFIES transformer). The library baseline scored 0.879 on our 250-molecule validation set but only 0.135 on the public leaderboard. The reason is that the validation set contains only molecules with reference spectra, while most test molecules have none, and a pipeline whose candidates come only from the training set scores zero on them. Improvements to library matching that were worth +0.05 locally moved the leaderboard by at most 0.009. The change that mattered was ranking candidates from a structure database: adding COCONUT (471,132 structures) and a spectra-free ranker raised team \_b from 0.135 to 0.291 (+0.156), and the same step raised a simple analog search from 0.144 to 0.235. The best score from models we built ourselves is 0.291 for team \_b and 0.153 for team \_a. As a third model, team \_a ran a public community pipeline and added a re-ranking stage built from our analog search; it scored 0.512, the same as the pipeline unchanged, so our stage ran correctly but did not add to a pipeline that was already saturated. We also report a two-class leaderboard proxy fitted to our own public scores. It predicted two later submissions within 0.01 and missed two by about 0.05; the larger miss was a database-popularity prior that looked strong on our validation molecules and did not carry over to the hidden test.
+***Abstract---***The Enveda CASMI 2026 competition asks for up to 25 ranked candidate structures for each unknown natural-product-like molecule, given its tandem mass spectra, and scores them by mean reciprocal rank (MRR@25). We built a shared pipeline in which every model is a scorer over precursor-mass candidates, and eight members compared more than twenty models from three families: spectral library search (greedy cosine, entropy similarity, analog search, a LightGBM re-ranker, pretrained DreaMS embeddings), learned structure prediction (fingerprint MLPs, peak-set transformers, contrastive retrieval, a fingerprint network with a LambdaRank re-ranker over database candidates) and structure generation (analog enumeration, a spectrum-to-SELFIES transformer). The library baseline scored 0.879 on our 250-molecule validation set but only 0.135 on the public leaderboard. The reason is that the validation set contains only molecules with reference spectra, while most test molecules have none, and a pipeline whose candidates come only from the training set scores zero on them. Improvements to library matching that were worth +0.05 locally moved the leaderboard by at most 0.009. The change that mattered was ranking candidates from a structure database: adding COCONUT (471,132 structures) and a spectra-free ranker raised team \_b from 0.135 to 0.291 (+0.156), and the same step raised a simple analog search from 0.144 to 0.235. The best score from models we built ourselves is 0.291 for team \_b and 0.153 for team \_a. As a third model, team \_a ran a public community pipeline and added a re-ranking stage built from our analog search; it scored 0.512, the same as the pipeline unchanged, so our stage ran correctly but did not add to a pipeline that was already saturated. Team \_b repeated the test on the same public notebook with a different scorer and reached the same result (0.511). We also report a two-class leaderboard proxy fitted to our own public scores. It predicted two later submissions within 0.01 and missed two by about 0.05; the larger miss was a database-popularity prior that looked strong on our validation molecules and did not carry over to the hidden test.
 :::
 
 ::: {custom-style="Index Terms"}
@@ -48,7 +48,7 @@ Our objective was to build a reproducible pipeline, establish a library-search b
 
 **Pretrained spectrum encoders.** DreaMS \[13\] is a transformer pretrained on millions of unannotated spectra whose embeddings transfer to similarity search and property prediction. One member used it for similarity search and as the input to a fingerprint head (Section VI-I).
 
-**Set transformers and contrastive retrieval.** The transformer \[29\] processes a spectrum as an unordered set of peaks, which avoids binning the m/z axis. Contrastive training with the InfoNCE loss \[30\], popularised for paired data by CLIP \[31\], learns two encoders so that a spectrum and its molecule are close in a shared space. Two members built models of these kinds (Sections VI-G and VI-H).
+**Set transformers and contrastive retrieval.** The transformer \[29\] processes a spectrum as an unordered set of peaks, which avoids binning the m/z axis. Contrastive training with the InfoNCE loss \[23\], popularised for paired data by CLIP \[30\], learns two encoders so that a spectrum and its molecule are close in a shared space. Two members built models of these kinds (Sections VI-G and VI-H).
 
 **Candidate databases and ranking.** COCONUT \[19\] collects open natural-product structures; PubChem \[26\] and PubChemLite \[24\] are the general-purpose sources. Morgan (extended-connectivity) fingerprints \[20\] are the usual structural representation. For ranking candidate lists we use LambdaRank \[22\] as implemented in LightGBM \[21\]. High-dimensional retrieval suffers from hubness, where a few items are near neighbours of many queries \[25\]; one of the E106 re-ranker\'s feature groups corrects for it.
 
@@ -70,7 +70,7 @@ Our objective was to build a reproducible pipeline, establish a library-search b
 
 **Output.** `submission.csv` with one row per `molecule_id` and up to 25 SMILES joined by ;, best guess first. A file is rejected if a column or an ID is missing, an ID is duplicated, a value is null, or a row has more than 25 guesses.
 
-**Metric.** MRR@25: the mean over molecules of 1/rank of the first correct guess, 0 if it is not in the top 25. A guess is correct if the first block of its InChIKey matches the answer after RDKit tautomer canonicalisation (RDKit 2026.03.3). Stereochemistry and tautomer form do not count, so two guesses that differ only in those waste a slot.
+**Metric.** MRR@25: the mean over molecules of 1/rank of the first correct guess, 0 if it is not in the top 25. A guess is correct if the first block of its InChIKey matches the answer after RDKit \[27\] tautomer canonicalisation (RDKit 2026.03.3). Stereochemistry and tautomer form do not count, so two guesses that differ only in those waste a slot.
 
 **Rules and constraints.**
 
@@ -196,7 +196,7 @@ Table II lists every model with a result in the repository, in the order of Sect
 | E202 | Nikhil (\_a) | E201 + neutral-loss encoding and metadata tokens | 0.3152 | --- | 0.073 |
 | E401 | Praveen (\_b) | Pretrained DreaMS embedding similarity | 0.8635 | --- | 0.000 (see VI-I) |
 | E402 | Praveen (\_b) | DreaMS embedding → fingerprint head | 0.4981 | --- | 0.085 |
-| E403 | Praveen (\_b) | DreaMS similarity blended with library cosine | 0.8848 | --- | not submitted |
+| E403 | Praveen (\_b) | DreaMS similarity blended with library cosine | 0.8848 | --- | submitted Dec 1, not scored by the report date |
 | E007 | Anees (\_a) | Public community pipeline + team analog-consensus tail re-rank | see VI-J | see VI-J | 0.512 |
 
 ## A. Tuned library search (Anees, E003--E006)
@@ -370,7 +370,7 @@ E106 is the team\'s best submission. It has three parts: a wider candidate list,
 
 ## G. Contrastive spectrum--molecule retrieval (Prakhar, E300--E303)
 
-**E301, dual encoders with InfoNCE.** Two encoders are trained so that a spectrum and its molecule land close together in a shared 256-dimensional space \[30\], \[31\]. The spectrum encoder takes 1,000 spectrum bins and 12 metadata values (1012 → 1024 → 256, ReLU, dropout 0.2); the molecule encoder takes a 2,048-bit Morgan fingerprint (2048 → 1024 → 256). Both outputs are L2-normalised and the temperature is learned. Training uses a symmetric InfoNCE loss on 736,369 spectra of 267,030 structures, AdamW at 1e-3, batch 512, with one spectrum per structure in each epoch so that repeated molecules do not act as false negatives. Candidates are ranked by the cosine between the averaged spectrum embedding and each candidate\'s embedding. MRR@25 0.6483, top-1 0.476, top-10 0.960. Public 0.130.
+**E301, dual encoders with InfoNCE.** Two encoders are trained so that a spectrum and its molecule land close together in a shared 256-dimensional space \[23\], \[30\]. The spectrum encoder takes 1,000 spectrum bins and 12 metadata values (1012 → 1024 → 256, ReLU, dropout 0.2); the molecule encoder takes a 2,048-bit Morgan fingerprint (2048 → 1024 → 256). Both outputs are L2-normalised and the temperature is learned. Training uses a symmetric InfoNCE loss on 736,369 spectra of 267,030 structures, AdamW at 1e-3, batch 512, with one spectrum per structure in each epoch so that repeated molecules do not act as false negatives. Candidates are ranked by the cosine between the averaged spectrum embedding and each candidate\'s embedding. MRR@25 0.6483, top-1 0.476, top-10 0.960. Public 0.130.
 
 **E302, same-formula hard negatives.** The same model trained from scratch with up to three structures of the same molecular formula added as extra negatives for each spectrum, on the hypothesis that this teaches the model to separate isomers. The contrastive validation loss improved (1.688 → 1.599) and the ranking metric got worse: MRR@25 0.6109, top-1 0.432. Public 0.125.
 
@@ -418,11 +418,11 @@ DreaMS has the best top-10 accuracy among the Class 1 scorers (0.988), so the ri
 | E402, DreaMS → fingerprint head | 20,000 spectra | 0.4981 | 0.332 | 0.844 | 0.916 |
 | E403, 70% DreaMS + 30% cosine | weight sweep | 0.8848 | 0.824 | 0.988 | 0.996 |
 
-## J. A public community pipeline with a team re-ranking stage (Anees, E007--E009)
+## J. A public community pipeline with a team re-ranking stage (Anees, E007--E009; Cyril, E115)
 
 By Nov 29 the other class teams in this competition had reached about 0.51 by running public community notebooks. The instructor confirmed that building on a public pipeline is acceptable provided the team adds something of its own. Team \_a\'s third model does that, and we keep it apart from the models above because most of it is not our work.
 
-**The base.** The public notebook \"CASMI26 LB 0.512 \| Parent-Spectrum Evidence\" \[32\] chains the work of many competitors: a multi-channel candidate engine over the training spectra, external spectral libraries and COCONUT, PubChem and other structure pools; two pretrained neural scorers; a physical fragmentation re-scorer; within-test molecular networking; and several priors (adduct pattern, natural-product likeness, documentation). We ran it unchanged as a reference: **0.512** (ref 59145300).
+**The base.** The public notebook \"CASMI26 LB 0.512 \| Parent-Spectrum Evidence\" \[31\] chains the work of many competitors: a multi-channel candidate engine over the training spectra, external spectral libraries and COCONUT, PubChem and other structure pools; two pretrained neural scorers; a physical fragmentation re-scorer; within-test molecular networking; and several priors (adduct pattern, natural-product likeness, documentation). We ran it unchanged as a reference: **0.512** (ref 59145300).
 
 **Our stage (E007).** We appended one stage that runs after the pipeline\'s last step. For each test molecule it builds Vrishin\'s analog search (VI-E) over the training spectra, using the tuned peak cleaning of VI-A: the 20 most similar same-mode training spectra at any precursor mass, drawn from a bank of at most four spectra per structure and mode (1.2 million spectra, built in under two minutes). Every candidate already on the pipeline\'s list is scored by its similarity-weighted Tanimoto to the analog structures, and that order is fused with the pipeline\'s order by reciprocal rank,
 
@@ -445,7 +445,7 @@ What this model shows is limited and we state it plainly: the 0.512 belongs to t
 | E008 | 2--25 | 0.5 | 0.929 (no change) | 0.129 → 0.157 | 0.506 |
 | E009 | 1--25, leader changes only on strong disagreement | 0.3 | 0.929 → 0.931 | 0.129 → 0.143 | 0.500 |
 
-**The same experiment on team \_b (Cyril, E115).** Cyril ran the same kind of test independently, on a different public notebook (0.512, the same community stack with an added tier of 47.7 million virtual natural-product structures) and with a different scorer. Its code cells are unchanged and two things are added. An adduct switch lets molecules with neither an \[M+H\]+ nor an \[M-H\]- spectrum reach the notebook\'s training-anchor stage through their \[M+NH4\]+ or formate spectra (16 of the 250 organiser examples, 4 of the 400 visible test molecules). A final stage re-scores each finished list with the core of E112 (Track A and Track B fused with Vrishin\'s analog search), re-orders ranks 2 to 25 and may insert one missing candidate at rank 3; rank 1 is locked. An offline check on the stack\'s cached lists for the 250 holdout molecules predicted no measurable change (proxy 0.4077 to 0.4078, 95% interval -0.0002 to +0.0006). E115 scored **0.511** (ref 59185148), 0.001 below the public notebook, where one rank move is worth about 0.004. So two different team scorers, on two different public notebooks, reached the same result: the score is the public pipeline\'s and our additions change nothing measurable. The scoring run used about 7.6 h of Kaggle\'s 9 h limit, of which our stage is about 40 min. The notebook\'s authors and its Apache 2.0 licence are credited in `members/mrcyrilgoud/final_results/E115/`.
+**The same experiment on team \_b (Cyril, E115).** Cyril ran the same kind of test independently, on the same public notebook \[31\] and with a different scorer. Its code cells are unchanged and two things are added. An adduct switch lets molecules with neither an \[M+H\]+ nor an \[M-H\]- spectrum reach the notebook\'s training-anchor stage through their \[M+NH4\]+ or formate spectra (16 of the 250 organiser examples, 4 of the 400 visible test molecules). A final stage re-scores each finished list with the core of E112 (Track A and Track B fused with Vrishin\'s analog search), re-orders ranks 2 to 25 and may insert one missing candidate at rank 3; rank 1 is locked. An offline check on the stack\'s cached lists for the 250 holdout molecules predicted no measurable change (proxy 0.4077 to 0.4078, 95% interval -0.0002 to +0.0006). E115 scored **0.511** (ref 59185148), 0.001 below the public notebook, where one rank move is worth about 0.004. So two different team scorers, added independently to the same public notebook, reached the same result: the score is the public pipeline\'s and our additions change nothing measurable. The scoring run used about 7.6 h of Kaggle\'s 9 h limit, of which our stage is about 40 min. The notebook\'s authors and its Apache 2.0 licence are credited in `members/mrcyrilgoud/final_results/E115/`.
 
 The local columns use our tuned library search as a stand-in for the pipeline\'s lists, so they show the direction of the effect and not its size.
 
@@ -626,7 +626,7 @@ Fig. 14 follows one validation molecule, cyclic AMP, scored as Class 2. Its libr
 
 **9. A small supervised head on a strong pretrained embedding (E402).** DreaMS similarity needs no training and reaches 0.864; a fingerprint head trained on 20,000 spectra reaches 0.498 and overfits after five epochs. Lesson: the pretrained embedding is the asset, and a head trained on little data throws its advantage away.
 
-**10. Re-ranking a saturated pipeline (E007--E009).** Our analog-consensus stage re-ordered ranks 3 to 25 of every list and the public score did not change (0.512 before and after). Letting it reach rank 2 (E008, 0.506) and rank 1 (E009, 0.500) did not help either, and Cyril\'s independent attempt with a stronger scorer on another public notebook (E115, 0.511 against 0.512) ended the same way. Lesson: before building a re-ranker, work out which ranks carry the metric. Under MRR@25 on about 124 public molecules, nothing below rank 2 is visible in the third decimal.
+**10. Re-ranking a saturated pipeline (E007--E009).** Our analog-consensus stage re-ordered ranks 3 to 25 of every list and the public score did not change (0.512 before and after). Letting it reach rank 2 (E008, 0.506) and rank 1 (E009, 0.500) did not help either, and Cyril\'s independent attempt with a stronger scorer on the same public notebook (E115, 0.511 against 0.512) ended the same way. Lesson: before building a re-ranker, work out which ranks carry the metric. Under MRR@25 on about 124 public molecules, nothing below rank 2 is visible in the third decimal.
 
 **11. Smaller negative results.**
 
@@ -705,7 +705,7 @@ In the models we built ourselves we did not use fragmentation simulators (ICEBER
 
 - Three architectures (peak-set transformer, contrastive retrieval, DreaMS) arrived in the last two days. The transformers and the DreaMS head were trained on reduced budgets, so the transformer-against-MLP comparison the project planned is not a controlled one.
 
-- Team \_a\'s 0.512 is the score of a public community pipeline. Our own stage on top of it has shown no measurable effect, so that number says little about our models.
+- Team \_a\'s 0.512 and team \_b\'s 0.511 are the score of a public community pipeline. Our own stages on top of it have shown no measurable effect, so those numbers say little about our models.
 
 # [XI. Future Work]{.smallcaps}
 
@@ -738,7 +738,7 @@ Each item is tied to a measurement in this report.
 | **Kaggle team** | **Members** | **Baseline** | **Best** |
 |---------------------------|-----------------------|-------------|----------|
 | `GROUP_PROGRAMMING_01_a` | Anees (leader), Yash, Srinidhi, Nikhil | 0.135 | 0.153 from our own models; 0.512 with the community pipeline |
-| `GROUP_PROGRAMMING_01_b` | Cyril (leader), Praveen, Vrishin, Prakhar | 0.135 | 0.291 |
+| `GROUP_PROGRAMMING_01_b` | Cyril (leader), Praveen, Vrishin, Prakhar | 0.135 | 0.291 from our own models; 0.511 with the community pipeline |
 
 ::: {custom-style="Table Title"}
 **TABLE VIII. Contribution table**
@@ -973,7 +973,7 @@ Screenshots of the Kaggle submissions pages for both teams.
 :::
 
 ::: {custom-style="Reference"}
-\[23\] A. van den Oord, Y. Li, and O. Vinyals, \"Representation learning with contrastive predictive coding,\" arXiv:1807.03748, 2018. *(cite only if Prakhar\'s model is included)*
+\[23\] A. van den Oord, Y. Li, and O. Vinyals, \"Representation learning with contrastive predictive coding,\" arXiv:1807.03748, 2018.
 :::
 
 ::: {custom-style="Reference"}
@@ -1001,13 +1001,12 @@ Screenshots of the Kaggle submissions pages for both teams.
 :::
 
 ::: {custom-style="Reference"}
-\[30\] A. van den Oord, Y. Li, and O. Vinyals, "Representation learning with contrastive predictive coding," arXiv:1807.03748, 2018.
 :::
 
 ::: {custom-style="Reference"}
-\[31\] A. Radford *et al.*, "Learning transferable visual models from natural language supervision," in *Proc. Int. Conf. Mach. Learn.*, 2021.
+\[30\] A. Radford *et al.*, "Learning transferable visual models from natural language supervision," in *Proc. Int. Conf. Mach. Learn.*, 2021.
 :::
 
 ::: {custom-style="Reference"}
-\[32\] I. Karnick, "CASMI26 LB 0.512 \| Parent-Spectrum Evidence," Kaggle notebook, 2026. https://www.kaggle.com/code/ishankarnick/casmi26-lb-0-512-parent-spectrum-evidence. It builds on public notebooks and datasets by other competitors, credited inside the notebook.
+\[31\] I. Karnick, "CASMI26 LB 0.512 \| Parent-Spectrum Evidence," Kaggle notebook, 2026. https://www.kaggle.com/code/ishankarnick/casmi26-lb-0-512-parent-spectrum-evidence. It builds on public notebooks and datasets by other competitors, credited inside the notebook.
 :::

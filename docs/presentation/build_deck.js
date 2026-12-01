@@ -285,8 +285,8 @@ startSection("Proposed Solution and Models");
 }
 {
   const s = content("Pretrained DreaMS embeddings (Praveen)", "Praveen",
-    "E401 uses pretrained DreaMS embeddings with no training: 0.864. E402 trains a small fingerprint head on 20k spectra: 0.498, overfits. E403 blend 0.885. Best top-10 accuracy of the Class 1 scorers. On Kaggle: E402 0.085; E401 returned 0.000, a fault in the submission notebook, not yet diagnosed.");
-  table(s, [["Model", "Training", "MRR@25", "Top-1", "Top-10"], ["E401 DreaMS similarity", "none (pretrained)", "0.864", "0.788", "0.988"], ["E402 DreaMS → fingerprint head", "20,000 spectra", "0.498", "0.332", "0.844"], ["E403 70% DreaMS + 30% cosine", "weight sweep", "0.885", "0.824", "0.988"], ["Library cosine, same run", "none", "0.897", "—", "—"]], { y: 1.6, colW: [4.4, 3.0, 1.6, 1.5, W - 2 * M - 10.5] });
+    "E401 uses pretrained DreaMS embeddings with no training: 0.864. E402 trains a small fingerprint head on 20k spectra: 0.498, overfits. E403 blend 0.885. Best top-10 accuracy of the Class 1 scorers. On Kaggle: E402 0.085; E401 returned 0.000, a fault in the submission notebook and not a measure of the model; E403 was submitted on Dec 1 and had no score by the deadline.");
+  table(s, [["Model", "Training", "MRR@25", "Top-1", "Top-10", "Kaggle"], ["E401 DreaMS similarity", "none (pretrained)", "0.864", "0.788", "0.988", "0.000 (notebook fault)"], ["E402 DreaMS → fingerprint head", "20,000 spectra", "0.498", "0.332", "0.844", "0.085"], ["E403 70% DreaMS + 30% cosine", "weight sweep", "0.885", "0.824", "0.988", "submitted Dec 1"], ["Library cosine, same run", "none", "0.897", "—", "—", "0.135"]], { y: 1.6, colW: [3.9, 2.3, 1.2, 1.1, 1.1, W - 2 * M - 9.6] });
   const w = (W - 2 * M - 0.4) / 2;
   card(s, M, 4.2, w, 1.8, "What worked", "The pretrained embedding is a strong similarity measure with no training: the right structure is in the top 10 for 98.8% of molecules.");
   card(s, M + w + 0.4, 4.2, w, 1.8, "What did not", "A small supervised head on 20k spectra overfits after five epochs and throws the embedding's advantage away.");
@@ -323,7 +323,7 @@ startSection("Proposed Solution and Models");
     ["E009 selective leader change", "1–25", "0.129 → 0.143", "0.500"]], { y: 1.6, colW: [4.2, 3.2, 2.6, W - 2 * M - 10.0] });
   const w = (W - 2 * M - 0.4) / 2;
   card(s, M, 4.3, w, 1.8, "What is ours", "One stage after the pipeline's last step: analog search over 1.2M training spectra, candidates scored by similarity to analog structures, fused by reciprocal rank. Fails closed.");
-  card(s, M + w + 0.4, 4.3, w, 1.8, "What it shows", "The 0.512 belongs to the community pipeline. Re-ordering the tail did not move the score; reaching ranks 2 and 1 lowered it slightly. Cyril's E115 on team _b (another public notebook, the E112 scorer) gave 0.511 against 0.512: same result.");
+  card(s, M + w + 0.4, 4.3, w, 1.8, "What it shows", "The 0.512 belongs to the community pipeline. Re-ordering the tail did not move the score; reaching ranks 2 and 1 lowered it slightly. Cyril's E115 on team _b (same public notebook, the E112 scorer) gave 0.511 against 0.512: same result.");
 }
 
 // ---- 5. Evaluation --------------------------------------------------------------------------
