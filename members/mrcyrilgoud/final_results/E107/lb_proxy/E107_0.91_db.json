@@ -1,0 +1,35 @@
+{
+  "pipeline": "E107:0.91+db",
+  "scorer": "E107-linear-0.91-fp-mlp-loss_metadata+db",
+  "molecules": 250,
+  "class1_lift": 1.0,
+  "validation": {
+    "class1_local": 0.8778548911872446,
+    "class1_kaggle": 0.8874104467428002,
+    "class2_local": 0.17414031148507791,
+    "class2_kaggle": 0.17781892369412494
+  },
+  "test_matched": {
+    "class1_local": 0.8605173487681854,
+    "class1_kaggle": 0.8711314160543496,
+    "class2_local": 0.17577994562268734,
+    "class2_kaggle": 0.17946343463585862
+  },
+  "seconds": 0.9,
+  "proxy": [
+    {
+      "w1": 0.16164219475688274,
+      "w2": 0.2904909108819296,
+      "w2_fitted": true,
+      "proxy": 0.19294409061006643,
+      "holdout_interval": [
+        0.18004683485040784,
+        0.2060183696909948
+      ],
+      "public_interval": [
+        0.1330245800611622,
+        0.2579433555236417
+      ]
+    }
+  ]
+}

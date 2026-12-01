@@ -1,0 +1,60 @@
+E107: E103 blend on the tuned library search, 250 molecules, MRR@25 (raw InChIKey14)
+
+alpha          class1     class1_db  hide_true_db
+0              0.9286        0.9286        0.0402
+0.05           0.9286        0.9280        0.0912
+0.1            0.9286        0.9280        0.0923
+0.15           0.9283        0.9277        0.0938
+0.2            0.9265        0.9259        0.0980
+0.25           0.9286        0.9280        0.0994
+0.3            0.9286        0.9280        0.0999
+0.35           0.9293        0.9287        0.1014
+0.4            0.9271        0.9265        0.1026
+0.45           0.9293        0.9287        0.1053
+0.5            0.9289        0.9283        0.1077
+0.55           0.9283        0.9277        0.1126
+0.6            0.9303        0.9297        0.1151
+0.65           0.9287        0.9280        0.1183
+0.7            0.9253        0.9247        0.1258
+0.75           0.9216        0.9209        0.1306
+0.8            0.9165        0.9154        0.1378
+0.81           0.9161        0.9150        0.1384
+0.82           0.9137        0.9123        0.1406
+0.83           0.9129        0.9115        0.1420
+0.84           0.9085        0.9071        0.1443
+0.85           0.9077        0.9064        0.1463
+0.86           0.9070        0.9057        0.1480
+0.87           0.9059        0.9045        0.1534
+0.88           0.8980        0.8955        0.1595
+0.89           0.8896        0.8862        0.1626
+0.9            0.8888        0.8832        0.1666
+0.91           0.8847        0.8779        0.1700
+0.92           0.8686        0.8621        0.1761
+0.93           0.8456        0.8327        0.1819
+0.94           0.8143        0.7974        0.1868
+0.95           0.7744        0.7535        0.1928
+0.96           0.7349        0.6987        0.1989
+0.97           0.7058        0.6504        0.2092
+0.98           0.6510        0.5526        0.2237
+0.99           0.5665        0.4201        0.2448
+1              0.4711        0.2731        0.2704
+
+E103 as submitted (alpha 0.2, 50-spectra cosine, this machine): class1 0.8793, class1_db 0.8783, hide_true_db 0.0968
+
+Alpha selection (repeated 5-fold CV, 20 repeats):
+  E103's rule: class1: in-sample alpha 0.6, CV modal alpha 0.6 (50% of folds); CV class1 0.9242, class1_db 0.9236, hide_true_db 0.1098
+  w=1: class1_db / hide_true_db: in-sample alpha 0.6, CV modal alpha 0.6 (48% of folds); CV class1 0.9241, class1_db 0.9235, hide_true_db 0.0992
+  w=0.36: class1_db / hide_true_db: in-sample alpha 0.91, CV modal alpha 0.91 (35% of folds); CV class1 0.8850, class1_db 0.8798, hide_true_db 0.1612
+  w=0: class1_db / hide_true_db: in-sample alpha 1, CV modal alpha 1 (100% of folds); CV class1 0.4711, class1_db 0.2731, hide_true_db 0.2704
+  objective delta vs tuned cosine alone: -0.0043 [-0.0133, +0.0026]; -0.0051 [-0.0139, +0.0014]; +0.0599 [+0.0408, +0.0796]; +0.2302 [+0.1920, +0.2701]
+  objective delta vs E102 alone: +0.4532 [+0.4011, +0.5033]; +0.6504 [+0.6021, +0.6970]; +0.1485 [+0.1191, +0.1770]; -0.0000 [-0.0000, -0.0000]
+  objective delta vs E103 (alpha 0.2, 50-spectra cosine): +0.0450 [+0.0234, +0.0681]; +0.0452 [+0.0234, +0.0685]; +0.0418 [+0.0258, +0.0582]; +0.1737 [+0.1403, +0.2086]
+
+Checks:
+  evaluate() ranks reproduced from candidate_scores.csv: mismatches 0
+  vs E104 (Colab) scores: 9101 candidates matched, 0 only here, 0 only in E104; tuned cosine max |diff| 3.01e-02 (79 > 1e-6); E102 max |diff| 1.66e-03 (357 > 1e-6)
+  anchor class1 alpha 0: 0.928568 (expected 0.928568, E104 all-spectra top-32 cosine (Colab))
+  anchor class1 alpha 1: 0.471061 (expected 0.471017, E102 final evaluation (Colab))
+  near hide_true_db alpha 0: 0.0402 (reference 0.0415, lb_proxy E105:0+db class2_local)
+  near hide_true_db alpha 1: 0.2704 (reference 0.2731, lb_proxy E102+db class2_local)
+  hide_true_db molecules whose truth is not in COCONUT: ['GFNANZIMVAIWHM']

@@ -24,14 +24,6 @@
     "modified_time": "2026-11-26T02:35:07.458Z"
   },
   {
-    "path": "members/mrcyrilgoud/final_results/E103/baseline_audit/per_molecule.csv",
-    "source_path": "E103/baseline_audit/per_molecule.csv",
-    "drive_url": "https://drive.google.com/file/d/1hLizhJPBQS_hFYG3NVC3OmtA9lho112F/view?usp=drivesdk",
-    "size": 8847,
-    "sha256": "49dd9bdd3e6139da6cfbd9dddbb7e8210c73fbe0e3574d46fdfdf8cfc6422bbf",
-    "modified_time": "2026-11-26T07:41:36.281Z"
-  },
-  {
     "path": "members/mrcyrilgoud/final_results/baseline/per_molecule.csv",
     "source_path": "baseline/per_molecule.csv",
     "drive_url": "https://drive.google.com/file/d/1j8vGwFL_r6kMosFz716ZAXe5oX8hWiMh/view?usp=drivesdk",
@@ -54,22 +46,6 @@
     "size": 2244,
     "sha256": "a588a456273415c4c39e48e0e09d2073f00eb727314beb963c4c77c81b6632dd",
     "modified_time": "2026-11-26T02:35:07.355Z"
-  },
-  {
-    "path": "members/mrcyrilgoud/final_results/E103/baseline_audit/audit.json",
-    "source_path": "E103/baseline_audit/audit.json",
-    "drive_url": "https://drive.google.com/file/d/1pPfoxzVwr02kpkR3RA1IqySJ8sxp5Ki9/view?usp=drivesdk",
-    "size": 2244,
-    "sha256": "a588a456273415c4c39e48e0e09d2073f00eb727314beb963c4c77c81b6632dd",
-    "modified_time": "2026-11-26T07:41:36.276Z"
-  },
-  {
-    "path": "members/mrcyrilgoud/final_results/E103/baseline_audit/changed_molecules.csv",
-    "source_path": "E103/baseline_audit/changed_molecules.csv",
-    "drive_url": "https://drive.google.com/file/d/1KwTu69tkWhoMUJg1BDwF_AZ1RnUsUjpi/view?usp=drivesdk",
-    "size": 66,
-    "sha256": "b0f26089729e5f411fe20bf5b453732ef57e3ae4fb450214e5b19dfbdf55bc56",
-    "modified_time": "2026-11-26T07:41:36.289Z"
   },
   {
     "path": "members/mrcyrilgoud/final_results/E102/training.json",
@@ -150,14 +126,6 @@
     "size": 699,
     "sha256": "c6b681af671ccab19e329592e595b155cb96418c907354b511832b789d286cc5",
     "modified_time": "2026-11-26T07:41:52.831Z"
-  },
-  {
-    "path": "members/mrcyrilgoud/final_results/handoff/results.md",
-    "source_path": "handoff/results.md",
-    "drive_url": "https://docs.google.com/document/d/19b_2YvHCR6O7-HTfOCGFcnaLYF_4n0UZ/edit?usp=drivesdk&ouid=117606972422324213953&rtpof=true&sd=true",
-    "size": 1747,
-    "sha256": "c96b6d1f0db934fbe05d53472773acf608835bc76d04d0ce13c8db0da7fb0fde",
-    "modified_time": "2026-11-26T07:33:44.584Z"
   },
   {
     "path": "members/mrcyrilgoud/final_results/E103/blend_curve.png",

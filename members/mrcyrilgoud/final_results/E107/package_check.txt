@@ -1,0 +1,5 @@
+E107 package check: notebook scorer cell, alpha 0.91, 250 holdout molecules
+  class1        MRR@25 0.8847 (sweep 0.8847)  molecules with a different rank: 0
+  class1_db     MRR@25 0.8779 (sweep 0.8779)  molecules with a different rank: 0
+  hide_true_db  MRR@25 0.1700 (sweep 0.1700)  molecules with a different rank: 0
+  PASS: 0 rank differences (21s)

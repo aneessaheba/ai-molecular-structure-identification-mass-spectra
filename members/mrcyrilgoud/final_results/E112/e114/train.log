@@ -1,0 +1,21 @@
+[colab] creating session e114-ft (T4) ...
+[colab] uploading training cache (218 MB, 4 parts) ...
+  cache part 1/4 (23s)
+  cache part 2/4 (46s)
+  cache part 3/4 (68s)
+  cache part 4/4 (78s)
+[colab] cache ready on the VM (100s)
+[e114] RDKit importable on the VM
+[e114] fp-0158_net.pt: 77 MB in 2 parts (29s)
+[e114] decoys.npz: 292 MB in 5 parts (107s)
+[e114] fp-e114-decoys: training started (budget 360s, killed at 900s)
+[e114] fp-e114-decoys: exit 0 after 786s
+[e114] fp-e114-decoys: epochs [(1, 0.04077), (2, 0.04054), (3, 0.04036), (4, 0.04019), (5, 0.04019), (6, 0.04019)] ft {'init': True, 'decoys': True, 'lr': 0.0003, 'iso_w': 0.05}
+[e114] fp-e114-control: training started (budget 360s, killed at 900s)
+[e114] fp-e114-control: exit 0 after 781s
+[e114] fp-e114-control: epochs [(1, 0.0406), (2, 0.04042), (3, 0.04021), (4, 0.04005), (5, 0.04003), (6, 0.04001)] ft {'init': True, 'decoys': False, 'lr': 0.0003, 'iso_w': 0.0}
+[colab] stopping session e114-ft
+Current balance: 6.68 compute units
+Usage rate: 0.00/hr
+Active assignments: 0
+exit 0

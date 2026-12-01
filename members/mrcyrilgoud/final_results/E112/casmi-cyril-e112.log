@@ -1,0 +1,76 @@
+[{"stream_name":"stderr","time":10.872794089,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.872849575,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.872855572,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.872858567,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11.797078646,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11.797118648,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11.797124428,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11.797128897,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":16.975275647,"data":"competition rerun: False | test molecules: 400 | scoring: all\n"}
+,{"stream_name":"stdout","time":17.855618436,"data":"Looking in links: /kaggle/input/datasets/tngmai20042005/casmi26-offline-rdkit-2026033\n"}
+,{"stream_name":"stdout","time":17.874960295,"data":"Processing /kaggle/input/datasets/tngmai20042005/casmi26-offline-rdkit-2026033/rdkit-2026.3.3-cp313-cp313-manylinux_2_28_x86_64.whl\n"}
+,{"stream_name":"stdout","time":18.059033054,"data":"Looking in links: /kaggle/input/datasets/tngmai20042005/casmi26-offline-rdkit-2026033\n"}
+,{"stream_name":"stdout","time":18.059074043,"data":"Processing /kaggle/input/datasets/tngmai20042005/casmi26-offline-rdkit-2026033/rdkit-2026.3.3-cp313-cp313-manylinux_2_28_x86_64.whl\n"}
+,{"stream_name":"stdout","time":18.723736248,"data":"Requirement already satisfied: numpy in /usr/local/lib/python3.13/dist-packages (from rdkit) (2.1.3)\n"}
+,{"stream_name":"stdout","time":18.724845937,"data":"Requirement already satisfied: Pillow in /usr/local/lib/python3.13/dist-packages (from rdkit) (13.0.0)\n"}
+,{"stream_name":"stdout","time":18.926324805,"data":"Requirement already satisfied: numpy in /usr/local/lib/python3.13/dist-packages (from rdkit) (2.1.3)\n"}
+,{"stream_name":"stdout","time":18.926359975,"data":"Requirement already satisfied: Pillow in /usr/local/lib/python3.13/dist-packages (from rdkit) (13.0.0)\n"}
+,{"stream_name":"stdout","time":21.058586575,"data":"Installing collected packages: rdkit\n"}
+,{"stream_name":"stdout","time":21.262235213,"data":"Installing collected packages: rdkit\n"}
+,{"stream_name":"stdout","time":22.713251959,"data":"Successfully installed rdkit-2026.3.3\n"}
+,{"stream_name":"stdout","time":22.916473291,"data":"Successfully installed rdkit-2026.3.3\n"}
+,{"stream_name":"stdout","time":36.902948722,"data":"RDKit 2026.03.3 | LightGBM 4.6.0 | torch 2.11.0+cpu | pandas 2.3.3 | CPUs 4\n"}
+,{"stream_name":"stdout","time":81.958265172,"data":"row group 1/21  44s\n"}
+,{"stream_name":"stdout","time":126.111997615,"data":"row group 2/21  88s\n"}
+,{"stream_name":"stdout","time":168.811557842,"data":"row group 3/21  131s\n"}
+,{"stream_name":"stdout","time":212.77843852,"data":"row group 4/21  175s\n"}
+,{"stream_name":"stdout","time":254.58695843,"data":"row group 5/21  217s\n"}
+,{"stream_name":"stdout","time":296.571919389,"data":"row group 6/21  259s\n"}
+,{"stream_name":"stdout","time":338.550598807,"data":"row group 7/21  300s\n"}
+,{"stream_name":"stdout","time":380.01741407,"data":"row group 8/21  342s\n"}
+,{"stream_name":"stdout","time":421.868269193,"data":"row group 9/21  384s\n"}
+,{"stream_name":"stdout","time":463.640163283,"data":"row group 10/21  426s\n"}
+,{"stream_name":"stdout","time":487.02519725,"data":"row group 11/21  449s\n"}
+,{"stream_name":"stdout","time":526.706007971,"data":"row group 12/21  489s\n"}
+,{"stream_name":"stdout","time":537.088177414,"data":"row group 13/21  500s\n"}
+,{"stream_name":"stdout","time":547.216827555,"data":"row group 14/21  510s\n"}
+,{"stream_name":"stdout","time":556.771214842,"data":"row group 15/21  520s\n"}
+,{"stream_name":"stdout","time":566.816822892,"data":"row group 16/21  530s\n"}
+,{"stream_name":"stdout","time":576.397136041,"data":"row group 17/21  539s\n"}
+,{"stream_name":"stdout","time":586.439829561,"data":"row group 18/21  549s\n"}
+,{"stream_name":"stdout","time":596.153168555,"data":"row group 19/21  559s\n"}
+,{"stream_name":"stdout","time":604.785418392,"data":"row group 20/21  567s\n"}
+,{"stream_name":"stdout","time":605.191666869,"data":"row group 21/21  568s\n"}
+,{"stream_name":"stdout","time":614.935522401,"data":"done: 2,370,323 spectra, 274,506 structures, 48,294,265 peaks, 576s\n"}
+,{"stream_name":"stdout","time":617.227591585,"data":"reference built in 580s\n"}
+,{"stream_name":"stdout","time":626.980854285,"data":"pair loaded (10s)\n"}
+,{"stream_name":"stdout","time":632.493464623,"data":"analog index built and checked (15s): negative 603789, positive 1766534\n"}
+,{"stream_name":"stdout","time":637.420716939,"data":"documentation prior: 710701 structures (20s)\n"}
+,{"stream_name":"stdout","time":639.358556062,"data":"PubChem channel: 105875489 tier structures, 721029 known (22s)\n"}
+,{"stream_name":"stdout","time":888.170934682,"data":"25/400 molecules, 248s\n"}
+,{"stream_name":"stdout","time":1150.808495356,"data":"50/400 molecules, 511s\n"}
+,{"stream_name":"stdout","time":1383.263558666,"data":"75/400 molecules, 743s\n"}
+,{"stream_name":"stdout","time":1629.061641966,"data":"100/400 molecules, 989s\n"}
+,{"stream_name":"stdout","time":1858.935704639,"data":"125/400 molecules, 1219s\n"}
+,{"stream_name":"stdout","time":2098.897482322,"data":"150/400 molecules, 1459s\n"}
+,{"stream_name":"stdout","time":2362.319088003,"data":"175/400 molecules, 1722s\n"}
+,{"stream_name":"stdout","time":2605.520134108,"data":"200/400 molecules, 1966s\n"}
+,{"stream_name":"stdout","time":2834.815701944,"data":"225/400 molecules, 2195s\n"}
+,{"stream_name":"stdout","time":3082.964094886,"data":"250/400 molecules, 2443s\n"}
+,{"stream_name":"stdout","time":3313.034265363,"data":"275/400 molecules, 2673s\n"}
+,{"stream_name":"stdout","time":3543.094483035,"data":"300/400 molecules, 2903s\n"}
+,{"stream_name":"stdout","time":3763.613428837,"data":"325/400 molecules, 3124s\n"}
+,{"stream_name":"stdout","time":4025.558115411,"data":"350/400 molecules, 3386s\n"}
+,{"stream_name":"stdout","time":4274.59613586,"data":"375/400 molecules, 3635s\n"}
+,{"stream_name":"stdout","time":4510.292956097,"data":"400/400 molecules, 3870s\n"}
+,{"stream_name":"stdout","time":4510.293036408,"data":"scoring 3871s\n"}
+,{"stream_name":"stdout","time":4511.860885786,"data":"Validated submission: (400, 2)\n"}
+,{"stream_name":"stderr","time":4519.702049577,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":4519.702104569,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":4519.965419908,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":4519.965463132,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":4521.058638784,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":4521.182602903,"data":"[NbConvertApp] Writing 14194 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":4524.689141876,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":4525.491580537,"data":"[NbConvertApp] Writing 303612 bytes to __results__.html\n"}
+]

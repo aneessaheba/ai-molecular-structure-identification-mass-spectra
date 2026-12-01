@@ -1,0 +1,36 @@
+w1 0.157 / w2 0.256; DEV channel rr (slots 2..10 only): all 0.258, NP-like 0.220 (E110 with rank-1 promotion: 0.308 / 0.233)
+
+proxy (no out-of-pool credit) and public-board 95% range, 124 molecules:
+  base fusion (no prior/channel/dedup)                 C1 0.900 C2 0.661 proxy 0.311  public 0.236-0.389
+  E112 as measured (holdout documentation)             C1 0.929 C2 0.750 proxy 0.338  public 0.259-0.420
+  E112, truth documentation like public libraries pooled C1 0.902 C2 0.690 proxy 0.318  public 0.242-0.396
+  E112, truth documentation like random COCONUT NP     C1 0.856 C2 0.599 proxy 0.288  public 0.215-0.363
+  E112, truth pop at list median                       C1 0.859 C2 0.593 proxy 0.287  public 0.214-0.364
+
+with out-of-pool share s (truth outside train+COCONUT, in PubChem), channel rr drawn from DEV (all / NP-like):
+  E112, truth documentation like public libraries pooled
+    s 0.0: all-lib gain  mean 0.319 [0.244, 0.396]   NP-like gain  mean 0.318 [0.242, 0.396]
+    s 0.1: all-lib gain  mean 0.349 [0.274, 0.427]   NP-like gain  mean 0.341 [0.267, 0.418]
+    s 0.2: all-lib gain  mean 0.380 [0.306, 0.455]   NP-like gain  mean 0.365 [0.291, 0.441]
+    s 0.3: all-lib gain  mean 0.411 [0.337, 0.487]   NP-like gain  mean 0.388 [0.316, 0.461]
+    s 0.4: all-lib gain  mean 0.441 [0.370, 0.512]   NP-like gain  mean 0.411 [0.340, 0.483]
+  E112, truth documentation like random COCONUT NP
+    s 0.0: all-lib gain  mean 0.288 [0.215, 0.364]   NP-like gain  mean 0.288 [0.215, 0.364]
+    s 0.1: all-lib gain  mean 0.319 [0.245, 0.395]   NP-like gain  mean 0.311 [0.239, 0.386]
+    s 0.2: all-lib gain  mean 0.350 [0.277, 0.425]   NP-like gain  mean 0.334 [0.262, 0.409]
+    s 0.3: all-lib gain  mean 0.380 [0.310, 0.452]   NP-like gain  mean 0.357 [0.287, 0.431]
+    s 0.4: all-lib gain  mean 0.411 [0.341, 0.481]   NP-like gain  mean 0.381 [0.311, 0.452]
+
+E106 for reference: proxy 0.267, public 0.291; calibration residuals on DB submissions: E106 -0.024, E602 +0.029, E107 +0.005
+E106 rebuilt proxy 0.267
+
+paired delta vs E106 on the same 124 public molecules (E106 gets 0 outside the pool); 0.291 + delta:
+  E112 as measured (holdout documentation)             s 0.0: delta +0.071 [+0.033, +0.113]  P(delta>0) 1.00  -> 0.362
+  E112 as measured (holdout documentation)             s 0.2: delta +0.117 [+0.073, +0.164]  P(delta>0) 1.00  -> 0.408
+  E112 as measured (holdout documentation)             s 0.4: delta +0.164 [+0.117, +0.213]  P(delta>0) 1.00  -> 0.455
+  E112, truth documentation like public libraries pooled s 0.0: delta +0.051 [+0.017, +0.087]  P(delta>0) 1.00  -> 0.342
+  E112, truth documentation like public libraries pooled s 0.2: delta +0.097 [+0.057, +0.140]  P(delta>0) 1.00  -> 0.388
+  E112, truth documentation like public libraries pooled s 0.4: delta +0.144 [+0.100, +0.189]  P(delta>0) 1.00  -> 0.435
+  E112, truth documentation like random COCONUT NP     s 0.0: delta +0.020 [-0.013, +0.056]  P(delta>0) 0.88  -> 0.311
+  E112, truth documentation like random COCONUT NP     s 0.2: delta +0.067 [+0.026, +0.109]  P(delta>0) 1.00  -> 0.358
+  E112, truth documentation like random COCONUT NP     s 0.4: delta +0.113 [+0.067, +0.160]  P(delta>0) 1.00  -> 0.404
