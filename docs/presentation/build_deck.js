@@ -144,7 +144,7 @@ function coneFlask(s, cx, cy, w, h, deg) {
 // one small molecule in the top-right corner of every content slide
 function cornerRings(s) {
   ART = LIGHT;
-  molecule(s, W - M - 0.72, 0.72, 0.17, [200, 320, 80]);
+  molecule(s, W - M - 0.6, 0.72, 0.125, [200, 320, 80]);
 }
 // navy slides: a lighter wave on one side holding a few large pieces that run off the edge
 function wave(s, side) {
@@ -154,21 +154,21 @@ function wave(s, side) {
 function titleArt(s) {
   wave(s, "left");
   ART = DARK;
-  roundFlask(s, 1.25, 6.35, 1.55, 22);
-  testTube(s, 3.55, 2.75, 2.7, -32);
-  atomSymbol(s, 4.75, 5.45, 0.95);
-  molecule(s, 1.15, 1.2, 0.27, [20, 200], 1);
-  molecule(s, 5.15, 1.35, 0.22, [150, 30, 270], 0);
-  molecule(s, 2.75, 4.75, 0.2, [140, 320], 2);
+  roundFlask(s, 1.55, 5.95, 1.0, 22);
+  testTube(s, 3.6, 2.95, 1.85, -32);
+  atomSymbol(s, 4.55, 5.25, 0.62);
+  molecule(s, 1.35, 1.45, 0.18, [20, 200], 1);
+  molecule(s, 4.95, 1.55, 0.15, [150, 30, 270], 0);
+  molecule(s, 3.35, 6.55, 0.14, [150, 330], 2);
   ART = LIGHT;
 }
 function closingArt(s) {
   wave(s, "right");
   ART = DARK;
-  coneFlask(s, 11.55, 5.95, 2.7, 2.2, 12);
-  atomSymbol(s, 10.15, 2.55, 0.8);
-  molecule(s, 12.35, 1.25, 0.24, [200, 320, 80], 0);
-  molecule(s, 9.55, 5.05, 0.2, [30, 210], 1);
+  coneFlask(s, 11.6, 5.6, 1.75, 1.42, 12);
+  atomSymbol(s, 10.35, 2.75, 0.55);
+  molecule(s, 12.25, 1.45, 0.16, [200, 320, 80], 0);
+  molecule(s, 9.85, 4.75, 0.14, [30, 210], 1);
   ART = LIGHT;
 }
 
