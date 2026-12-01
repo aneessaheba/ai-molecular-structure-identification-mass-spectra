@@ -1,6 +1,6 @@
 # E115: the public 0.512 notebook with an adduct switch and our scorer as a final stage
 
-Kaggle team _b, public leaderboard **0.511** (ref 59185148, submitted 2026-12-01 02:10 UTC, 18:10 Pacific on November 30). Row 21 of `submissions/submission_log.md`. The public notebook it is built on scored 0.512. The 0.001 difference is inside one rank move (about 0.004 on the roughly 130 public molecules), so our two additions made no measurable difference and the score is the public pipeline's. E106 (0.291) is still the best entry built from our own models.
+Kaggle team _b, public leaderboard **0.511** (ref 59185148, submitted 2026-12-01 02:10 UTC, 18:10 Pacific on November 30). Row 27 of `submissions/submission_log.md`. The public notebook it is built on scored 0.512. The 0.001 difference is inside one rank move (about 0.004 on the roughly 130 public molecules), so our two additions made no measurable difference and the score is the public pipeline's. E106 (0.291) is still the best entry built from our own models.
 
 ## Credits and licence
 
