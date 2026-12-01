@@ -1,0 +1,15 @@
+{
+  "id": "praveenseera/casmi26-praveen-library-search",
+  "title": "CASMI26 Praveen Library Search Submission",
+  "code_file": "notebook.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "enveda-CASMI26-molecule-id-mass-spectra"
+  ],
+  "kernel_sources": []
+}
