@@ -19,7 +19,8 @@ plt.rcParams.update({"font.size": 9, "axes.edgecolor": MUTED, "axes.labelcolor":
 
 # (label, public score) in submission order, scored submissions only (Table V).
 TEAM_A = [("E002\nbaseline", 0.135), ("E711", 0.130), ("E702", 0.153), ("E006", 0.135), ("pipeline\nunchanged", 0.512),
-          ("E501", 0.134), ("E502", 0.133), ("E007", 0.512), ("E202", 0.073), ("E201", 0.063)]
+          ("E501", 0.134), ("E502", 0.133), ("E007", 0.512), ("E202", 0.073), ("E201", 0.063),
+          ("E008", 0.506), ("E009", 0.500)]
 TEAM_B = [("E103", 0.137), ("E102", 0.098), ("E101", 0.089), ("E002\nbaseline", 0.135), ("E106", 0.291), ("E601", 0.144),
           ("E602", 0.235), ("E107", 0.178), ("E112", 0.282), ("E301", 0.130), ("E302", 0.125), ("baseline\ncopy", 0.135)]
 

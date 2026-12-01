@@ -319,11 +319,11 @@ startSection("Proposed Solution and Models");
   table(s, [["Run", "Ranks our stage may move", "Local Class 2 split", "Kaggle"],
     ["Community pipeline, unchanged", "none", "—", "0.512"],
     ["E007 team tail re-rank", "3–25", "0.129 → 0.147", "0.512"],
-    ["E008", "2–25", "0.129 → 0.157", "scoring"],
-    ["E009 selective leader change", "1–25", "0.129 → 0.143", "scoring"]], { y: 1.6, colW: [4.2, 3.2, 2.6, W - 2 * M - 10.0] });
+    ["E008", "2–25", "0.129 → 0.157", "0.506"],
+    ["E009 selective leader change", "1–25", "0.129 → 0.143", "0.500"]], { y: 1.6, colW: [4.2, 3.2, 2.6, W - 2 * M - 10.0] });
   const w = (W - 2 * M - 0.4) / 2;
   card(s, M, 4.3, w, 1.8, "What is ours", "One stage after the pipeline's last step: analog search over 1.2M training spectra, candidates scored by similarity to analog structures, fused by reciprocal rank. Fails closed.");
-  card(s, M + w + 0.4, 4.3, w, 1.8, "What it shows", "The 0.512 belongs to the community pipeline. Our stage re-ordered every tail and the score did not move: under MRR@25, nothing below rank 2 is visible.");
+  card(s, M + w + 0.4, 4.3, w, 1.8, "What it shows", "The 0.512 belongs to the community pipeline. Re-ordering the tail did not move the score, and reaching ranks 2 and 1 lowered it slightly (0.506, 0.500, inside the ±0.02 noise). E007 stays our Model 3.");
 }
 
 // ---- 5. Evaluation --------------------------------------------------------------------------

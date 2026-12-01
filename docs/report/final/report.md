@@ -433,7 +433,7 @@ on ranks 3 to 25 only. Ranks 1 and 2 are locked, following what E103 and E711 ta
 
 **Result.** E007 scored **0.512** (ref 59170093), the same as the pipeline unchanged. The run log confirms that the stage executed and re-ordered the tail of every list it scored, so the tie is a measurement and not a silent fallback. Re-ordering ranks 3 to 25 does not move this score: a correct answer rising from rank 6 to rank 4 is worth 0.0002 on the public board, and the pipeline\'s points come almost entirely from ranks 1 and 2.
 
-**Variants (E008, E009).** Two variants let the stage reach the ranks that carry the score. E008 unlocks rank 2 (re-ranking ranks 2 to 25). E009 unlocks rank 1 with w = 0.3, which changes the leader only when our score ranks the runner-up first and the current leader eighth or worse; on the local Class 1 check this was the only setting that raised top-1 accuracy (0.892 to 0.896). [TODO: public scores of E008 (ref 59193608) and E009 (ref 59193759).]
+**Variants (E008, E009).** Two variants let the stage reach the ranks that carry the score. E008 unlocks rank 2 (re-ranking ranks 2 to 25). E009 unlocks rank 1 with w = 0.3, which changes the leader only when our score ranks the runner-up first and the current leader eighth or worse; on the local Class 1 check this was the only setting that raised top-1 accuracy (0.892 to 0.896). E008 scored **0.506** (ref 59193608) and E009 scored **0.500** (ref 59193759), against 0.512 for the pipeline unchanged. Both differences (0.006 and 0.012) are inside the ±0.02 noise of the public board, so neither is a measured loss, but the direction is consistent: the further up the list our stage was allowed to reach, the lower the score. The local Class 2 gains (0.129 to 0.157 and 0.143) did not transfer, because they were measured on top of our own library search and not on top of the pipeline, whose first two ranks are already better than our analog score. E007 remains the team \_a Model 3 submission.
 
 What this model shows is limited and we state it plainly: the 0.512 belongs to the community pipeline, and our contribution on top of it is a stage that runs correctly, is safe, and has no measurable effect in its first form.
 
@@ -441,8 +441,8 @@ What this model shows is limited and we state it plainly: the 0.512 belongs to t
 |--------------------------------|---------------|------|-----------|-----------|-----------|
 | Community pipeline, unchanged | none | --- | --- | --- | 0.512 |
 | E007 | 3--25 | 0.5 | 0.929 (no change) | 0.129 → 0.147 | 0.512 |
-| E008 | 2--25 | 0.5 | 0.929 (no change) | 0.129 → 0.157 | [TODO] |
-| E009 | 1--25, leader changes only on strong disagreement | 0.3 | 0.929 → 0.931 | 0.129 → 0.143 | [TODO] |
+| E008 | 2--25 | 0.5 | 0.929 (no change) | 0.129 → 0.157 | 0.506 |
+| E009 | 1--25, leader changes only on strong disagreement | 0.3 | 0.929 → 0.931 | 0.129 → 0.143 | 0.500 |
 
 The local columns use our tuned library search as a stand-in for the pipeline\'s lists, so they show the direction of the effect and not its size.
 
@@ -534,8 +534,8 @@ The first seven rows are the fit. E601 and E602 were first predicted from a five
 | 20 | 2026-11-30 | solo, then \_b | Praveen | Library-cosine baseline notebook | 0.135 | 0.291 | 59171814 | --- |
 | 21 | 2026-11-30 | \_a | Nikhil | E202 transformer + losses + metadata | 0.073 | 0.512 | 59188482 | Fig. 23 |
 | 22 | 2026-11-30 | \_a | Nikhil | E201 peak-set transformer | 0.063 | 0.512 | 59190989 | Fig. 23 |
-| 23 | 2026-11-30 | \_a | Anees | E008 team re-rank on ranks 2--25 | [TODO] | | 59193608 | |
-| 24 | 2026-11-30 | \_a | Anees | E009 team re-rank with selective leader change | [TODO] | | 59193759 | |
+| 23 | 2026-11-30 | \_a | Anees | E008 team re-rank on ranks 2--25 | 0.506 | | 59193608 | |
+| 24 | 2026-11-30 | \_a | Anees | E009 team re-rank with selective leader change | 0.500 | | 59193759 | |
 
 Rows are in Kaggle reference order where the reference is known; dates are Pacific time. Row 20 was made from a solo team before its owner merged into team \_b, so Kaggle counts it for team \_b. Submissions are concentrated in two periods, the baseline on Nov 15 and everything else between Nov 27 and Nov 30. We did not submit regularly through the project, and Section X says what that cost.
 
@@ -561,7 +561,7 @@ Rows are in Kaggle reference order where the reference is known; dates are Pacif
 | Best score overall | **0.512** (E007, community pipeline + team stage, Anees) | 0.291 (E106, Cyril) |
 | Improvement over baseline, own models | +0.018 (inside the ±0.02 noise) | **+0.156** (2.2 times the baseline) |
 | Improvement over baseline, overall | +0.377, of which the community pipeline accounts for all | +0.156 |
-| Submissions | 12 (two still scoring at the snapshot) | 12 |
+| Submissions | 12 | 12 |
 | Public rank | 241 of 6,403 (ahead of 96.2%) | 4,706 of 6,403 (ahead of 26.5%) |
 
 The private leaderboard is not visible before the competition ends. Other course-named teams in the same competition on that snapshot: `GROUP_PROGRAMMING_12_a` 0.509, `GROUP_PROGRAMMING_12_b` 0.509, `Group_Programming_10_b` 0.508 and `GROUP_PROGRAMMING_10_A` 0.343. The teams near 0.51 sit in a cluster of several hundred teams produced by the public community notebooks, the same base as our E007.
@@ -620,7 +620,7 @@ Fig. 14 follows one validation molecule, cyclic AMP, scored as Class 2. Its libr
 
 **9. A small supervised head on a strong pretrained embedding (E402).** DreaMS similarity needs no training and reaches 0.864; a fingerprint head trained on 20,000 spectra reaches 0.498 and overfits after five epochs. Lesson: the pretrained embedding is the asset, and a head trained on little data throws its advantage away.
 
-**10. Re-ranking the tail of a saturated pipeline (E007).** Our analog-consensus stage re-ordered ranks 3 to 25 of every list and the public score did not change (0.512 before and after). Lesson: before building a re-ranker, work out which ranks carry the metric. Under MRR@25 on about 124 public molecules, nothing below rank 2 is visible in the third decimal.
+**10. Re-ranking a saturated pipeline (E007--E009).** Our analog-consensus stage re-ordered ranks 3 to 25 of every list and the public score did not change (0.512 before and after). Letting it reach rank 2 (E008, 0.506) and rank 1 (E009, 0.500) did not help either. Lesson: before building a re-ranker, work out which ranks carry the metric. Under MRR@25 on about 124 public molecules, nothing below rank 2 is visible in the third decimal.
 
 **11. Smaller negative results.**
 
@@ -865,7 +865,7 @@ Screenshots of the Kaggle submissions pages for both teams.
 :::
 
 ::: {custom-style="Figure Caption"}
-**Fig. 24.** Team \_a, all twelve submissions on 2026-11-30: the baseline E002 (0.135), E711, E702, E006 (0.135), the community pipeline unchanged (0.512), E501, E502, E007 (0.512), E202, E201, and E008 and E009 still running.
+**Fig. 24.** Team \_a, all twelve submissions on 2026-11-30: the baseline E002 (0.135), E711, E702, E006 (0.135), the community pipeline unchanged (0.512), E501, E502, E007 (0.512), E202, E201, and E008 and E009, which were still running when the screenshot was taken and later scored 0.506 and 0.500.
 :::
 
 # [References]{.smallcaps}
