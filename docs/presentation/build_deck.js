@@ -285,7 +285,7 @@ startSection("Proposed Solution and Models");
 }
 {
   const s = content("Pretrained DreaMS embeddings (Praveen)", "Praveen",
-    "E401 uses pretrained DreaMS embeddings with no training: 0.864. E402 trains a small fingerprint head on 20k spectra: 0.498, overfits. E403 blend 0.885. Best top-10 accuracy of the Class 1 scorers.");
+    "E401 uses pretrained DreaMS embeddings with no training: 0.864. E402 trains a small fingerprint head on 20k spectra: 0.498, overfits. E403 blend 0.885. Best top-10 accuracy of the Class 1 scorers. On Kaggle: E402 0.085; E401 returned 0.000, a fault in the submission notebook, not yet diagnosed.");
   table(s, [["Model", "Training", "MRR@25", "Top-1", "Top-10"], ["E401 DreaMS similarity", "none (pretrained)", "0.864", "0.788", "0.988"], ["E402 DreaMS → fingerprint head", "20,000 spectra", "0.498", "0.332", "0.844"], ["E403 70% DreaMS + 30% cosine", "weight sweep", "0.885", "0.824", "0.988"], ["Library cosine, same run", "none", "0.897", "—", "—"]], { y: 1.6, colW: [4.4, 3.0, 1.6, 1.5, W - 2 * M - 10.5] });
   const w = (W - 2 * M - 0.4) / 2;
   card(s, M, 4.2, w, 1.8, "What worked", "The pretrained embedding is a strong similarity measure with no training: the right structure is in the top 10 for 98.8% of molecules.");
@@ -401,7 +401,7 @@ startSection("Conclusion");
     ["Cyril Goud Bhooma Goud", "_b (leader)", "MLPs E101/E102, blend E103, E106, E107, E112, proxy, experiment loop", "0.291"],
     ["Nikhil Kanaparthi", "_a", "Peak-set transformers E201, E202", "0.073"],
     ["Prakhar Kumar Singh", "_b", "Contrastive retrieval E301, E302, E303", "0.130"],
-    ["Praveen Seera", "_b", "DreaMS models E401, E402, E403", "local only so far"],
+    ["Praveen Seera", "_b", "DreaMS models E401, E402, E403", "0.085 (E402)"],
     ["Srinidhi Gowda Jayaramegowda", "_a", "Entropy similarity E501, LambdaRank E502", "0.134"],
     ["Vrishin D. Kunnatham Parambath", "_b", "Analog search E601, COCONUT expansion E602", "0.235"],
     ["Yash Shevkar", "_a", "Analog enumeration E711, SELFIES transformer E702", "0.153"]],
