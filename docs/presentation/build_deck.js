@@ -33,8 +33,8 @@ pres.defineSlideMaster({
   title: "TITLE_DARK",
   background: { color: HEX.dk2 },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: M, y: 2.0, w: W - 2 * M, h: 2.2, fontSize: 38, bold: true, color: C.background1, align: "left", valign: "top" }, text: "" } },
-    { placeholder: { options: { name: "body", type: "body", x: M, y: 4.4, w: W - 2 * M, h: 2.2, fontSize: 18, color: C.background2, align: "left", valign: "top" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: M, y: 1.9, w: 7.3, h: 2.4, fontSize: 36, bold: true, color: C.background1, align: "left", valign: "top" }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: M, y: 4.45, w: 7.3, h: 2.4, fontSize: 17, color: C.background2, align: "left", valign: "top" }, text: "" } },
   ],
 });
 pres.defineSlideMaster({
@@ -42,7 +42,7 @@ pres.defineSlideMaster({
   background: { color: HEX.lt1 },
   margin: [1.5, M, 0.7, M],
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: M, y: 0.35, w: W - 2 * M, h: 0.95, fontSize: 30, bold: true, color: C.text2, align: "left", valign: "middle" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: M + 1.0, y: 0.35, w: W - 2 * M - 2.5, h: 0.95, fontSize: 28, bold: true, color: C.text2, align: "left", valign: "middle" }, text: "" } },
     { text: { text: "DATA 266 Group 1 · Enveda CASMI 2026", options: { x: M, y: 7.02, w: 6, h: 0.3, fontSize: 10, color: C.accent5, margin: 0 } } },
   ],
   slideNumber: { x: W - M - 0.6, y: 7.02, w: 0.6, h: 0.3, fontSize: 10, color: HEX.accent5, align: "right" },
@@ -51,16 +51,69 @@ pres.defineSlideMaster({
   title: "CLOSING_DARK",
   background: { color: HEX.dk2 },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: M, y: 0.5, w: W - 2 * M, h: 1.0, fontSize: 32, bold: true, color: C.background1, align: "left", valign: "middle" }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: M, y: 0.5, w: W - 2 * M - 2.6, h: 1.1, fontSize: 30, bold: true, color: C.background1, align: "left", valign: "middle" }, text: "" } },
   ],
 });
 
+// ---- chemistry motif: hexagonal rings, atoms and bonds, a stick spectrum -----------------------
+const HEXH = 0.866; // height of a flat-top hexagon relative to its width
+function hex(s, x, y, w, o = {}) {
+  const opt = { x, y, w, h: w * HEXH, objectName: o.name || "ring" };
+  if (o.fill) opt.fill = { color: o.fill, transparency: o.ft || 0 };
+  opt.line = o.line ? { color: o.line, width: o.lw || 1, transparency: o.lt || 0 } : { type: "none" };
+  s.addShape(pres.shapes.HEXAGON, opt);
+}
+function atom(s, cx, cy, r, color, t) {
+  s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, fill: { color, transparency: t || 0 }, line: { type: "none" }, objectName: "atom" });
+}
+function bond(s, x1, y1, x2, y2, color, lw, t) {
+  s.addShape(pres.shapes.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1), flipV: (x2 - x1) * (y2 - y1) < 0, line: { color, width: lw || 1.5, transparency: t || 0 }, objectName: "bond" });
+}
+// honeycomb of fused rings; `skip` lists "col,row" cells left empty so it reads as a molecule, not a grid
+function lattice(s, x0, y0, cols, rows, w, o = {}) {
+  const h = w * HEXH, skip = new Set(o.skip || []);
+  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+    if (skip.has(`${c},${r}`)) continue;
+    const filled = (o.filled || []).includes(`${c},${r}`);
+    hex(s, x0 + c * 0.75 * w, y0 + r * h + (c % 2) * h / 2, w, { line: o.line, lw: o.lw || 1.25, lt: o.lt || 0, fill: filled ? o.fillColor : undefined, ft: o.ft || 0 });
+  }
+}
+// a stick spectrum: [relative m/z position, relative intensity]
+const PEAKS = [[0.04, 0.12], [0.10, 0.3], [0.16, 0.18], [0.24, 0.55], [0.29, 0.22], [0.37, 0.35], [0.45, 0.14], [0.52, 0.72], [0.58, 0.26], [0.66, 0.4], [0.73, 0.16], [0.81, 1.0], [0.88, 0.3], [0.95, 0.1]];
+function spectrum(s, x, y, w, h, color, t) {
+  PEAKS.forEach(([px, ph]) => s.addShape(pres.shapes.RECTANGLE, { x: x + px * w, y: y + h * (1 - ph), w: 0.045, h: h * ph, fill: { color, transparency: t || 0 }, line: { type: "none" }, objectName: "peak" }));
+}
+function ringBadge(s, x, y, w, label) {
+  hex(s, x, y, w, { fill: C.text2, name: "section ring" });
+  s.addText(label, { isTextBox: true, margin: 0, x, y, w, h: w * HEXH, align: "center", valign: "middle", fontSize: 18, bold: true, color: C.background1, fontFace: THEME.headFontFace });
+}
+function cornerRings(s, color, lt) {
+  lattice(s, W - 1.78, 0.2, 3, 2, 0.5, { line: color, lt: lt || 0, lw: 1, skip: ["0,1", "2,1"] });
+  atom(s, W - 1.78 + 0.5 * 0.75 * 3 - 0.02, 0.2 + 0.5 * HEXH * 0.5, 0.05, HEX.accent2);
+}
+function titleArt(s) {
+  const x0 = 8.0, y0 = 0.55, w = 1.25, h = w * HEXH;
+  lattice(s, x0, y0, 4, 4, w, { line: HEX.accent3, lt: 35, lw: 1.5, skip: ["0,0", "3,0", "0,3", "3,3", "1,3"], filled: ["1,1", "2,2"], fillColor: HEX.accent1, ft: 35 });
+  // substituents: bonds leaving the ring system, ending in atoms
+  const v = (c, r, k) => { const cx = x0 + c * 0.75 * w + w / 2, cy = y0 + r * h + (c % 2) * h / 2 + h / 2; const a = (Math.PI / 3) * k; return [cx + (w / 2) * Math.cos(a), cy + (w / 2) * Math.sin(a)]; };
+  [[1, 0, 4, -0.55, -0.35], [2, 0, 5, 0.5, -0.22], [3, 1, 0, 0.6, 0.0], [3, 2, 1, 0.5, 0.42], [0, 1, 3, -0.6, 0.0], [0, 2, 2, -0.45, 0.45]].forEach(([c, r, k, dx, dy], i) => {
+    const [vx, vy] = v(c, r, k);
+    bond(s, vx, vy, vx + dx, vy + dy, HEX.accent3, 1.5, 25);
+    atom(s, vx + dx, vy + dy, i % 2 ? 0.11 : 0.085, i % 2 ? HEX.accent2 : HEX.lt2, 0);
+  });
+  spectrum(s, 8.2, 5.55, 4.4, 1.2, HEX.accent3, 30);
+  s.addShape(pres.shapes.LINE, { x: 8.1, y: 6.75, w: 4.65, h: 0, line: { color: HEX.accent3, width: 1, transparency: 30 }, objectName: "m/z axis" });
+  s.addText("m/z", { isTextBox: true, margin: 0, x: 12.2, y: 6.8, w: 0.6, h: 0.25, fontSize: 10, italic: true, color: C.accent3, align: "right" });
+}
+
 // ---- helpers --------------------------------------------------------------------------------
-let section = "";
-function startSection(title) { section = title; pres.addSection({ title }); }
+let section = "", sectionNo = 0;
+function startSection(title) { section = title; sectionNo += 1; pres.addSection({ title }); }
 function content(title, presenter, notes) {
   const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: section });
   s.addText(title, { placeholder: "title" });
+  ringBadge(s, M, 0.47, 0.82, String(sectionNo));
+  cornerRings(s, HEX.accent3, 0);
   s.addNotes((presenter ? `Presenter: ${presenter}. ` : "") + (notes || ""));
   return s;
 }
@@ -71,7 +124,8 @@ function bullets(s, items, o) {
 }
 function card(s, x, y, w, h, head, body, opts = {}) {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: opts.fill || C.background2 }, line: { color: opts.fill || C.background2 }, objectName: "card" });
-  text(s, head, { x: x + 0.2, y: y + 0.15, w: w - 0.4, h: 0.45, fontSize: opts.headSize || 16, bold: true, color: opts.headColor || C.text2 });
+  hex(s, x + 0.2, y + 0.26, 0.24, { fill: C.accent2, name: "card ring" });
+  text(s, head, { x: x + 0.56, y: y + 0.15, w: w - 0.76, h: 0.45, fontSize: opts.headSize || 16, bold: true, color: opts.headColor || C.text2 });
   text(s, body, { x: x + 0.2, y: y + 0.62, w: w - 0.4, h: h - 0.75, fontSize: opts.bodySize || 14, color: opts.bodyColor || C.text1 });
 }
 function stat(s, x, y, w, value, label, color, size) {
@@ -101,6 +155,7 @@ startSection("Introduction");
     { text: "DATA 266, Fall 2026 · Project Group 1", options: { breakLine: true, fontSize: 15 } },
     { text: "Anees Saheba Guddi, Cyril Goud Bhooma Goud, Nikhil Kanaparthi, Prakhar Kumar Singh, Praveen Seera, Srinidhi Gowda Jayaramegowda, Vrishin Dharmesh Kunnatham Parambath, Yash Shevkar", options: { fontSize: 13 } },
   ], { placeholder: "body" });
+  titleArt(s);
   s.addNotes("Presenter: Anees. Two Kaggle teams, GROUP_PROGRAMMING_01_a and _b, one group, one report.");
 }
 {
@@ -309,6 +364,8 @@ startSection("Conclusion");
   s.addText("Next steps", { isTextBox: true, margin: 0, x: M + w + 0.5, y: 1.8, w, h: 0.45, fontSize: 20, bold: true, color: C.accent3 });
   s.addText(["Enlarge the candidate pool beyond COCONUT and measure reach", "Fuse E106 with analog search to recover Class 1", "Condition the SELFIES decoder on precursor mass", "Train the transformers and the DreaMS head on the full data"].map((t, i, a) => ({ text: t, options: { bullet: true, breakLine: i < a.length - 1 } })), { isTextBox: true, margin: 0, x: M + w + 0.5, y: 2.35, w, h: 3.6, fontSize: 16, color: C.background1, paraSpaceAfter: 10, valign: "top" });
   s.addText("Baseline 0.135  →  0.291 with our own models  ·  0.512 with a community pipeline", { isTextBox: true, margin: 0, x: M, y: 6.3, w: W - 2 * M, h: 0.5, fontSize: 18, bold: true, color: C.background1 });
+  lattice(s, W - 2.75, 0.3, 4, 2, 0.72, { line: HEX.accent3, lt: 35, lw: 1.25, skip: ["0,1", "3,1"], filled: ["2,0"], fillColor: HEX.accent1, ft: 30 });
+  atom(s, W - 2.75 + 0.72 * 0.75 * 4 + 0.06, 0.3 + 0.72 * HEXH * 0.5, 0.07, HEX.accent2);
   s.addNotes("Presenter: Anees. Close with the one-line finding and the numbers.");
 }
 {
