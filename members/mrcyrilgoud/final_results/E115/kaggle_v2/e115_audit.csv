@@ -1,0 +1,13 @@
+molecule_id,n,actions,own_lead,scored,moved,first_move
+m_005e53,25,reorder,0.712,25,19,2
+m_006153,25,reorder,0.205,25,15,5
+m_00b5aa,25,insert+reorder,1.732,25,21,3
+m_01e922,25,insert+reorder,3.179,25,19,3
+m_0259d4,25,reorder,0.978,25,17,3
+m_02d188,25,reorder,1.65,25,16,4
+m_0318b5,25,reorder,0.174,25,17,7
+m_043e86,25,reorder,0.765,25,18,3
+m_050bf1,25,reorder,0.326,25,19,3
+m_05b52e,25,reorder,0.63,25,17,3
+m_068354,25,reorder,0.879,25,20,5
+m_06e13d,25,reorder,0.462,25,19,5
